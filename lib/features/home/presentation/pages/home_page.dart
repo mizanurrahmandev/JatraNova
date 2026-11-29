@@ -12,17 +12,24 @@ import 'package:jatra_nova/core/localization/locale_bloc.dart';
 import 'package:jatra_nova/core/localization/locale_state.dart';
 import 'package:jatra_nova/core/route/route_config.dart';
 import 'package:jatra_nova/core/theme/app_colors.dart';
+import 'package:jatra_nova/core/utils/app_exit_handler.dart';
 import 'package:jatra_nova/core/utils/session_bloc.dart';
 import 'package:jatra_nova/features/home/domain/entities/home_entities.dart';
 import 'package:jatra_nova/features/home/presentation/bloc/home_bloc.dart';
 import 'package:jatra_nova/features/home/presentation/bloc/home_event.dart';
 import 'package:jatra_nova/features/home/presentation/bloc/home_state.dart';
+import 'package:jatra_nova/features/search/domain/entities/passenger_breakdown.dart';
+import 'package:jatra_nova/features/search/presentation/bloc/search_bloc.dart';
+import 'package:jatra_nova/features/search/presentation/bloc/search_event.dart';
+import 'package:jatra_nova/features/search/presentation/bloc/search_state.dart';
+import 'package:jatra_nova/features/search/presentation/pages/select_location_page.dart';
 import 'package:jatra_nova/l10n/app_localizations.dart';
 
 /// Passenger Home Screen recreated from `references/home/home_screen.jpg`.
 ///
-/// Supports both Guest and Authenticated passenger sessions, reading stops,
-/// popular routes, and popular demo buses from the local SQLite database.
+/// Supports both Guest and Authenticated passenger sessions, reading popular
+/// routes and popular demo buses via [HomeBloc] while synchronizing search
+/// criteria with the shared [SearchBloc].
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
@@ -30,10 +37,16 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final languageCode = context.read<LocaleBloc>().state.locale.languageCode;
     final userId = context.read<SessionBloc>().state.userId;
+    final searchBloc = context.read<SearchBloc>();
+    if (searchBloc.state.status == SearchStatus.initial ||
+        searchBloc.state.languageCode != languageCode) {
+      searchBloc.add(SearchStarted(languageCode: languageCode));
+    }
 
     return BlocProvider<HomeBloc>(
-      create: (_) => getIt<HomeBloc>()
-        ..add(HomeStarted(languageCode: languageCode, userId: userId)),
+      create: (_) =>
+          getIt<HomeBloc>()
+            ..add(HomeStarted(languageCode: languageCode, userId: userId)),
       child: const _HomeView(),
     );
   }
@@ -62,580 +75,477 @@ class _HomeView extends StatelessWidget {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          behavior: SnackBarBehavior.floating,
-        ),
+        SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
       );
   }
 
-  Future<void> _pickStop({
-    required BuildContext context,
-    required String title,
-    required List<StopEntity> stops,
-    required String? selectedId,
-    required ValueChanged<StopEntity> onSelected,
-  }) async {
-    if (stops.isEmpty) {
-      return;
-    }
-    final picked = await showModalBottomSheet<StopEntity>(
-      context: context,
-      backgroundColor: AppColors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
+  Future<void> _openSelectLocation(
+    BuildContext context,
+    SearchState state,
+    SelectLocationField field,
+  ) async {
+    final selected = await context.push<StopEntity>(
+      RoutePath.selectLocation,
+      extra: SelectLocationArgs(
+        field: field,
+        selectedStop: field == SelectLocationField.from
+            ? state.originStop
+            : state.destinationStop,
+        oppositeStop: field == SelectLocationField.from
+            ? state.destinationStop
+            : state.originStop,
       ),
-      builder: (BuildContext ctx) {
-        return SafeArea(
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.lg,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  title,
-                  style: TextStyle(
-                    color: AppColors.onboardingHeadingNavy,
-                    fontSize: 18.sp,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                AppSpacing.verticalMd,
-                Flexible(
-                  child: ListView.separated(
-                    shrinkWrap: true,
-                    itemCount: stops.length,
-                    separatorBuilder: (_, _) => const Divider(
-                      color: AppColors.homeSurfaceBorder,
-                      height: 1,
-                    ),
-                    itemBuilder: (_, int index) {
-                      final stop = stops[index];
-                      final isSelected = stop.id == selectedId;
-                      return ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: Icon(
-                          Icons.location_on_rounded,
-                          color: isSelected
-                              ? AppColors.secondary
-                              : AppColors.homeTextMuted,
-                        ),
-                        title: Text(
-                          stop.name,
-                          style: TextStyle(
-                            color: AppColors.onboardingHeadingNavy,
-                            fontWeight:
-                                isSelected ? FontWeight.w700 : FontWeight.w500,
-                          ),
-                        ),
-                        trailing: isSelected
-                            ? const Icon(
-                                Icons.check_circle_rounded,
-                                color: AppColors.secondary,
-                              )
-                            : null,
-                        onTap: () => Navigator.of(ctx).pop(stop),
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-    if (picked != null) {
-      onSelected(picked);
-    }
-  }
-
-  Future<void> _pickDate(BuildContext context, DateTime? current) async {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final initial =
-        (current != null && !current.isBefore(today)) ? current : today;
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: initial,
-      firstDate: today,
-      lastDate: today.add(const Duration(days: 30)),
-    );
-    if (picked != null && context.mounted) {
-      context.read<HomeBloc>().add(HomeDateSelected(picked));
-    }
-  }
-
-  Future<void> _pickPassengers(BuildContext context, int currentCount) async {
-    final l10n = AppLocalizations.of(context)!;
-    var tempCount = currentCount;
-    final selected = await showModalBottomSheet<int>(
-      context: context,
-      backgroundColor: AppColors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
-      ),
-      builder: (BuildContext ctx) {
-        return StatefulBuilder(
-          builder: (BuildContext _, StateSetter setSheetState) {
-            return SafeArea(
-              child: Padding(
-                padding: EdgeInsets.all(AppSpacing.xl),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Text(
-                      l10n.selectPassengersTitle,
-                      style: TextStyle(
-                        color: AppColors.onboardingHeadingNavy,
-                        fontSize: 18.sp,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    AppSpacing.verticalXl,
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: <Widget>[
-                        IconButton.filledTonal(
-                          key: const Key('passenger_decrement_button'),
-                          onPressed: tempCount > HomeBloc.minPassengers
-                              ? () => setSheetState(() => tempCount--)
-                              : null,
-                          icon: const Icon(Icons.remove_rounded),
-                        ),
-                        SizedBox(width: 24.w),
-                        Text(
-                          '$tempCount',
-                          key: const Key('passenger_picker_count'),
-                          style: TextStyle(
-                            color: AppColors.onboardingHeadingNavy,
-                            fontSize: 28.sp,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        SizedBox(width: 24.w),
-                        IconButton.filledTonal(
-                          key: const Key('passenger_increment_button'),
-                          onPressed: tempCount < HomeBloc.maxPassengers
-                              ? () => setSheetState(() => tempCount++)
-                              : null,
-                          icon: const Icon(Icons.add_rounded),
-                        ),
-                      ],
-                    ),
-                    AppSpacing.verticalXl,
-                    SizedBox(
-                      width: double.infinity,
-                      height: 48.h,
-                      child: ElevatedButton(
-                        key: const Key('passenger_done_button'),
-                        onPressed: () => Navigator.of(ctx).pop(tempCount),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.onboardingButtonNavy,
-                          foregroundColor: AppColors.white,
-                          shape: const StadiumBorder(),
-                        ),
-                        child: Text(l10n.done),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
     );
     if (selected != null && context.mounted) {
-      context.read<HomeBloc>().add(HomePassengerCountChanged(selected));
+      context.read<SearchBloc>().add(
+        field == SelectLocationField.from
+            ? SearchOriginUpdated(selected)
+            : SearchDestinationUpdated(selected),
+      );
+    }
+  }
+
+  Future<void> _openSelectDate(BuildContext context, SearchState state) async {
+    final picked = await context.push<DateTime>(
+      RoutePath.selectDate,
+      extra: state.journeyDate,
+    );
+    if (picked != null && context.mounted) {
+      context.read<SearchBloc>().add(SearchDateUpdated(picked));
+    }
+  }
+
+  Future<void> _openPassengers(BuildContext context, SearchState state) async {
+    final updated = await context.push<PassengerBreakdown>(
+      RoutePath.passengers,
+      extra: state.passengers,
+    );
+    if (updated != null && context.mounted) {
+      context.read<SearchBloc>().add(SearchPassengersUpdated(updated));
+    }
+  }
+
+  void _handleSystemBack() {
+    if (getIt.isRegistered<IAppExitHandler>()) {
+      getIt<IAppExitHandler>().exitApp();
+    } else {
+      SystemNavigator.pop();
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final router = GoRouter.maybeOf(context);
+    final canPop = router != null
+        ? router.canPop()
+        : (Navigator.maybeOf(context)?.canPop() ?? false);
 
-    return MultiBlocListener(
-      listeners: <BlocListener<dynamic, dynamic>>[
-        BlocListener<LocaleBloc, LocaleState>(
-          listenWhen: (LocaleState prev, LocaleState curr) =>
-              prev.locale.languageCode != curr.locale.languageCode,
-          listener: (BuildContext context, LocaleState localeState) {
-            final userId = context.read<SessionBloc>().state.userId;
-            context.read<HomeBloc>().add(
-                  HomeStarted(
-                    languageCode: localeState.locale.languageCode,
-                    userId: userId,
-                  ),
-                );
-          },
-        ),
-        BlocListener<HomeBloc, HomeState>(
-          listenWhen: (HomeState prev, HomeState curr) =>
-              curr.validationError != null &&
-              prev.validationError != curr.validationError,
-          listener: (BuildContext context, HomeState state) {
-            final error = state.validationError;
-            if (error == null) {
-              return;
-            }
-            final msg = error == HomeValidationError.sameOriginDestination
-                ? l10n.sameOriginDestinationError
-                : l10n.pastDateError;
-            _showSnack(context, msg);
-            context.read<HomeBloc>().add(const HomeValidationCleared());
-          },
-        ),
-        BlocListener<HomeBloc, HomeState>(
-          listenWhen: (HomeState prev, HomeState curr) =>
-              curr.searchCriteria != null &&
-              prev.searchCriteria != curr.searchCriteria,
-          listener: (BuildContext context, HomeState state) {
-            final criteria = state.searchCriteria;
-            if (criteria == null) {
-              return;
-            }
-            context.read<HomeBloc>().add(const HomeSearchNavigationHandled());
-            context.go(RoutePath.searchResults, extra: criteria);
-          },
-        ),
-      ],
-      child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.light,
-        child: Scaffold(
-          backgroundColor: AppColors.onboardingBackgroundFallback,
-          bottomNavigationBar: const _HomeBottomNavBar(),
-          body: BlocBuilder<HomeBloc, HomeState>(
-            builder: (BuildContext context, HomeState state) {
-              if (state.status == HomeStatus.initial ||
-                  state.status == HomeStatus.loading) {
-                return const Center(
-                  child: CircularProgressIndicator(
-                    color: AppColors.primary,
-                  ),
-                );
+    return PopScope(
+      canPop: canPop,
+      onPopInvokedWithResult: (bool didPop, Object? result) {
+        if (didPop) {
+          return;
+        }
+        _handleSystemBack();
+      },
+      child: MultiBlocListener(
+        listeners: <BlocListener<dynamic, dynamic>>[
+          BlocListener<LocaleBloc, LocaleState>(
+            listenWhen: (LocaleState prev, LocaleState curr) =>
+                prev.locale.languageCode != curr.locale.languageCode,
+            listener: (BuildContext context, LocaleState localeState) {
+              final userId = context.read<SessionBloc>().state.userId;
+              context.read<HomeBloc>().add(
+                HomeStarted(
+                  languageCode: localeState.locale.languageCode,
+                  userId: userId,
+                ),
+              );
+            },
+          ),
+          BlocListener<SearchBloc, SearchState>(
+            listenWhen: (SearchState prev, SearchState curr) =>
+                curr.validationError != null &&
+                prev.validationError != curr.validationError,
+            listener: (BuildContext context, SearchState state) {
+              if (!(ModalRoute.of(context)?.isCurrent ?? true)) {
+                return;
               }
-
-              if (state.status == HomeStatus.failure) {
-                return Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.xl),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        Text(
-                          l10n.errorGeneric,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: AppColors.onboardingHeadingNavy,
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        AppSpacing.verticalLg,
-                        ElevatedButton(
-                          onPressed: () {
-                            final lang = context
-                                .read<LocaleBloc>()
-                                .state
-                                .locale
-                                .languageCode;
-                            final userId =
-                                context.read<SessionBloc>().state.userId;
-                            context.read<HomeBloc>().add(
-                                  HomeStarted(
-                                    languageCode: lang,
-                                    userId: userId,
-                                  ),
-                                );
-                          },
-                          child: Text(l10n.retry),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
+              final error = state.validationError;
+              if (error == null) {
+                return;
               }
+              final msg = switch (error) {
+                SearchValidationError.sameOriginDestination =>
+                  l10n.sameOriginDestinationError,
+                SearchValidationError.pastDate => l10n.pastDateError,
+                SearchValidationError.invalidPassengers =>
+                  l10n.invalidPassengersError,
+              };
+              _showSnack(context, msg);
+              context.read<SearchBloc>().add(const SearchValidationCleared());
+            },
+          ),
+          BlocListener<SearchBloc, SearchState>(
+            listenWhen: (SearchState prev, SearchState curr) =>
+                curr.submittedCriteria != null &&
+                prev.submittedCriteria != curr.submittedCriteria,
+            listener: (BuildContext context, SearchState state) {
+              if (!(ModalRoute.of(context)?.isCurrent ?? true)) {
+                return;
+              }
+              final criteria = state.submittedCriteria;
+              if (criteria == null) {
+                return;
+              }
+              context.read<SearchBloc>().add(const SearchNavigationHandled());
+              context.push(RoutePath.searchResults, extra: criteria);
+            },
+          ),
+        ],
+        child: AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle.light,
+          child: Scaffold(
+            backgroundColor: AppColors.onboardingBackgroundFallback,
+            bottomNavigationBar: const _HomeBottomNavBar(),
+            body: BlocBuilder<HomeBloc, HomeState>(
+              builder: (BuildContext context, HomeState state) {
+                if (state.status == HomeStatus.initial ||
+                    state.status == HomeStatus.loading) {
+                  return const Center(
+                    child: CircularProgressIndicator(color: AppColors.primary),
+                  );
+                }
 
-              final localeCode =
-                  context.watch<LocaleBloc>().state.locale.languageCode;
-              final sessionState = context.watch<SessionBloc>().state;
-              final displayName =
-                  (sessionState.isAuthenticated && state.passengerName != null)
-                      ? state.passengerName!
-                      : l10n.travelerName;
-              final greeting = _greetingText(l10n, DateTime.now());
-              final dateText = state.journeyDate != null
-                  ? DateFormat('EEE, MMM d, y', localeCode)
-                      .format(state.journeyDate!)
-                  : '';
-              final passengerLabel = state.passengerCount == 1
-                  ? l10n.passengerSingular(state.passengerCount)
-                  : l10n.passengerPlural(state.passengerCount);
-
-              return SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Stack(
-                      children: <Widget>[
-                        Positioned(
-                          top: 0,
-                          left: 0,
-                          right: 0,
-                          bottom: 120.h,
-                          child: const _HomeHeroBackground(),
-                        ),
-                        SafeArea(
-                          bottom: false,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              _HomeHeroContent(
-                                greeting: greeting,
-                                displayName: displayName,
-                                isAuthenticated: sessionState.isAuthenticated,
-                                onNotificationTap: () =>
-                                    context.go(RoutePath.notifications),
-                                onProfileTap: () {
-                                  if (sessionState.isAuthenticated) {
-                                    context.go(RoutePath.profile);
-                                  } else {
-                                    context.go(RoutePath.login);
-                                  }
-                                },
-                              ),
-                              SizedBox(height: 18.h),
-                              Padding(
-                                padding: EdgeInsets.symmetric(horizontal: 16.w),
-                                child: _HomeSearchCard(
-                                  fromName: state.originStop?.name ?? '',
-                                  toName: state.destinationStop?.name ?? '',
-                                  dateText: dateText,
-                                  passengerText: passengerLabel,
-                                  onFromTap: () => _pickStop(
-                                    context: context,
-                                    title: l10n.selectOriginTitle,
-                                    stops: state.stops,
-                                    selectedId: state.originStop?.id,
-                                    onSelected: (StopEntity s) => context
-                                        .read<HomeBloc>()
-                                        .add(HomeOriginSelected(s)),
-                                  ),
-                                  onToTap: () => _pickStop(
-                                    context: context,
-                                    title: l10n.selectDestinationTitle,
-                                    stops: state.stops,
-                                    selectedId: state.destinationStop?.id,
-                                    onSelected: (StopEntity s) => context
-                                        .read<HomeBloc>()
-                                        .add(HomeDestinationSelected(s)),
-                                  ),
-                                  onSwapTap: () => context
-                                      .read<HomeBloc>()
-                                      .add(const HomeLocationsSwapped()),
-                                  onDateTap: () =>
-                                      _pickDate(context, state.journeyDate),
-                                  onPassengersTap: () => _pickPassengers(
-                                    context,
-                                    state.passengerCount,
-                                  ),
-                                  onSearchTap: () => context
-                                      .read<HomeBloc>()
-                                      .add(const HomeSearchSubmitted()),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    AppSpacing.verticalXl,
-                    if (state.popularRoutes.isNotEmpty) ...<Widget>[
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 16.w),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: <Widget>[
-                            Expanded(
-                              child: Text(
-                                l10n.popularRoutes,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: AppColors.onboardingHeadingNavy,
-                                  fontSize: 19.sp,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ),
-                            TextButton(
-                              key: const Key('home_see_all_routes_button'),
-                              onPressed: () => context.go(RoutePath.search),
-                              style: TextButton.styleFrom(
-                                foregroundColor: AppColors.secondary,
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: AppSpacing.xs,
-                                ),
-                                minimumSize: Size.zero,
-                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              ),
-                              child: Text(
-                                l10n.seeAll,
-                                style: TextStyle(
-                                  color: AppColors.secondary,
-                                  fontSize: 14.sp,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      AppSpacing.verticalSm,
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        padding: EdgeInsets.symmetric(horizontal: 16.w),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            for (var i = 0;
-                                i < state.popularRoutes.length;
-                                i++) ...<Widget>[
-                              if (i > 0) AppSpacing.horizontalMd,
-                              _PopularRouteCard(
-                                route: state.popularRoutes[i],
-                                fareText: state.popularRoutes[i].minFareMinor !=
-                                        null
-                                    ? l10n.fromFare(
-                                        _formatBdt(
-                                          state.popularRoutes[i].minFareMinor!,
-                                          localeCode,
-                                        ),
-                                      )
-                                    : null,
-                                onTap: () => context.read<HomeBloc>().add(
-                                      HomePopularRouteSelected(
-                                        state.popularRoutes[i],
-                                      ),
-                                    ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                      AppSpacing.verticalLg,
-                    ],
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16.w),
-                      child: Row(
+                if (state.status == HomeStatus.failure) {
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.xl),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
                         children: <Widget>[
-                          Expanded(
-                            child: _FeatureShortcutCard(
-                              cardKey: const Key(
-                                'home_connecting_journey_card',
-                              ),
-                              icon: Icons.link_rounded,
-                              iconColor: AppColors.secondary,
-                              iconBg: AppColors.homeIconBgBlue,
-                              title: l10n.connectingJourney,
-                              subtitle: l10n.connectingJourneyDesc,
-                              onTap: () =>
-                                  context.go(RoutePath.connectingJourney),
+                          Text(
+                            l10n.errorGeneric,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: AppColors.onboardingHeadingNavy,
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
-                          AppSpacing.horizontalMd,
-                          Expanded(
-                            child: _FeatureShortcutCard(
-                              cardKey: const Key('home_ticket_exchange_card'),
-                              icon: Icons.handshake_rounded,
-                              iconColor: AppColors.accent,
-                              iconBg: AppColors.homeIconBgTeal,
-                              title: l10n.ticketHandover,
-                              subtitle: l10n.ticketHandoverDesc,
-                              onTap: () => context.go(RoutePath.exchange),
-                            ),
+                          AppSpacing.verticalLg,
+                          ElevatedButton(
+                            onPressed: () {
+                              final lang = context
+                                  .read<LocaleBloc>()
+                                  .state
+                                  .locale
+                                  .languageCode;
+                              final userId = context
+                                  .read<SessionBloc>()
+                                  .state
+                                  .userId;
+                              context.read<HomeBloc>().add(
+                                HomeStarted(languageCode: lang, userId: userId),
+                              );
+                            },
+                            child: Text(l10n.retry),
                           ),
                         ],
                       ),
                     ),
-                    if (state.popularBuses.isNotEmpty) ...<Widget>[
+                  );
+                }
+
+                final localeCode = context
+                    .watch<LocaleBloc>()
+                    .state
+                    .locale
+                    .languageCode;
+                final sessionState = context.watch<SessionBloc>().state;
+                final searchState = context.watch<SearchBloc>().state;
+                final displayName =
+                    (sessionState.isAuthenticated &&
+                        state.passengerName != null)
+                    ? state.passengerName!
+                    : l10n.travelerName;
+                final greeting = _greetingText(l10n, DateTime.now());
+                final dateText = searchState.journeyDate != null
+                    ? DateFormat(
+                        'EEE, MMM d, y',
+                        localeCode,
+                      ).format(searchState.journeyDate!)
+                    : '';
+                final passengerCount = searchState.passengers.totalCount;
+                final passengerLabel = passengerCount == 1
+                    ? l10n.passengerSingular(passengerCount)
+                    : l10n.passengerPlural(passengerCount);
+
+                return SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Stack(
+                        children: <Widget>[
+                          Positioned(
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            bottom: 120.h,
+                            child: const _HomeHeroBackground(),
+                          ),
+                          SafeArea(
+                            bottom: false,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                _HomeHeroContent(
+                                  greeting: greeting,
+                                  displayName: displayName,
+                                  onNotificationTap: () =>
+                                      context.push(RoutePath.notifications),
+                                ),
+                                SizedBox(height: 18.h),
+                                Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 16.w,
+                                  ),
+                                  child: _HomeSearchCard(
+                                    fromName:
+                                        searchState.originStop?.name ?? '',
+                                    toName:
+                                        searchState.destinationStop?.name ?? '',
+                                    dateText: dateText,
+                                    passengerText: passengerLabel,
+                                    onFromTap: () => _openSelectLocation(
+                                      context,
+                                      searchState,
+                                      SelectLocationField.from,
+                                    ),
+                                    onToTap: () => _openSelectLocation(
+                                      context,
+                                      searchState,
+                                      SelectLocationField.to,
+                                    ),
+                                    onSwapTap: () => context
+                                        .read<SearchBloc>()
+                                        .add(const SearchLocationsSwapped()),
+                                    onDateTap: () =>
+                                        _openSelectDate(context, searchState),
+                                    onPassengersTap: () =>
+                                        _openPassengers(context, searchState),
+                                    onSearchTap: () => context
+                                        .read<SearchBloc>()
+                                        .add(const SearchSubmitted()),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                       AppSpacing.verticalXl,
+                      if (state.popularRoutes.isNotEmpty) ...<Widget>[
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 16.w),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: <Widget>[
+                              Expanded(
+                                child: Text(
+                                  l10n.popularRoutes,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: AppColors.onboardingHeadingNavy,
+                                    fontSize: 19.sp,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                              TextButton(
+                                key: const Key('home_see_all_routes_button'),
+                                onPressed: () => context.push(RoutePath.search),
+                                style: TextButton.styleFrom(
+                                  foregroundColor: AppColors.secondary,
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: AppSpacing.xs,
+                                  ),
+                                  minimumSize: Size.zero,
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                ),
+                                child: Text(
+                                  l10n.seeAll,
+                                  style: TextStyle(
+                                    color: AppColors.secondary,
+                                    fontSize: 14.sp,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        AppSpacing.verticalSm,
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          padding: EdgeInsets.symmetric(horizontal: 16.w),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              for (
+                                var i = 0;
+                                i < state.popularRoutes.length;
+                                i++
+                              ) ...<Widget>[
+                                if (i > 0) AppSpacing.horizontalMd,
+                                _PopularRouteCard(
+                                  route: state.popularRoutes[i],
+                                  imageAsset:
+                                      AppAssets.popularBusPhotos[i %
+                                          AppAssets.popularBusPhotos.length],
+                                  fareText:
+                                      state.popularRoutes[i].minFareMinor !=
+                                          null
+                                      ? l10n.fromFare(
+                                          _formatBdt(
+                                            state
+                                                .popularRoutes[i]
+                                                .minFareMinor!,
+                                            localeCode,
+                                          ),
+                                        )
+                                      : null,
+                                  onTap: () => context.read<SearchBloc>().add(
+                                    SearchRouteSelected(
+                                      originStop:
+                                          state.popularRoutes[i].originStop,
+                                      destinationStop: state
+                                          .popularRoutes[i]
+                                          .destinationStop,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                        AppSpacing.verticalLg,
+                      ],
                       Padding(
                         padding: EdgeInsets.symmetric(horizontal: 16.w),
                         child: Row(
                           children: <Widget>[
-                            Flexible(
-                              child: Text(
-                                l10n.popularBuses,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: AppColors.onboardingHeadingNavy,
-                                  fontSize: 19.sp,
-                                  fontWeight: FontWeight.w800,
+                            Expanded(
+                              child: _FeatureShortcutCard(
+                                cardKey: const Key(
+                                  'home_connecting_journey_card',
                                 ),
+                                icon: Icons.link_rounded,
+                                iconColor: AppColors.secondary,
+                                iconBg: AppColors.homeIconBgBlue,
+                                title: l10n.connectingJourney,
+                                subtitle: l10n.connectingJourneyDesc,
+                                onTap: () =>
+                                    context.go(RoutePath.connectingJourney),
                               ),
                             ),
-                            AppSpacing.horizontalSm,
-                            Container(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 8.w,
-                                vertical: 2.h,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.homeDemoBadgeBg,
-                                borderRadius: BorderRadius.circular(12.r),
-                              ),
-                              child: Text(
-                                l10n.demoBadge,
-                                style: TextStyle(
-                                  color: AppColors.primary,
-                                  fontSize: 11.sp,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                            AppSpacing.horizontalMd,
+                            Expanded(
+                              child: _FeatureShortcutCard(
+                                cardKey: const Key('home_ticket_exchange_card'),
+                                icon: Icons.handshake_rounded,
+                                iconColor: AppColors.accent,
+                                iconBg: AppColors.homeIconBgTeal,
+                                title: l10n.ticketHandover,
+                                subtitle: l10n.ticketHandoverDesc,
+                                onTap: () => context.go(RoutePath.exchange),
                               ),
                             ),
                           ],
                         ),
                       ),
-                      AppSpacing.verticalSm,
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        padding: EdgeInsets.symmetric(horizontal: 16.w),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            for (var i = 0;
-                                i < state.popularBuses.length;
-                                i++) ...<Widget>[
-                              if (i > 0) AppSpacing.horizontalMd,
-                              _PopularBusCard(
-                                bus: state.popularBuses[i],
-                                fareFormatted:
-                                    '৳${_formatBdt(state.popularBuses[i].fareMinor, localeCode)}',
-                                departureFormatted:
-                                    DateFormat('hh:mm a', localeCode).format(
-                                  state.popularBuses[i].departureAt,
+                      if (state.popularBuses.isNotEmpty) ...<Widget>[
+                        AppSpacing.verticalXl,
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 16.w),
+                          child: Row(
+                            children: <Widget>[
+                              Flexible(
+                                child: Text(
+                                  l10n.popularBuses,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: AppColors.onboardingHeadingNavy,
+                                    fontSize: 19.sp,
+                                    fontWeight: FontWeight.w800,
+                                  ),
                                 ),
-                                seatsText: l10n.seatsAvailable(
-                                  state.popularBuses[i].availableSeats,
+                              ),
+                              AppSpacing.horizontalSm,
+                              Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 8.w,
+                                  vertical: 2.h,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.homeDemoBadgeBg,
+                                  borderRadius: BorderRadius.circular(12.r),
+                                ),
+                                child: Text(
+                                  l10n.demoBadge,
+                                  style: TextStyle(
+                                    color: AppColors.primary,
+                                    fontSize: 11.sp,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                               ),
                             ],
-                          ],
+                          ),
                         ),
-                      ),
+                        AppSpacing.verticalSm,
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          padding: EdgeInsets.symmetric(horizontal: 16.w),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              for (
+                                var i = 0;
+                                i < state.popularBuses.length;
+                                i++
+                              ) ...<Widget>[
+                                if (i > 0) AppSpacing.horizontalMd,
+                                _PopularBusCard(
+                                  bus: state.popularBuses[i],
+                                  imageAsset:
+                                      AppAssets.popularBusPhotos[i %
+                                          AppAssets.popularBusPhotos.length],
+                                  fareFormatted:
+                                      '৳${_formatBdt(state.popularBuses[i].fareMinor, localeCode)}',
+                                  departureFormatted: DateFormat(
+                                    'hh:mm a',
+                                    localeCode,
+                                  ).format(state.popularBuses[i].departureAt),
+                                  seatsText: l10n.seatsAvailable(
+                                    state.popularBuses[i].availableSeats,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ],
+                      AppSpacing.verticalXl,
                     ],
-                    AppSpacing.verticalXl,
-                  ],
-                ),
-              );
-            },
+                  ),
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -653,10 +563,7 @@ class _HomeHeroBackground extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: <Color>[
-            AppColors.homeHeroStart,
-            AppColors.homeHeroEnd,
-          ],
+          colors: <Color>[AppColors.homeHeroStart, AppColors.homeHeroEnd],
         ),
         borderRadius: BorderRadius.vertical(
           bottom: Radius.elliptical(220.w, 34.h),
@@ -670,16 +577,12 @@ class _HomeHeroContent extends StatelessWidget {
   const _HomeHeroContent({
     required this.greeting,
     required this.displayName,
-    required this.isAuthenticated,
     required this.onNotificationTap,
-    required this.onProfileTap,
   });
 
   final String greeting;
   final String displayName;
-  final bool isAuthenticated;
   final VoidCallback onNotificationTap;
-  final VoidCallback onProfileTap;
 
   @override
   Widget build(BuildContext context) {
@@ -713,58 +616,29 @@ class _HomeHeroContent extends StatelessWidget {
                   ],
                 ),
               ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
+              Stack(
+                clipBehavior: Clip.none,
                 children: <Widget>[
                   IconButton(
-                    key: const Key('home_profile_avatar_button'),
-                    onPressed: onProfileTap,
-                    icon: CircleAvatar(
-                      radius: 15.r,
-                      backgroundColor: AppColors.white.withValues(alpha: 0.2),
-                      child: isAuthenticated
-                          ? Text(
-                              displayName.isNotEmpty
-                                  ? displayName[0].toUpperCase()
-                                  : 'P',
-                              style: TextStyle(
-                                color: AppColors.white,
-                                fontSize: 13.sp,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            )
-                          : Icon(
-                              Icons.person_outline_rounded,
-                              color: AppColors.white,
-                              size: 18.sp,
-                            ),
+                    key: const Key('home_notification_button'),
+                    onPressed: onNotificationTap,
+                    icon: Icon(
+                      Icons.notifications_rounded,
+                      color: AppColors.white,
+                      size: 24.sp,
                     ),
                   ),
-                  Stack(
-                    clipBehavior: Clip.none,
-                    children: <Widget>[
-                      IconButton(
-                        key: const Key('home_notification_button'),
-                        onPressed: onNotificationTap,
-                        icon: Icon(
-                          Icons.notifications_rounded,
-                          color: AppColors.white,
-                          size: 24.sp,
-                        ),
+                  Positioned(
+                    right: 11.w,
+                    top: 10.h,
+                    child: Container(
+                      width: 8.w,
+                      height: 8.w,
+                      decoration: const BoxDecoration(
+                        color: AppColors.error,
+                        shape: BoxShape.circle,
                       ),
-                      Positioned(
-                        right: 11.w,
-                        top: 10.h,
-                        child: Container(
-                          width: 8.w,
-                          height: 8.w,
-                          decoration: const BoxDecoration(
-                            color: AppColors.error,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ],
               ),
@@ -1009,11 +883,7 @@ class _SearchFieldRow extends StatelessWidget {
                 color: AppColors.homeIconBgBlue,
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                icon,
-                color: AppColors.secondary,
-                size: 19.sp,
-              ),
+              child: Icon(icon, color: AppColors.secondary, size: 19.sp),
             ),
             AppSpacing.horizontalMd,
             Expanded(
@@ -1051,11 +921,13 @@ class _SearchFieldRow extends StatelessWidget {
 class _PopularRouteCard extends StatelessWidget {
   const _PopularRouteCard({
     required this.route,
+    required this.imageAsset,
     required this.onTap,
     this.fareText,
   });
 
   final PopularRouteEntity route;
+  final String imageAsset;
   final String? fareText;
   final VoidCallback onTap;
 
@@ -1076,31 +948,17 @@ class _PopularRouteCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Container(
-                height: 76.h,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: <Color>[
-                      AppColors.homeHeroStart,
-                      AppColors.homeHeroEnd,
-                    ],
-                  ),
-                  borderRadius: BorderRadius.vertical(
-                    top: Radius.circular(13.r),
-                  ),
-                ),
-                padding: EdgeInsets.all(AppSpacing.sm),
+              ClipRRect(
+                borderRadius: BorderRadius.vertical(top: Radius.circular(13.r)),
                 child: Image.asset(
-                  AppAssets.busLogo,
-                  fit: BoxFit.contain,
+                  imageAsset,
+                  height: 76.h,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
                 ),
               ),
               Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: 10.w,
-                  vertical: 8.h,
-                ),
+                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
@@ -1141,12 +999,14 @@ class _PopularRouteCard extends StatelessWidget {
 class _PopularBusCard extends StatelessWidget {
   const _PopularBusCard({
     required this.bus,
+    required this.imageAsset,
     required this.fareFormatted,
     required this.departureFormatted,
     required this.seatsText,
   });
 
   final PopularBusEntity bus;
+  final String imageAsset;
   final String fareFormatted;
   final String departureFormatted;
   final String seatsText;
@@ -1167,17 +1027,13 @@ class _PopularBusCard extends StatelessWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              Container(
-                width: 44.w,
-                height: 36.h,
-                padding: EdgeInsets.all(4.w),
-                decoration: BoxDecoration(
-                  color: AppColors.homeIconBgBlue,
-                  borderRadius: BorderRadius.circular(8.r),
-                ),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8.r),
                 child: Image.asset(
-                  AppAssets.busLogo,
-                  fit: BoxFit.contain,
+                  imageAsset,
+                  width: 48.w,
+                  height: 36.h,
+                  fit: BoxFit.cover,
                 ),
               ),
               AppSpacing.horizontalSm,
@@ -1292,10 +1148,7 @@ class _FeatureShortcutCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(14.r),
         child: Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: 12.w,
-            vertical: 12.h,
-          ),
+          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14.r),
             border: Border.all(color: AppColors.homeSurfaceBorder),
@@ -1309,11 +1162,7 @@ class _FeatureShortcutCard extends StatelessWidget {
                   color: iconBg,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(
-                  icon,
-                  color: iconColor,
-                  size: 21.sp,
-                ),
+                child: Icon(icon, color: iconColor, size: 21.sp),
               ),
               AppSpacing.horizontalSm,
               Expanded(
@@ -1365,22 +1214,20 @@ class _HomeBottomNavBar extends StatelessWidget {
       data: NavigationBarThemeData(
         backgroundColor: AppColors.white,
         indicatorColor: Colors.transparent,
-        labelTextStyle: WidgetStateProperty.resolveWith<TextStyle>(
-          (Set<WidgetState> states) {
-            final selected = states.contains(WidgetState.selected);
-            return TextStyle(
-              color: selected ? AppColors.secondary : AppColors.homeTextMuted,
-              fontSize: 12.sp,
-              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-            );
-          },
-        ),
+        labelTextStyle: WidgetStateProperty.resolveWith<TextStyle>((
+          Set<WidgetState> states,
+        ) {
+          final selected = states.contains(WidgetState.selected);
+          return TextStyle(
+            color: selected ? AppColors.secondary : AppColors.homeTextMuted,
+            fontSize: 12.sp,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+          );
+        }),
       ),
       child: Container(
         decoration: const BoxDecoration(
-          border: Border(
-            top: BorderSide(color: AppColors.homeSurfaceBorder),
-          ),
+          border: Border(top: BorderSide(color: AppColors.homeSurfaceBorder)),
         ),
         child: NavigationBar(
           key: const Key('home_bottom_nav'),
@@ -1393,18 +1240,18 @@ class _HomeBottomNavBar extends StatelessWidget {
               case 0:
                 break;
               case 1:
-                context.go(RoutePath.search);
+                context.push(RoutePath.search);
               case 2:
                 if (isAuthenticated) {
-                  context.go(RoutePath.myTickets);
+                  context.push(RoutePath.myTickets);
                 } else {
-                  context.go(RoutePath.login);
+                  context.push(RoutePath.login);
                 }
               case 3:
                 if (isAuthenticated) {
-                  context.go(RoutePath.profile);
+                  context.push(RoutePath.profile);
                 } else {
-                  context.go(RoutePath.login);
+                  context.push(RoutePath.login);
                 }
             }
           },
@@ -1435,11 +1282,13 @@ class _HomeBottomNavBar extends StatelessWidget {
               label: l10n.navMyTickets,
             ),
             NavigationDestination(
-              icon: const Icon(
-                Icons.person_outline_rounded,
+              icon: Icon(
+                isAuthenticated
+                    ? Icons.person_outline_rounded
+                    : Icons.login_rounded,
                 color: AppColors.homeTextMuted,
               ),
-              label: l10n.navProfile,
+              label: isAuthenticated ? l10n.navProfile : l10n.login,
             ),
           ],
         ),

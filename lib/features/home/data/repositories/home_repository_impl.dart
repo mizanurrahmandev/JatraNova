@@ -28,8 +28,9 @@ class HomeRepositoryImpl implements IHomeRepository {
         final stop = StopEntity(
           id: row[StopsCols.id]! as String,
           cityCode: row[StopsCols.cityCode]! as String,
-          name: (isBangla ? row[StopsCols.nameBn] : row[StopsCols.nameEn])!
-              as String,
+          name:
+              (isBangla ? row[StopsCols.nameBn] : row[StopsCols.nameEn])!
+                  as String,
           isPopular: (row[StopsCols.isPopular] as int? ?? 0) == 1,
           isTransferHub: (row[StopsCols.isTransferHub] as int? ?? 0) == 1,
         );
@@ -49,8 +50,9 @@ class HomeRepositoryImpl implements IHomeRepository {
             id: row['route_id']! as String,
             originStop: origin,
             destinationStop: dest,
-            name: (isBangla ? row['route_name_bn'] : row['route_name_en'])!
-                as String,
+            name:
+                (isBangla ? row['route_name_bn'] : row['route_name_en'])!
+                    as String,
             minFareMinor: row['min_fare_minor'] as int?,
           ),
         );
@@ -62,18 +64,19 @@ class HomeRepositoryImpl implements IHomeRepository {
         popularBuses.add(
           PopularBusEntity(
             tripId: row['trip_id']! as String,
-            busName: (isBangla ? row['bus_name_bn'] : row['bus_name_en'])!
-                as String,
+            busName:
+                (isBangla ? row['bus_name_bn'] : row['bus_name_en'])! as String,
             operatorName:
                 (isBangla ? row['operator_name_bn'] : row['operator_name_en'])!
                     as String,
             originName:
                 (isBangla ? row['origin_name_bn'] : row['origin_name_en'])!
                     as String,
-            destinationName: (isBangla
-                    ? row['destination_name_bn']
-                    : row['destination_name_en'])!
-                as String,
+            destinationName:
+                (isBangla
+                        ? row['destination_name_bn']
+                        : row['destination_name_en'])!
+                    as String,
             departureAt: DateTime.fromMillisecondsSinceEpoch(
               departureMs,
               isUtc: true,
@@ -95,10 +98,7 @@ class HomeRepositoryImpl implements IHomeRepository {
       );
     } catch (e) {
       return Left<Failure, HomeDataEntity>(
-        Failure(
-          type: FailureType.database,
-          debugMessage: e.toString(),
-        ),
+        Failure(type: FailureType.database, debugMessage: e.toString()),
       );
     }
   }

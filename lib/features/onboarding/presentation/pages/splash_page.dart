@@ -64,79 +64,102 @@ class _SplashView extends StatelessWidget {
                 alignment: Alignment.center,
               ),
               SafeArea(
-                child: Column(
-                  children: <Widget>[
-                    const Spacer(flex: 32),
-                    Image.asset(
-                      SplashPage._logoAsset,
-                      width: 215.w,
-                      fit: BoxFit.contain,
-                    ),
-                    AppSpacing.verticalMd,
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 24.w),
-                      child: RichText(
-                        textAlign: TextAlign.center,
-                        text: TextSpan(
-                          style: TextStyle(
-                            fontSize: 42.sp,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -0.6,
-                            height: 1.12,
+                child: LayoutBuilder(
+                  builder: (BuildContext context, BoxConstraints constraints) {
+                    return SingleChildScrollView(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: constraints.maxHeight,
+                        ),
+                        child: IntrinsicHeight(
+                          child: Column(
+                            children: <Widget>[
+                              const Spacer(flex: 32),
+                              Image.asset(
+                                SplashPage._logoAsset,
+                                width: 215.w,
+                                fit: BoxFit.contain,
+                              ),
+                              AppSpacing.verticalMd,
+                              Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 24.w),
+                                child: RichText(
+                                  textAlign: TextAlign.center,
+                                  text: TextSpan(
+                                    style: TextStyle(
+                                      fontSize: 42.sp,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: -0.6,
+                                      height: 1.12,
+                                    ),
+                                    children: <InlineSpan>[
+                                      TextSpan(
+                                        text: l10n.appNameFirst,
+                                        style: const TextStyle(
+                                          color: AppColors.white,
+                                        ),
+                                      ),
+                                      TextSpan(
+                                        text: l10n.appNameSecond,
+                                        style: const TextStyle(
+                                          color: AppColors.accent,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              SizedBox(height: 10.h),
+                              Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 24.w),
+                                child: Text(
+                                  l10n.appTagline,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: AppColors.white.withValues(
+                                      alpha: 0.92,
+                                    ),
+                                    fontSize: 16.sp,
+                                    fontWeight: FontWeight.w400,
+                                    letterSpacing: 0.1,
+                                    height: 1.3,
+                                  ),
+                                ),
+                              ),
+                              const Spacer(flex: 35),
+                              SizedBox(
+                                width: 34.w,
+                                height: 34.w,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 3.w,
+                                  valueColor:
+                                      const AlwaysStoppedAnimation<Color>(
+                                        AppColors.white,
+                                      ),
+                                  backgroundColor: AppColors.white.withValues(
+                                    alpha: 0.22,
+                                  ),
+                                ),
+                              ),
+                              SizedBox(height: 14.h),
+                              Text(
+                                l10n.loading,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: AppColors.white.withValues(
+                                    alpha: 0.72,
+                                  ),
+                                  fontSize: 15.sp,
+                                  fontWeight: FontWeight.w400,
+                                ),
+                              ),
+                              SizedBox(height: 52.h),
+                            ],
                           ),
-                          children: <InlineSpan>[
-                            TextSpan(
-                              text: l10n.appNameFirst,
-                              style: const TextStyle(color: AppColors.white),
-                            ),
-                            TextSpan(
-                              text: l10n.appNameSecond,
-                              style: const TextStyle(color: AppColors.accent),
-                            ),
-                          ],
                         ),
                       ),
-                    ),
-                    SizedBox(height: 10.h),
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 24.w),
-                      child: Text(
-                        l10n.appTagline,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: AppColors.white.withValues(alpha: 0.92),
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.w400,
-                          letterSpacing: 0.1,
-                          height: 1.3,
-                        ),
-                      ),
-                    ),
-                    const Spacer(flex: 35),
-                    SizedBox(
-                      width: 34.w,
-                      height: 34.w,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 3.w,
-                        valueColor: const AlwaysStoppedAnimation<Color>(
-                          AppColors.white,
-                        ),
-                        backgroundColor:
-                            AppColors.white.withValues(alpha: 0.22),
-                      ),
-                    ),
-                    SizedBox(height: 14.h),
-                    Text(
-                      l10n.loading,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: AppColors.white.withValues(alpha: 0.72),
-                        fontSize: 15.sp,
-                        fontWeight: FontWeight.w400,
-                      ),
-                    ),
-                    SizedBox(height: 52.h),
-                  ],
+                    );
+                  },
                 ),
               ),
             ],

@@ -20,10 +20,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
   static final RegExp _emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
   static const Duration _submissionDelay = Duration(milliseconds: 250);
 
-  void _onEmailChanged(
-    LoginEmailChanged event,
-    Emitter<LoginState> emit,
-  ) {
+  void _onEmailChanged(LoginEmailChanged event, Emitter<LoginState> emit) {
     emit(
       state.copyWith(
         email: event.email,

@@ -58,39 +58,46 @@ void main() {
     });
 
     test(
-        'emits submitting, unimplementedNotice, and returns to idle on valid email',
-        () async {
-      bloc
-        ..add(const ForgotPasswordEmailChanged('rahim@example.com'))
-        ..add(const ForgotPasswordSubmitted());
+      'emits submitting, unimplementedNotice, and returns to idle on valid email',
+      () async {
+        bloc
+          ..add(const ForgotPasswordEmailChanged('rahim@example.com'))
+          ..add(const ForgotPasswordSubmitted());
 
-      await expectLater(
-        bloc.stream,
-        emitsThrough(
-          isA<ForgotPasswordState>()
-              .having((s) => s.status, 'status', ForgotPasswordStatus.submitting),
-        ),
-      );
-
-      await expectLater(
-        bloc.stream,
-        emits(
-          isA<ForgotPasswordState>().having(
-            (s) => s.status,
-            'status',
-            ForgotPasswordStatus.unimplementedNotice,
+        await expectLater(
+          bloc.stream,
+          emitsThrough(
+            isA<ForgotPasswordState>().having(
+              (s) => s.status,
+              'status',
+              ForgotPasswordStatus.submitting,
+            ),
           ),
-        ),
-      );
+        );
 
-      bloc.add(const ForgotPasswordNoticeDismissed());
-      await expectLater(
-        bloc.stream,
-        emits(
-          isA<ForgotPasswordState>()
-              .having((s) => s.status, 'status', ForgotPasswordStatus.idle),
-        ),
-      );
-    });
+        await expectLater(
+          bloc.stream,
+          emits(
+            isA<ForgotPasswordState>().having(
+              (s) => s.status,
+              'status',
+              ForgotPasswordStatus.unimplementedNotice,
+            ),
+          ),
+        );
+
+        bloc.add(const ForgotPasswordNoticeDismissed());
+        await expectLater(
+          bloc.stream,
+          emits(
+            isA<ForgotPasswordState>().having(
+              (s) => s.status,
+              'status',
+              ForgotPasswordStatus.idle,
+            ),
+          ),
+        );
+      },
+    );
   });
 }

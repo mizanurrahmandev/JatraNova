@@ -42,20 +42,21 @@ class LoginState extends Equatable {
       obscurePassword: obscurePassword ?? this.obscurePassword,
       showValidationErrors: showValidationErrors ?? this.showValidationErrors,
       emailError: emailError != null ? emailError() : this.emailError,
-      passwordError:
-          passwordError != null ? passwordError() : this.passwordError,
+      passwordError: passwordError != null
+          ? passwordError()
+          : this.passwordError,
       status: status ?? this.status,
     );
   }
 
   @override
   List<Object?> get props => <Object?>[
-        email,
-        password,
-        obscurePassword,
-        showValidationErrors,
-        emailError,
-        passwordError,
-        status,
-      ];
+    email,
+    password,
+    obscurePassword,
+    showValidationErrors,
+    emailError,
+    passwordError,
+    status,
+  ];
 }

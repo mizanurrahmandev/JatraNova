@@ -355,4 +355,244 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get handoverPlaceholderTitle => 'Ticket Exchange';
+
+  @override
+  String get searchTagline => 'Travel Smart\nwith JatraNova';
+
+  @override
+  String get invalidPassengersError =>
+      'Select at least 1 adult, up to 4 seats, and infants cannot exceed adults.';
+
+  @override
+  String get searchSubScreenPendingNotice =>
+      'This step will be added in the next screen.';
+
+  @override
+  String get selectLocationTitle => 'Select Location';
+
+  @override
+  String get searchCityHint => 'Search city...';
+
+  @override
+  String get popularCities => 'Popular Cities';
+
+  @override
+  String get allCities => 'All Cities';
+
+  @override
+  String get noCitiesFound => 'No matching cities found.';
+
+  @override
+  String get selectDateTitle => 'Select Date';
+
+  @override
+  String get confirm => 'Confirm';
+
+  @override
+  String get adultsLabel => 'Adults';
+
+  @override
+  String get adultsAgeRange => '(12+ years)';
+
+  @override
+  String get childrenLabel => 'Children';
+
+  @override
+  String get childrenAgeRange => '(2–12 years, seat required)';
+
+  @override
+  String get infantsLabel => 'Infants';
+
+  @override
+  String get infantsAgeRange => '(Under 2 years, no separate seat)';
+
+  @override
+  String get apply => 'Apply';
+
+  @override
+  String seatsRequiredSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Seats',
+      one: '1 Seat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adultsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Adults',
+      one: '1 Adult',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String childrenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Children',
+      one: '1 Child',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String infantsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Infants',
+      one: '1 Infant',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get maxSeatsLimitNote =>
+      'Maximum 4 seats (Adults + Children) per booking.';
+
+  @override
+  String get infantsLimitNote => 'Infants cannot exceed the number of adults.';
+
+  @override
+  String get searchResultsTitle => 'Search Results';
+
+  @override
+  String busesFoundCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Buses Found',
+      one: '1 Bus Found',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get filterDirect => 'Direct';
+
+  @override
+  String get filterConnecting => 'Connecting';
+
+  @override
+  String seatsCountBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Seats',
+      one: '1 Seat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String viaHubWait(String hub, String wait) {
+    return 'Via $hub • $wait wait';
+  }
+
+  @override
+  String totalDurationLabel(String duration) {
+    return 'Total $duration';
+  }
+
+  @override
+  String get noBusesFoundTitle => 'No buses found';
+
+  @override
+  String get noBusesFoundSubtitle =>
+      'Try changing your route, travel date, or filters.';
+
+  @override
+  String get clearFilters => 'Clear Filters';
+
+  @override
+  String get filterSortPlaceholderTitle => 'Filter & Sort';
+
+  @override
+  String get searchResultsLoadError =>
+      'Could not load buses right now. Please try again.';
+
+  @override
+  String durationHoursMinutes(String hours, String minutes) {
+    return '${hours}h ${minutes}m';
+  }
+
+  @override
+  String get connectingJourneyBadge => 'Connecting';
+
+  @override
+  String get busDetailsPendingNotice =>
+      'Seat selection will be available in the next phase.';
+
+  @override
+  String get filterAndSortTitle => 'Filter & Sort';
+
+  @override
+  String get resetLabel => 'Reset';
+
+  @override
+  String get journeyTypeSection => 'Journey Type';
+
+  @override
+  String get sortBySection => 'Sort By';
+
+  @override
+  String get sortDepartureTime => 'Departure Time';
+
+  @override
+  String get sortArrivalTime => 'Arrival Time';
+
+  @override
+  String get sortLowestFare => 'Lowest Fare';
+
+  @override
+  String get sortHighestFare => 'Highest Fare';
+
+  @override
+  String get busTypeSection => 'Bus Type';
+
+  @override
+  String get busTypeAc => 'AC';
+
+  @override
+  String get busTypeNonAc => 'Non-AC';
+
+  @override
+  String get departureTimeSection => 'Departure Time';
+
+  @override
+  String get anyTime => 'Any Time';
+
+  @override
+  String get timeSlotMorning => 'Morning (5 AM – 12 PM)';
+
+  @override
+  String get timeSlotAfternoon => 'Afternoon (12 PM – 5 PM)';
+
+  @override
+  String get timeSlotEvening => 'Evening (5 PM – 9 PM)';
+
+  @override
+  String get timeSlotNight => 'Night (9 PM – 5 AM)';
+
+  @override
+  String get fareRangeSection => 'Fare Range';
+
+  @override
+  String get operatorSection => 'Operator';
+
+  @override
+  String get allOperators => 'All Operators';
+
+  @override
+  String get applyFilters => 'Apply Filters';
 }

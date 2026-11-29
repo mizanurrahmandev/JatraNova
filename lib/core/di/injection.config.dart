@@ -16,6 +16,7 @@ import 'package:jatra_nova/core/database/app_database.dart' as _i810;
 import 'package:jatra_nova/core/di/service_module.dart' as _i345;
 import 'package:jatra_nova/core/localization/locale_bloc.dart' as _i953;
 import 'package:jatra_nova/core/route/route_config.dart' as _i696;
+import 'package:jatra_nova/core/utils/app_exit_handler.dart' as _i23;
 import 'package:jatra_nova/core/utils/preferences_service.dart' as _i833;
 import 'package:jatra_nova/core/utils/session_bloc.dart' as _i1056;
 import 'package:jatra_nova/features/authentication/presentation/bloc/forgot_password_bloc.dart'
@@ -40,6 +41,32 @@ import 'package:jatra_nova/features/onboarding/presentation/bloc/onboarding_bloc
     as _i95;
 import 'package:jatra_nova/features/onboarding/presentation/bloc/splash_bloc.dart'
     as _i1039;
+import 'package:jatra_nova/features/search/data/datasources/search_local_datasource.dart'
+    as _i152;
+import 'package:jatra_nova/features/search/data/repositories/search_repository_impl.dart'
+    as _i154;
+import 'package:jatra_nova/features/search/domain/repositories/i_search_repository.dart'
+    as _i865;
+import 'package:jatra_nova/features/search/domain/usecases/get_search_stops_usecase_impl.dart'
+    as _i896;
+import 'package:jatra_nova/features/search/domain/usecases/i_get_search_stops_usecase.dart'
+    as _i891;
+import 'package:jatra_nova/features/search/domain/usecases/i_search_buses_usecase.dart'
+    as _i529;
+import 'package:jatra_nova/features/search/domain/usecases/search_buses_usecase_impl.dart'
+    as _i809;
+import 'package:jatra_nova/features/search/presentation/bloc/filter_sort_bloc.dart'
+    as _i779;
+import 'package:jatra_nova/features/search/presentation/bloc/passengers_bloc.dart'
+    as _i374;
+import 'package:jatra_nova/features/search/presentation/bloc/search_bloc.dart'
+    as _i501;
+import 'package:jatra_nova/features/search/presentation/bloc/search_results_bloc.dart'
+    as _i191;
+import 'package:jatra_nova/features/search/presentation/bloc/select_date_bloc.dart'
+    as _i1046;
+import 'package:jatra_nova/features/search/presentation/bloc/select_location_bloc.dart'
+    as _i448;
 import 'package:shared_preferences/shared_preferences.dart' as _i460;
 import 'package:sqflite/sqflite.dart' as _i779;
 
@@ -62,10 +89,14 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i568.ForgotPasswordBloc>(() => _i568.ForgotPasswordBloc());
     gh.factory<_i654.LoginBloc>(() => _i654.LoginBloc());
     gh.factory<_i14.RegisterBloc>(() => _i14.RegisterBloc());
+    gh.factory<_i779.FilterSortBloc>(() => _i779.FilterSortBloc());
+    gh.factory<_i374.PassengersBloc>(() => _i374.PassengersBloc());
+    gh.factory<_i1046.SelectDateBloc>(() => _i1046.SelectDateBloc());
     gh.singleton<_i810.AppDatabase>(
       () => serviceModule.appDatabase,
       dispose: (i) => i.close(),
     );
+    gh.lazySingleton<_i23.IAppExitHandler>(() => _i23.AppExitHandlerImpl());
     gh.lazySingleton<_i833.IPreferencesService>(
       () => _i833.PreferencesServiceImpl(gh<_i460.SharedPreferences>()),
     );
@@ -84,6 +115,12 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i518.IHomeRepository>(
       () => _i679.HomeRepositoryImpl(gh<_i336.IHomeLocalDataSource>()),
     );
+    gh.factory<_i152.ISearchLocalDataSource>(
+      () => _i152.SearchLocalDataSourceImpl(gh<_i779.Database>()),
+    );
+    gh.factory<_i865.ISearchRepository>(
+      () => _i154.SearchRepositoryImpl(gh<_i152.ISearchLocalDataSource>()),
+    );
     gh.factory<_i825.IGetHomeDataUsecase>(
       () => _i167.GetHomeDataUsecaseImpl(gh<_i518.IHomeRepository>()),
     );
@@ -99,6 +136,21 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i926.HomeBloc>(
       () => _i926.HomeBloc(gh<_i825.IGetHomeDataUsecase>()),
+    );
+    gh.factory<_i891.IGetSearchStopsUsecase>(
+      () => _i896.GetSearchStopsUsecaseImpl(gh<_i865.ISearchRepository>()),
+    );
+    gh.factory<_i529.ISearchBusesUsecase>(
+      () => _i809.SearchBusesUsecaseImpl(gh<_i865.ISearchRepository>()),
+    );
+    gh.factory<_i191.SearchResultsBloc>(
+      () => _i191.SearchResultsBloc(gh<_i529.ISearchBusesUsecase>()),
+    );
+    gh.factory<_i448.SelectLocationBloc>(
+      () => _i448.SelectLocationBloc(gh<_i891.IGetSearchStopsUsecase>()),
+    );
+    gh.lazySingleton<_i501.SearchBloc>(
+      () => _i501.SearchBloc(gh<_i891.IGetSearchStopsUsecase>()),
     );
     return this;
   }

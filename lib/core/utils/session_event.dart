@@ -16,10 +16,7 @@ class SessionRestored extends SessionEvent {
 /// Establishes a signed-in session pointer in memory and optionally persists it
 /// when [rememberMe] is true.
 class SessionStarted extends SessionEvent {
-  const SessionStarted({
-    required this.userId,
-    required this.rememberMe,
-  });
+  const SessionStarted({required this.userId, required this.rememberMe});
 
   final String userId;
   final bool rememberMe;

@@ -13,10 +13,17 @@ import 'package:jatra_nova/features/authentication/presentation/pages/register_p
 import 'package:jatra_nova/features/authentication/presentation/pages/welcome_page.dart';
 import 'package:jatra_nova/features/home/presentation/pages/home_page.dart';
 import 'package:jatra_nova/features/onboarding/presentation/pages/language_selection_page.dart';
-import 'package:jatra_nova/features/onboarding/presentation/pages/onboarding_page_1.dart';
-import 'package:jatra_nova/features/onboarding/presentation/pages/onboarding_page_2.dart';
-import 'package:jatra_nova/features/onboarding/presentation/pages/onboarding_page_3.dart';
+import 'package:jatra_nova/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:jatra_nova/features/onboarding/presentation/pages/splash_page.dart';
+import 'package:jatra_nova/features/search/domain/entities/passenger_breakdown.dart';
+import 'package:jatra_nova/features/search/domain/entities/search_criteria.dart';
+import 'package:jatra_nova/features/search/domain/entities/search_filter_options.dart';
+import 'package:jatra_nova/features/search/presentation/pages/filter_sort_page.dart';
+import 'package:jatra_nova/features/search/presentation/pages/passengers_page.dart';
+import 'package:jatra_nova/features/search/presentation/pages/search_buses_page.dart';
+import 'package:jatra_nova/features/search/presentation/pages/search_results_page.dart';
+import 'package:jatra_nova/features/search/presentation/pages/select_date_page.dart';
+import 'package:jatra_nova/features/search/presentation/pages/select_location_page.dart';
 import 'package:jatra_nova/l10n/app_localizations.dart';
 
 /// Foundation route configuration using `go_router`.
@@ -27,6 +34,7 @@ import 'package:jatra_nova/l10n/app_localizations.dart';
 class AppRoute {
   AppRoute(this._sessionBloc)
     : _refreshListenable = _BlocRefreshListenable(_sessionBloc.stream) {
+    GoRouter.optionURLReflectsImperativeAPIs = true;
     router = GoRouter(
       initialLocation: RoutePath.splash,
       refreshListenable: _refreshListenable,
@@ -52,15 +60,15 @@ class AppRoute {
         GoRoute(path: RoutePath.splash, builder: (_, _) => const SplashPage()),
         GoRoute(
           path: RoutePath.onboarding,
-          builder: (_, _) => const OnboardingPage1(),
+          builder: (_, _) => const OnboardingPage(),
         ),
         GoRoute(
           path: RoutePath.onboardingStep2,
-          builder: (_, _) => const OnboardingPage2(),
+          builder: (_, _) => const OnboardingPage(initialPage: 1),
         ),
         GoRoute(
           path: RoutePath.onboardingStep3,
-          builder: (_, _) => const OnboardingPage3(),
+          builder: (_, _) => const OnboardingPage(initialPage: 2),
         ),
         GoRoute(
           path: RoutePath.languageSelection,
@@ -83,14 +91,57 @@ class AppRoute {
         GoRoute(path: RoutePath.home, builder: (_, _) => const HomePage()),
         GoRoute(
           path: RoutePath.search,
-          builder: (BuildContext context, _) => _TemporaryDestinationPage(
-            title: AppLocalizations.of(context)!.navSearch,
+          builder: (_, GoRouterState state) => SearchBusesPage(
+            initialCriteria: state.extra is SearchCriteria
+                ? state.extra! as SearchCriteria
+                : null,
+          ),
+        ),
+        GoRoute(
+          path: RoutePath.selectLocation,
+          builder: (_, GoRouterState state) => SelectLocationPage(
+            args: state.extra is SelectLocationArgs
+                ? state.extra! as SelectLocationArgs
+                : const SelectLocationArgs(field: SelectLocationField.from),
+          ),
+        ),
+        GoRoute(
+          path: RoutePath.selectDate,
+          builder: (_, GoRouterState state) => SelectDatePage(
+            initialDate: state.extra is DateTime
+                ? state.extra! as DateTime
+                : null,
+          ),
+        ),
+        GoRoute(
+          path: RoutePath.passengers,
+          builder: (_, GoRouterState state) => PassengersPage(
+            initialBreakdown: state.extra is PassengerBreakdown
+                ? state.extra! as PassengerBreakdown
+                : const PassengerBreakdown(),
           ),
         ),
         GoRoute(
           path: RoutePath.searchResults,
-          builder: (BuildContext context, _) => _TemporaryDestinationPage(
-            title: AppLocalizations.of(context)!.searchResultsPlaceholderTitle,
+          builder: (BuildContext context, GoRouterState state) {
+            if (state.extra is SearchCriteria) {
+              return SearchResultsPage(
+                criteria: state.extra! as SearchCriteria,
+              );
+            }
+            return _TemporaryDestinationPage(
+              title: AppLocalizations.of(
+                context,
+              )!.searchResultsPlaceholderTitle,
+            );
+          },
+        ),
+        GoRoute(
+          path: RoutePath.searchFilter,
+          builder: (_, GoRouterState state) => FilterSortPage(
+            args: state.extra is SearchFilterArgs
+                ? state.extra! as SearchFilterArgs
+                : const SearchFilterArgs(options: SearchFilterOptions()),
           ),
         ),
         GoRoute(
@@ -210,10 +261,14 @@ abstract final class RoutePath {
   static const String guestHome = '/guest-home';
   static const String home = '/home';
   static const String search = '/search';
+  static const String selectLocation = '/search/location';
+  static const String selectDate = '/search/date';
+  static const String passengers = '/search/passengers';
   static const String searchResults = '/search-results';
+  static const String searchFilter = '/search-results/filter';
   static const String myTickets = '/my-tickets';
   static const String profile = '/profile';
   static const String notifications = '/notifications';
   static const String connectingJourney = '/connecting-journey';
-  static const String exchange = '/handover';
+  static const String exchange = '/exchange';
 }

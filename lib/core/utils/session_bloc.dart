@@ -28,10 +28,7 @@ class SessionBloc extends Bloc<SessionEvent, SessionState> {
 
     if (rememberMe && storedUserId != null && storedUserId.isNotEmpty) {
       emit(
-        SessionState.authenticated(
-          userId: storedUserId,
-          isPersistent: true,
-        ),
+        SessionState.authenticated(userId: storedUserId, isPersistent: true),
       );
       return;
     }

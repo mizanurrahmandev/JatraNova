@@ -68,12 +68,14 @@ class RegisterState extends Equatable {
       obscurePassword: obscurePassword ?? this.obscurePassword,
       agreedToTerms: agreedToTerms ?? this.agreedToTerms,
       showValidationErrors: showValidationErrors ?? this.showValidationErrors,
-      fullNameError:
-          fullNameError != null ? fullNameError() : this.fullNameError,
+      fullNameError: fullNameError != null
+          ? fullNameError()
+          : this.fullNameError,
       emailError: emailError != null ? emailError() : this.emailError,
       phoneError: phoneError != null ? phoneError() : this.phoneError,
-      passwordError:
-          passwordError != null ? passwordError() : this.passwordError,
+      passwordError: passwordError != null
+          ? passwordError()
+          : this.passwordError,
       termsError: termsError != null ? termsError() : this.termsError,
       status: status ?? this.status,
     );
@@ -81,18 +83,18 @@ class RegisterState extends Equatable {
 
   @override
   List<Object?> get props => <Object?>[
-        fullName,
-        email,
-        phone,
-        password,
-        obscurePassword,
-        agreedToTerms,
-        showValidationErrors,
-        fullNameError,
-        emailError,
-        phoneError,
-        passwordError,
-        termsError,
-        status,
-      ];
+    fullName,
+    email,
+    phone,
+    password,
+    obscurePassword,
+    agreedToTerms,
+    showValidationErrors,
+    fullNameError,
+    emailError,
+    phoneError,
+    passwordError,
+    termsError,
+    status,
+  ];
 }

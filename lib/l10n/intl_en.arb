@@ -136,5 +136,134 @@
   "myTicketsPlaceholderTitle": "My Tickets",
   "profilePlaceholderTitle": "Profile",
   "connectingJourneyPlaceholderTitle": "Connecting Journey",
-  "handoverPlaceholderTitle": "Ticket Exchange"
+  "handoverPlaceholderTitle": "Ticket Exchange",
+  "searchTagline": "Travel Smart\nwith JatraNova",
+  "invalidPassengersError": "Select at least 1 adult, up to 4 seats, and infants cannot exceed adults.",
+  "searchSubScreenPendingNotice": "This step will be added in the next screen.",
+  "selectLocationTitle": "Select Location",
+  "searchCityHint": "Search city...",
+  "popularCities": "Popular Cities",
+  "allCities": "All Cities",
+  "noCitiesFound": "No matching cities found.",
+  "selectDateTitle": "Select Date",
+  "confirm": "Confirm",
+  "adultsLabel": "Adults",
+  "adultsAgeRange": "(12+ years)",
+  "childrenLabel": "Children",
+  "childrenAgeRange": "(2–12 years, seat required)",
+  "infantsLabel": "Infants",
+  "infantsAgeRange": "(Under 2 years, no separate seat)",
+  "apply": "Apply",
+  "seatsRequiredSummary": "{count, plural, =1{1 Seat} other{{count} Seats}}",
+  "@seatsRequiredSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adultsCount": "{count, plural, =1{1 Adult} other{{count} Adults}}",
+  "@adultsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "childrenCount": "{count, plural, =1{1 Child} other{{count} Children}}",
+  "@childrenCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "infantsCount": "{count, plural, =1{1 Infant} other{{count} Infants}}",
+  "@infantsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "maxSeatsLimitNote": "Maximum 4 seats (Adults + Children) per booking.",
+  "infantsLimitNote": "Infants cannot exceed the number of adults.",
+  "searchResultsTitle": "Search Results",
+  "busesFoundCount": "{count, plural, =1{1 Bus Found} other{{count} Buses Found}}",
+  "@busesFoundCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterAll": "All",
+  "filterDirect": "Direct",
+  "filterConnecting": "Connecting",
+  "seatsCountBadge": "{count, plural, =1{1 Seat} other{{count} Seats}}",
+  "@seatsCountBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "viaHubWait": "Via {hub} • {wait} wait",
+  "@viaHubWait": {
+    "placeholders": {
+      "hub": {
+        "type": "String"
+      },
+      "wait": {
+        "type": "String"
+      }
+    }
+  },
+  "totalDurationLabel": "Total {duration}",
+  "@totalDurationLabel": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "noBusesFoundTitle": "No buses found",
+  "noBusesFoundSubtitle": "Try changing your route, travel date, or filters.",
+  "clearFilters": "Clear Filters",
+  "filterSortPlaceholderTitle": "Filter & Sort",
+  "searchResultsLoadError": "Could not load buses right now. Please try again.",
+  "durationHoursMinutes": "{hours}h {minutes}m",
+  "@durationHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "connectingJourneyBadge": "Connecting",
+  "busDetailsPendingNotice": "Seat selection will be available in the next phase.",
+  "filterAndSortTitle": "Filter & Sort",
+  "resetLabel": "Reset",
+  "journeyTypeSection": "Journey Type",
+  "sortBySection": "Sort By",
+  "sortDepartureTime": "Departure Time",
+  "sortArrivalTime": "Arrival Time",
+  "sortLowestFare": "Lowest Fare",
+  "sortHighestFare": "Highest Fare",
+  "busTypeSection": "Bus Type",
+  "busTypeAc": "AC",
+  "busTypeNonAc": "Non-AC",
+  "departureTimeSection": "Departure Time",
+  "anyTime": "Any Time",
+  "timeSlotMorning": "Morning (5 AM – 12 PM)",
+  "timeSlotAfternoon": "Afternoon (12 PM – 5 PM)",
+  "timeSlotEvening": "Evening (5 PM – 9 PM)",
+  "timeSlotNight": "Night (9 PM – 5 AM)",
+  "fareRangeSection": "Fare Range",
+  "operatorSection": "Operator",
+  "allOperators": "All Operators",
+  "applyFilters": "Apply Filters"
 }

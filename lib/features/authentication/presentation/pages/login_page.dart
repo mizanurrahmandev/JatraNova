@@ -55,17 +55,11 @@ class _LoginViewState extends State<_LoginView> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          behavior: SnackBarBehavior.floating,
-        ),
+        SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
       );
   }
 
-  String? _resolveEmailError(
-    AppLocalizations l10n,
-    LoginEmailError? error,
-  ) {
+  String? _resolveEmailError(AppLocalizations l10n, LoginEmailError? error) {
     switch (error) {
       case LoginEmailError.required:
         return l10n.emailRequiredError;
@@ -127,10 +121,7 @@ class _LoginViewState extends State<_LoginView> {
                           child: Padding(
                             padding: EdgeInsets.symmetric(horizontal: 28.w),
                             child: BlocBuilder<LoginBloc, LoginState>(
-                              builder: (
-                                BuildContext context,
-                                LoginState state,
-                              ) {
+                              builder: (BuildContext context, LoginState state) {
                                 final emailErrorText = _resolveEmailError(
                                   l10n,
                                   state.emailError,
@@ -147,8 +138,19 @@ class _LoginViewState extends State<_LoginView> {
                                       alignment: Alignment.centerLeft,
                                       child: IconButton(
                                         key: const Key('login_back_button'),
-                                        onPressed: () =>
-                                            context.go(RoutePath.welcome),
+                                        onPressed: () {
+                                          final router = GoRouter.maybeOf(
+                                            context,
+                                          );
+                                          if (router != null &&
+                                              router.canPop()) {
+                                            router.pop();
+                                          } else {
+                                            Navigator.maybeOf(
+                                              context,
+                                            )?.maybePop();
+                                          }
+                                        },
                                         icon: Icon(
                                           Icons.arrow_back_ios_new_rounded,
                                           size: 22.sp,
@@ -207,8 +209,9 @@ class _LoginViewState extends State<_LoginView> {
                                     ),
                                     AppSpacing.verticalLg,
                                     _LoginTextField(
-                                      fieldKey:
-                                          const Key('login_password_field'),
+                                      fieldKey: const Key(
+                                        'login_password_field',
+                                      ),
                                       controller: _passwordController,
                                       focusNode: _passwordFocusNode,
                                       hintText: l10n.passwordHint,
@@ -232,11 +235,9 @@ class _LoginViewState extends State<_LoginView> {
                                         ),
                                         onPressed: state.isSubmitting
                                             ? null
-                                            : () => context
-                                                .read<LoginBloc>()
-                                                .add(
-                                                  const LoginPasswordVisibilityToggled(),
-                                                ),
+                                            : () => context.read<LoginBloc>().add(
+                                                const LoginPasswordVisibilityToggled(),
+                                              ),
                                         icon: Icon(
                                           state.obscurePassword
                                               ? Icons.visibility_outlined
@@ -255,9 +256,9 @@ class _LoginViewState extends State<_LoginView> {
                                         ),
                                         onPressed: state.isSubmitting
                                             ? null
-                                            : () => context.go(
-                                                  RoutePath.forgotPassword,
-                                                ),
+                                            : () => context.push(
+                                                RoutePath.forgotPassword,
+                                              ),
                                         style: TextButton.styleFrom(
                                           foregroundColor: AppColors.secondary,
                                           minimumSize: Size(48.w, 36.h),
@@ -285,8 +286,8 @@ class _LoginViewState extends State<_LoginView> {
                                         onPressed: state.isSubmitting
                                             ? null
                                             : () => context
-                                                .read<LoginBloc>()
-                                                .add(const LoginSubmitted()),
+                                                  .read<LoginBloc>()
+                                                  .add(const LoginSubmitted()),
                                         style: ElevatedButton.styleFrom(
                                           backgroundColor:
                                               AppColors.onboardingButtonNavy,
@@ -306,13 +307,12 @@ class _LoginViewState extends State<_LoginView> {
                                                 height: 22.w,
                                                 child:
                                                     const CircularProgressIndicator(
-                                                  strokeWidth: 2.5,
-                                                  valueColor:
-                                                      AlwaysStoppedAnimation<
-                                                          Color>(
-                                                    AppColors.white,
-                                                  ),
-                                                ),
+                                                      strokeWidth: 2.5,
+                                                      valueColor:
+                                                          AlwaysStoppedAnimation<
+                                                            Color
+                                                          >(AppColors.white),
+                                                    ),
                                               )
                                             : Text(
                                                 l10n.login,
@@ -356,8 +356,9 @@ class _LoginViewState extends State<_LoginView> {
                                     ),
                                     SizedBox(height: 18.h),
                                     _SocialAuthButton(
-                                      buttonKey:
-                                          const Key('login_google_button'),
+                                      buttonKey: const Key(
+                                        'login_google_button',
+                                      ),
                                       label: l10n.continueWithGoogle,
                                       icon: Center(
                                         child: Image.asset(
@@ -371,9 +372,9 @@ class _LoginViewState extends State<_LoginView> {
                                       onPressed: state.isSubmitting
                                           ? null
                                           : () => _showNotice(
-                                                context,
-                                                l10n.socialLoginUnavailableNotice,
-                                              ),
+                                              context,
+                                              l10n.socialLoginUnavailableNotice,
+                                            ),
                                     ),
                                     const Spacer(),
                                     SizedBox(height: 20.h),
@@ -397,9 +398,9 @@ class _LoginViewState extends State<_LoginView> {
                                           ),
                                           onPressed: state.isSubmitting
                                               ? null
-                                              : () => context.go(
-                                                    RoutePath.register,
-                                                  ),
+                                              : () => context.push(
+                                                  RoutePath.register,
+                                                ),
                                           style: TextButton.styleFrom(
                                             foregroundColor:
                                                 AppColors.secondary,
@@ -505,10 +506,7 @@ class _LoginTextField extends StatelessWidget {
         errorMaxLines: 2,
         filled: true,
         fillColor: AppColors.white,
-        contentPadding: EdgeInsets.symmetric(
-          horizontal: 16.w,
-          vertical: 16.h,
-        ),
+        contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
         prefixIcon: Icon(
           prefixIcon,
           size: 20.sp,
@@ -529,23 +527,15 @@ class _LoginTextField extends StatelessWidget {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: borderRadius,
-          borderSide: const BorderSide(
-            color: AppColors.secondary,
-            width: 1.4,
-          ),
+          borderSide: const BorderSide(color: AppColors.secondary, width: 1.4),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: borderRadius,
-          borderSide: const BorderSide(
-            color: AppColors.error,
-          ),
+          borderSide: const BorderSide(color: AppColors.error),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: borderRadius,
-          borderSide: const BorderSide(
-            color: AppColors.error,
-            width: 1.4,
-          ),
+          borderSide: const BorderSide(color: AppColors.error, width: 1.4),
         ),
       ),
     );
@@ -577,9 +567,7 @@ class _SocialAuthButton extends StatelessWidget {
           backgroundColor: AppColors.white,
           foregroundColor: AppColors.onboardingHeadingNavy,
           elevation: 0,
-          side: const BorderSide(
-            color: AppColors.languageCardUnselectedBorder,
-          ),
+          side: const BorderSide(color: AppColors.languageCardUnselectedBorder),
           shape: const StadiumBorder(),
         ),
         child: Row(

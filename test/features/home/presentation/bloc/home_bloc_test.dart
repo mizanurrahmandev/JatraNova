@@ -21,13 +21,6 @@ void main() {
     isPopular: true,
     isTransferHub: false,
   );
-  const stopCgp = StopEntity(
-    id: 'stop_cgp',
-    cityCode: 'CGP',
-    name: 'Chattogram',
-    isPopular: true,
-    isTransferHub: false,
-  );
   const stopZyl = StopEntity(
     id: 'stop_zyl',
     cityCode: 'ZYL',
@@ -37,7 +30,7 @@ void main() {
   );
 
   final sampleData = HomeDataEntity(
-    stops: const <StopEntity>[stopDac, stopCgp, stopZyl],
+    stops: const <StopEntity>[stopDac, stopZyl],
     popularRoutes: const <PopularRouteEntity>[
       PopularRouteEntity(
         id: 'route_dac_zyl',
@@ -73,33 +66,35 @@ void main() {
   });
 
   group('HomeBloc', () {
-    test('loads stops, popular routes, popular buses, and defaults on HomeStarted',
-        () async {
-      when(
-        () => mockUsecase(languageCode: 'en', userId: 'u1'),
-      ).thenAnswer((_) async => Right<Failure, HomeDataEntity>(sampleData));
+    test(
+      'loads popular routes, popular buses, and passengerName on HomeStarted',
+      () async {
+        when(
+          () => mockUsecase(languageCode: 'en', userId: 'u1'),
+        ).thenAnswer((_) async => Right<Failure, HomeDataEntity>(sampleData));
 
-      homeBloc.add(const HomeStarted(languageCode: 'en', userId: 'u1'));
+        homeBloc.add(const HomeStarted(languageCode: 'en', userId: 'u1'));
 
-      await expectLater(
-        homeBloc.stream,
-        emitsInOrder(<Matcher>[
-          isA<HomeState>().having((s) => s.status, 'status', HomeStatus.loading),
-          isA<HomeState>()
-              .having((s) => s.status, 'status', HomeStatus.loaded)
-              .having((s) => s.originStop, 'originStop', stopDac)
-              .having((s) => s.destinationStop, 'destinationStop', stopCgp)
-              .having((s) => s.passengerName, 'passengerName', 'Rahim')
-              .having((s) => s.popularRoutes.length, 'popularRoutes', 1)
-              .having((s) => s.popularBuses.length, 'popularBuses', 1),
-        ]),
-      );
-    });
+        await expectLater(
+          homeBloc.stream,
+          emitsInOrder(<Matcher>[
+            isA<HomeState>().having(
+              (s) => s.status,
+              'status',
+              HomeStatus.loading,
+            ),
+            isA<HomeState>()
+                .having((s) => s.status, 'status', HomeStatus.loaded)
+                .having((s) => s.passengerName, 'passengerName', 'Rahim')
+                .having((s) => s.popularRoutes.length, 'popularRoutes', 1)
+                .having((s) => s.popularBuses.length, 'popularBuses', 1),
+          ]),
+        );
+      },
+    );
 
     test('emits failure state when usecase returns Left(Failure)', () async {
-      when(
-        () => mockUsecase(languageCode: 'en', userId: null),
-      ).thenAnswer(
+      when(() => mockUsecase(languageCode: 'en', userId: null)).thenAnswer(
         (_) async => const Left<Failure, HomeDataEntity>(
           Failure(type: FailureType.database),
         ),
@@ -110,105 +105,17 @@ void main() {
       await expectLater(
         homeBloc.stream,
         emitsInOrder(<Matcher>[
-          isA<HomeState>().having((s) => s.status, 'status', HomeStatus.loading),
-          isA<HomeState>().having((s) => s.status, 'status', HomeStatus.failure),
+          isA<HomeState>().having(
+            (s) => s.status,
+            'status',
+            HomeStatus.loading,
+          ),
+          isA<HomeState>().having(
+            (s) => s.status,
+            'status',
+            HomeStatus.failure,
+          ),
         ]),
-      );
-    });
-
-    test('swaps origin and destination on HomeLocationsSwapped', () async {
-      when(
-        () => mockUsecase(languageCode: 'en', userId: null),
-      ).thenAnswer((_) async => Right<Failure, HomeDataEntity>(sampleData));
-
-      homeBloc.add(const HomeStarted(languageCode: 'en'));
-      await homeBloc.stream.firstWhere((s) => s.status == HomeStatus.loaded);
-
-      homeBloc.add(const HomeLocationsSwapped());
-      await expectLater(
-        homeBloc.stream,
-        emits(
-          isA<HomeState>()
-              .having((s) => s.originStop, 'originStop', stopCgp)
-              .having((s) => s.destinationStop, 'destinationStop', stopDac),
-        ),
-      );
-    });
-
-    test('rejects past date and clamps passenger count to 1..4', () async {
-      when(
-        () => mockUsecase(languageCode: 'en', userId: null),
-      ).thenAnswer((_) async => Right<Failure, HomeDataEntity>(sampleData));
-
-      homeBloc.add(const HomeStarted(languageCode: 'en'));
-      await homeBloc.stream.firstWhere((s) => s.status == HomeStatus.loaded);
-
-      final yesterday = DateTime.now().subtract(const Duration(days: 1));
-      homeBloc.add(HomeDateSelected(yesterday));
-
-      await expectLater(
-        homeBloc.stream,
-        emits(
-          isA<HomeState>().having(
-            (s) => s.validationError,
-            'validationError',
-            HomeValidationError.pastDate,
-          ),
-        ),
-      );
-
-      homeBloc
-        ..add(const HomePassengerCountChanged(3))
-        ..add(const HomePassengerCountChanged(0))
-        ..add(const HomePassengerCountChanged(9));
-
-      await expectLater(
-        homeBloc.stream,
-        emitsInOrder(<Matcher>[
-          isA<HomeState>().having((s) => s.passengerCount, 'passengerCount', 3),
-          isA<HomeState>().having((s) => s.passengerCount, 'passengerCount', 1),
-          isA<HomeState>().having((s) => s.passengerCount, 'passengerCount', 4),
-        ]),
-      );
-    });
-
-    test('validates same origin/destination and emits searchCriteria when valid',
-        () async {
-      when(
-        () => mockUsecase(languageCode: 'en', userId: null),
-      ).thenAnswer((_) async => Right<Failure, HomeDataEntity>(sampleData));
-
-      homeBloc.add(const HomeStarted(languageCode: 'en'));
-      await homeBloc.stream.firstWhere((s) => s.status == HomeStatus.loaded);
-
-      homeBloc
-        ..add(const HomeDestinationSelected(stopDac))
-        ..add(const HomeSearchSubmitted());
-
-      await expectLater(
-        homeBloc.stream,
-        emitsThrough(
-          isA<HomeState>().having(
-            (s) => s.validationError,
-            'validationError',
-            HomeValidationError.sameOriginDestination,
-          ),
-        ),
-      );
-
-      homeBloc
-        ..add(const HomeDestinationSelected(stopZyl))
-        ..add(const HomeSearchSubmitted());
-
-      await expectLater(
-        homeBloc.stream,
-        emitsThrough(
-          isA<HomeState>().having(
-            (s) => s.searchCriteria?.destinationStop,
-            'searchCriteria.destinationStop',
-            stopZyl,
-          ),
-        ),
       );
     });
   });

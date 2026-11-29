@@ -14,6 +14,9 @@ abstract final class AppAssets {
       'assets/backgrounds/background_langulage.jpg';
   static const String resetPasswordBackground =
       'assets/backgrounds/reset_password_bg.jpg';
+  static const String searchBackground = 'assets/backgrounds/search_bg.png';
+  static const String searchResultBackground =
+      'assets/backgrounds/search_result_bg.png';
   static const String generalBackground = 'assets/backgrounds/background.png';
 
   // ── Illustrations ────────────────────────────────────────────────────
@@ -28,10 +31,30 @@ abstract final class AppAssets {
       'assets/illustrations/email_illustration.png';
   static const String busIllustration =
       'assets/illustrations/bus_illustration.png';
+  static const String searchBusIllustration =
+      'assets/illustrations/search_bus_illustration.jpg';
 
   // ── Images ───────────────────────────────────────────────────────────
 
   static const String busLogo = 'assets/images/bus_logo.png';
   static const String busIcon = 'assets/images/bus_icon.jpg';
   static const String googleLogo = 'assets/images/google_logo.png';
+
+  // ── Popular Routes & Buses Photos ────────────────────────────────────
+
+  static const String busPhoto1 = 'assets/images/1.jpg';
+  static const String busPhoto2 = 'assets/images/2.jpg';
+  static const String busPhoto3 = 'assets/images/5.jpg';
+  static const String busPhoto4 = 'assets/images/6.jpg';
+  static const String busPhoto5 = 'assets/images/4.jpg';
+  static const String busPhoto6 = 'assets/images/3.jpg';
+
+  static const List<String> popularBusPhotos = <String>[
+    busPhoto1,
+    busPhoto2,
+    busPhoto3,
+    busPhoto4,
+    busPhoto5,
+    busPhoto6,
+  ];
 }

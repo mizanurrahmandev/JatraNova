@@ -27,32 +27,82 @@ void main() {
   });
 
   group('OnboardingBloc', () {
-    test('initial state is OnboardingInitial', () {
-      expect(onboardingBloc.state, const OnboardingInitial());
+    test('initial state starts at page 0 without navigationTarget', () {
+      expect(onboardingBloc.state, const OnboardingState());
+      expect(onboardingBloc.state.currentPage, 0);
+      expect(onboardingBloc.state.isFirstPage, isTrue);
+      expect(onboardingBloc.state.isLastPage, isFalse);
     });
 
-    test('emits nextStep navigation on OnboardingNextRequested', () async {
-      onboardingBloc.add(const OnboardingNextRequested());
+    test('OnboardingStarted clamps initialPage within valid bounds', () async {
+      onboardingBloc
+        ..add(const OnboardingStarted(initialPage: 2))
+        ..add(const OnboardingStarted(initialPage: 99));
 
       await expectLater(
         onboardingBloc.stream,
-        emits(
-          const OnboardingNavigationReady(OnboardingNavigationTarget.nextStep),
-        ),
+        emits(const OnboardingState(currentPage: 2)),
       );
       verifyNever(() => preferencesService.setOnboardingCompleted(any()));
     });
 
     test(
-      'emits step3 navigation on OnboardingNextRequested with step 2',
+      'OnboardingPageChanged updates currentPage without completing onboarding',
       () async {
-        onboardingBloc.add(const OnboardingNextRequested(step: 2));
+        onboardingBloc
+          ..add(const OnboardingPageChanged(1))
+          ..add(const OnboardingPageChanged(2))
+          ..add(const OnboardingPageChanged(1))
+          ..add(const OnboardingPageChanged(0));
 
         await expectLater(
           onboardingBloc.stream,
-          emits(
-            const OnboardingNavigationReady(OnboardingNavigationTarget.step3),
-          ),
+          emitsInOrder(const <OnboardingState>[
+            OnboardingState(currentPage: 1),
+            OnboardingState(currentPage: 2),
+            OnboardingState(currentPage: 1),
+            OnboardingState(currentPage: 0),
+          ]),
+        );
+        verifyNever(() => preferencesService.setOnboardingCompleted(any()));
+      },
+    );
+
+    test(
+      'ignores out-of-bounds and duplicate OnboardingPageChanged events',
+      () async {
+        final emitted = <OnboardingState>[];
+        final sub = onboardingBloc.stream.listen(emitted.add);
+        addTearDown(sub.cancel);
+
+        onboardingBloc
+          ..add(const OnboardingPageChanged(-1))
+          ..add(const OnboardingPageChanged(0))
+          ..add(const OnboardingPageChanged(3));
+        await Future<void>.delayed(Duration.zero);
+
+        expect(emitted, isEmpty);
+        expect(onboardingBloc.state.currentPage, 0);
+      },
+    );
+
+    test(
+      'OnboardingNextRequested and OnboardingPreviousRequested respect boundaries',
+      () async {
+        onboardingBloc
+          ..add(const OnboardingPreviousRequested()) // ignored at 0
+          ..add(const OnboardingNextRequested()) // 0 -> 1
+          ..add(const OnboardingNextRequested()) // 1 -> 2
+          ..add(const OnboardingNextRequested()) // ignored at 2
+          ..add(const OnboardingPreviousRequested()); // 2 -> 1
+
+        await expectLater(
+          onboardingBloc.stream,
+          emitsInOrder(const <OnboardingState>[
+            OnboardingState(currentPage: 1),
+            OnboardingState(currentPage: 2),
+            OnboardingState(currentPage: 1),
+          ]),
         );
         verifyNever(() => preferencesService.setOnboardingCompleted(any()));
       },
@@ -80,8 +130,9 @@ void main() {
         await Future<void>.delayed(Duration.zero);
 
         expect(emitted, const <OnboardingState>[
-          OnboardingNavigationReady(
-            OnboardingNavigationTarget.languageSelection,
+          OnboardingState(
+            currentPage: 0,
+            navigationTarget: OnboardingNavigationTarget.languageSelection,
           ),
         ]);
       },
@@ -97,8 +148,9 @@ void main() {
         await expectLater(
           onboardingBloc.stream,
           emits(
-            const OnboardingNavigationReady(
-              OnboardingNavigationTarget.languageSelection,
+            const OnboardingState(
+              currentPage: 0,
+              navigationTarget: OnboardingNavigationTarget.languageSelection,
             ),
           ),
         );
@@ -109,15 +161,19 @@ void main() {
     test(
       'persists onboarding_completed once and navigates to languageSelection on OnboardingCompletedRequested',
       () async {
-        onboardingBloc.add(const OnboardingCompletedRequested());
+        onboardingBloc
+          ..add(const OnboardingPageChanged(2))
+          ..add(const OnboardingCompletedRequested());
 
         await expectLater(
           onboardingBloc.stream,
-          emits(
-            const OnboardingNavigationReady(
-              OnboardingNavigationTarget.languageSelection,
+          emitsInOrder(const <OnboardingState>[
+            OnboardingState(currentPage: 2),
+            OnboardingState(
+              currentPage: 2,
+              navigationTarget: OnboardingNavigationTarget.languageSelection,
             ),
-          ),
+          ]),
         );
         verify(() => preferencesService.setOnboardingCompleted(true)).called(1);
       },
@@ -132,8 +188,9 @@ void main() {
         await expectLater(
           onboardingBloc.stream,
           emits(
-            const OnboardingNavigationReady(
-              OnboardingNavigationTarget.languageSelection,
+            const OnboardingState(
+              currentPage: 0,
+              navigationTarget: OnboardingNavigationTarget.languageSelection,
             ),
           ),
         );

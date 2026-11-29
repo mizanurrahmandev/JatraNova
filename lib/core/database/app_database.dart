@@ -57,8 +57,8 @@ class AppDatabase {
 
   Future<Database> _open() async {
     try {
-      final dbPath = _pathOverride ??
-          p.join(await getDatabasesPath(), databaseName);
+      final dbPath =
+          _pathOverride ?? p.join(await getDatabasesPath(), databaseName);
       final factory = _factoryOverride;
 
       final options = OpenDatabaseOptions(
@@ -97,14 +97,12 @@ class AppDatabase {
     }
   }
 
-  Future<void> _onUpgrade(
-    Database db,
-    int oldVersion,
-    int newVersion,
-  ) async {
-    for (var targetVersion = oldVersion + 1;
-        targetVersion <= newVersion;
-        targetVersion++) {
+  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    for (
+      var targetVersion = oldVersion + 1;
+      targetVersion <= newVersion;
+      targetVersion++
+    ) {
       // Sequential v2+ migrations will be dispatched here without modifying v1.
     }
   }

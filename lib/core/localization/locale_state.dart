@@ -9,17 +9,14 @@ class LocaleState extends Equatable {
   });
 
   factory LocaleState.initial() => const LocaleState(
-        locale: Locale(AppConstants.defaultLanguageCode),
-        banglaNumeralsEnabled: false,
-      );
+    locale: Locale(AppConstants.defaultLanguageCode),
+    banglaNumeralsEnabled: false,
+  );
 
   final Locale locale;
   final bool banglaNumeralsEnabled;
 
-  LocaleState copyWith({
-    Locale? locale,
-    bool? banglaNumeralsEnabled,
-  }) =>
+  LocaleState copyWith({Locale? locale, bool? banglaNumeralsEnabled}) =>
       LocaleState(
         locale: locale ?? this.locale,
         banglaNumeralsEnabled:

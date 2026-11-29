@@ -34,11 +34,13 @@ void main() {
       expect(service.selectedLanguage, 'bn');
     });
 
-    test('falls back to default language when unsupported code is passed',
-        () async {
-      await service.setSelectedLanguage('fr');
-      expect(service.selectedLanguage, 'en');
-    });
+    test(
+      'falls back to default language when unsupported code is passed',
+      () async {
+        await service.setSelectedLanguage('fr');
+        expect(service.selectedLanguage, 'en');
+      },
+    );
 
     test('saves and clears persistent session pointer', () async {
       await service.savePersistentSession(userId: 'user-123');

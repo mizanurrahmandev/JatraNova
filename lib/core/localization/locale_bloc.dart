@@ -18,10 +18,7 @@ class LocaleBloc extends Bloc<LocaleEvent, LocaleState> {
 
   final IPreferencesService _preferencesService;
 
-  void _onInitialized(
-    LocaleInitialized event,
-    Emitter<LocaleState> emit,
-  ) {
+  void _onInitialized(LocaleInitialized event, Emitter<LocaleState> emit) {
     final code = _preferencesService.selectedLanguage;
     final banglaNumerals = _preferencesService.banglaNumeralsEnabled;
     emit(
@@ -38,8 +35,8 @@ class LocaleBloc extends Bloc<LocaleEvent, LocaleState> {
   ) async {
     final normalized =
         AppConstants.supportedLanguageCodes.contains(event.languageCode)
-            ? event.languageCode
-            : AppConstants.defaultLanguageCode;
+        ? event.languageCode
+        : AppConstants.defaultLanguageCode;
     await _preferencesService.setSelectedLanguage(normalized);
     emit(state.copyWith(locale: Locale(normalized)));
   }

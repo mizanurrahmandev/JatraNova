@@ -80,267 +80,279 @@ void main() {
   }
 
   group('AppDatabase schema & constraints', () {
-    test('opens successfully and creates exactly the 20 approved tables',
-        () async {
-      expect(db.isOpen, isTrue);
+    test(
+      'opens successfully and creates exactly the 20 approved tables',
+      () async {
+        expect(db.isOpen, isTrue);
 
-      final rows = await db.rawQuery(
-        "SELECT name FROM sqlite_master WHERE type = 'table' "
-        "AND name NOT LIKE 'sqlite_%' AND name != 'android_metadata'",
-      );
-      final tableNames = rows.map((r) => r['name'] as String).toSet();
+        final rows = await db.rawQuery(
+          "SELECT name FROM sqlite_master WHERE type = 'table' "
+          "AND name NOT LIKE 'sqlite_%' AND name != 'android_metadata'",
+        );
+        final tableNames = rows.map((r) => r['name'] as String).toSet();
 
-      expect(tableNames.length, 20);
-      expect(tableNames, equals(DbTables.allTables.toSet()));
+        expect(tableNames.length, 20);
+        expect(tableNames, equals(DbTables.allTables.toSet()));
 
-      for (final obsolete in <String>[
-        'app_preferences',
-        'route_stops',
-        'handover_requests',
-        'seat_inventory',
-      ]) {
-        expect(tableNames.contains(obsolete), isFalse);
-      }
+        for (final obsolete in <String>[
+          'app_preferences',
+          'route_stops',
+          'handover_requests',
+          'seat_inventory',
+        ]) {
+          expect(tableNames.contains(obsolete), isFalse);
+        }
 
-      final fkChecks = await db.rawQuery('PRAGMA foreign_key_check');
-      expect(fkChecks, isEmpty);
-    });
+        final fkChecks = await db.rawQuery('PRAGMA foreign_key_check');
+        expect(fkChecks, isEmpty);
+      },
+    );
 
     test('enforces PRAGMA foreign_keys = ON', () async {
       final result = await db.rawQuery('PRAGMA foreign_keys');
       expect(result.first.values.first, 1);
     });
 
-    test('creates all 15 required indexes including partial unique indexes',
-        () async {
-      final rows = await db.rawQuery(
-        "SELECT name FROM sqlite_master WHERE type = 'index'",
-      );
-      final indexNames = rows.map((r) => r['name'] as String).toSet();
+    test(
+      'creates all 15 required indexes including partial unique indexes',
+      () async {
+        final rows = await db.rawQuery(
+          "SELECT name FROM sqlite_master WHERE type = 'index'",
+        );
+        final indexNames = rows.map((r) => r['name'] as String).toSet();
 
-      const expectedIndexes = <String>[
-        DbIndexes.savedPassengersUser,
-        DbIndexes.tripsSearch,
-        DbIndexes.tripSeatsTripStatus,
-        DbIndexes.bookingsUserCreated,
-        DbIndexes.demoPaymentsSuccessBooking,
-        DbIndexes.ticketsNumber,
-        DbIndexes.ticketsOwnerIssued,
-        DbIndexes.activeTicketPerBookingPassenger,
-        DbIndexes.ticketLegsTicket,
-        DbIndexes.ticketLegsLegStatus,
-        DbIndexes.activeTicketLegPassenger,
-        DbIndexes.activeQrPerTicket,
-        DbIndexes.ticketCancellationsBooking,
-        DbIndexes.activeExchangePerTicket,
-        DbIndexes.notificationsUserReadCreated,
-      ];
+        const expectedIndexes = <String>[
+          DbIndexes.savedPassengersUser,
+          DbIndexes.tripsSearch,
+          DbIndexes.tripSeatsTripStatus,
+          DbIndexes.bookingsUserCreated,
+          DbIndexes.demoPaymentsSuccessBooking,
+          DbIndexes.ticketsNumber,
+          DbIndexes.ticketsOwnerIssued,
+          DbIndexes.activeTicketPerBookingPassenger,
+          DbIndexes.ticketLegsTicket,
+          DbIndexes.ticketLegsLegStatus,
+          DbIndexes.activeTicketLegPassenger,
+          DbIndexes.activeQrPerTicket,
+          DbIndexes.ticketCancellationsBooking,
+          DbIndexes.activeExchangePerTicket,
+          DbIndexes.notificationsUserReadCreated,
+        ];
 
-      for (final idx in expectedIndexes) {
-        expect(indexNames.contains(idx), isTrue, reason: 'Missing index $idx');
-      }
-    });
+        for (final idx in expectedIndexes) {
+          expect(
+            indexNames.contains(idx),
+            isTrue,
+            reason: 'Missing index $idx',
+          );
+        }
+      },
+    );
 
-    test('enforces trip_seats status values and hold-owner mutual exclusivity',
-        () async {
-      await insertUser(db, id: 'u1');
-      await insertBooking(db, id: 'b1', userId: 'u1');
-      final tripId = await firstSeedTripId(db);
+    test(
+      'enforces trip_seats status values and hold-owner mutual exclusivity',
+      () async {
+        await insertUser(db, id: 'u1');
+        await insertBooking(db, id: 'b1', userId: 'u1');
+        final tripId = await firstSeedTripId(db);
 
-      // Invalid status rejected.
-      await expectLater(
-        db.insert(DbTables.tripSeats, <String, Object?>{
-          TripSeatsCols.id: 'seat-invalid-status',
+        // Invalid status rejected.
+        await expectLater(
+          db.insert(DbTables.tripSeats, <String, Object?>{
+            TripSeatsCols.id: 'seat-invalid-status',
+            TripSeatsCols.tripId: tripId,
+            TripSeatsCols.seatNumber: 'Z1',
+            TripSeatsCols.status: 'reserved',
+          }),
+          throwsA(isA<DatabaseException>()),
+        );
+
+        // Held seat with BOTH hold_user_id and hold_session_id rejected.
+        await expectLater(
+          db.insert(DbTables.tripSeats, <String, Object?>{
+            TripSeatsCols.id: 'seat-both-owners',
+            TripSeatsCols.tripId: tripId,
+            TripSeatsCols.seatNumber: 'Z2',
+            TripSeatsCols.status: 'held',
+            TripSeatsCols.holdUserId: 'u1',
+            TripSeatsCols.holdSessionId: 'sess-1',
+            TripSeatsCols.holdExpiry: nowMs + 300000,
+          }),
+          throwsA(isA<DatabaseException>()),
+        );
+
+        // Held seat with NO owner or NO hold_expiry rejected.
+        await expectLater(
+          db.insert(DbTables.tripSeats, <String, Object?>{
+            TripSeatsCols.id: 'seat-no-owner',
+            TripSeatsCols.tripId: tripId,
+            TripSeatsCols.seatNumber: 'Z3',
+            TripSeatsCols.status: 'held',
+            TripSeatsCols.holdExpiry: nowMs + 300000,
+          }),
+          throwsA(isA<DatabaseException>()),
+        );
+        await expectLater(
+          db.insert(DbTables.tripSeats, <String, Object?>{
+            TripSeatsCols.id: 'seat-no-expiry',
+            TripSeatsCols.tripId: tripId,
+            TripSeatsCols.seatNumber: 'Z4',
+            TripSeatsCols.status: 'held',
+            TripSeatsCols.holdUserId: 'u1',
+          }),
+          throwsA(isA<DatabaseException>()),
+        );
+
+        // Held seat with ONLY hold_user_id + hold_expiry succeeds.
+        await db.insert(DbTables.tripSeats, <String, Object?>{
+          TripSeatsCols.id: 'seat-held-user',
           TripSeatsCols.tripId: tripId,
-          TripSeatsCols.seatNumber: 'Z1',
-          TripSeatsCols.status: 'reserved',
-        }),
-        throwsA(isA<DatabaseException>()),
-      );
-
-      // Held seat with BOTH hold_user_id and hold_session_id rejected.
-      await expectLater(
-        db.insert(DbTables.tripSeats, <String, Object?>{
-          TripSeatsCols.id: 'seat-both-owners',
-          TripSeatsCols.tripId: tripId,
-          TripSeatsCols.seatNumber: 'Z2',
+          TripSeatsCols.seatNumber: 'Z5',
           TripSeatsCols.status: 'held',
           TripSeatsCols.holdUserId: 'u1',
-          TripSeatsCols.holdSessionId: 'sess-1',
+          TripSeatsCols.holdSessionId: null,
           TripSeatsCols.holdExpiry: nowMs + 300000,
-        }),
-        throwsA(isA<DatabaseException>()),
-      );
+        });
 
-      // Held seat with NO owner or NO hold_expiry rejected.
-      await expectLater(
-        db.insert(DbTables.tripSeats, <String, Object?>{
-          TripSeatsCols.id: 'seat-no-owner',
+        // Held seat with ONLY hold_session_id + hold_expiry succeeds (guest).
+        await db.insert(DbTables.tripSeats, <String, Object?>{
+          TripSeatsCols.id: 'seat-held-guest',
           TripSeatsCols.tripId: tripId,
-          TripSeatsCols.seatNumber: 'Z3',
+          TripSeatsCols.seatNumber: 'Z6',
           TripSeatsCols.status: 'held',
-          TripSeatsCols.holdExpiry: nowMs + 300000,
-        }),
-        throwsA(isA<DatabaseException>()),
-      );
-      await expectLater(
-        db.insert(DbTables.tripSeats, <String, Object?>{
-          TripSeatsCols.id: 'seat-no-expiry',
-          TripSeatsCols.tripId: tripId,
-          TripSeatsCols.seatNumber: 'Z4',
-          TripSeatsCols.status: 'held',
-          TripSeatsCols.holdUserId: 'u1',
-        }),
-        throwsA(isA<DatabaseException>()),
-      );
-
-      // Held seat with ONLY hold_user_id + hold_expiry succeeds.
-      await db.insert(DbTables.tripSeats, <String, Object?>{
-        TripSeatsCols.id: 'seat-held-user',
-        TripSeatsCols.tripId: tripId,
-        TripSeatsCols.seatNumber: 'Z5',
-        TripSeatsCols.status: 'held',
-        TripSeatsCols.holdUserId: 'u1',
-        TripSeatsCols.holdSessionId: null,
-        TripSeatsCols.holdExpiry: nowMs + 300000,
-      });
-
-      // Held seat with ONLY hold_session_id + hold_expiry succeeds (guest).
-      await db.insert(DbTables.tripSeats, <String, Object?>{
-        TripSeatsCols.id: 'seat-held-guest',
-        TripSeatsCols.tripId: tripId,
-        TripSeatsCols.seatNumber: 'Z6',
-        TripSeatsCols.status: 'held',
-        TripSeatsCols.holdUserId: null,
-        TripSeatsCols.holdSessionId: 'guest-sess-1',
-        TripSeatsCols.holdExpiry: nowMs + 300000,
-      });
-
-      // Blocked seat with hold owner or expiry or booking_id rejected.
-      await expectLater(
-        db.insert(DbTables.tripSeats, <String, Object?>{
-          TripSeatsCols.id: 'seat-blocked-owner',
-          TripSeatsCols.tripId: tripId,
-          TripSeatsCols.seatNumber: 'Z7',
-          TripSeatsCols.status: 'blocked',
+          TripSeatsCols.holdUserId: null,
           TripSeatsCols.holdSessionId: 'guest-sess-1',
-        }),
-        throwsA(isA<DatabaseException>()),
-      );
+          TripSeatsCols.holdExpiry: nowMs + 300000,
+        });
 
-      // Booked seat with hold_expiry rejected; without hold fields accepted.
-      await expectLater(
-        db.insert(DbTables.tripSeats, <String, Object?>{
-          TripSeatsCols.id: 'seat-booked-hold',
+        // Blocked seat with hold owner or expiry or booking_id rejected.
+        await expectLater(
+          db.insert(DbTables.tripSeats, <String, Object?>{
+            TripSeatsCols.id: 'seat-blocked-owner',
+            TripSeatsCols.tripId: tripId,
+            TripSeatsCols.seatNumber: 'Z7',
+            TripSeatsCols.status: 'blocked',
+            TripSeatsCols.holdSessionId: 'guest-sess-1',
+          }),
+          throwsA(isA<DatabaseException>()),
+        );
+
+        // Booked seat with hold_expiry rejected; without hold fields accepted.
+        await expectLater(
+          db.insert(DbTables.tripSeats, <String, Object?>{
+            TripSeatsCols.id: 'seat-booked-hold',
+            TripSeatsCols.tripId: tripId,
+            TripSeatsCols.seatNumber: 'Z8',
+            TripSeatsCols.status: 'booked',
+            TripSeatsCols.bookingId: 'b1',
+            TripSeatsCols.holdExpiry: nowMs + 300000,
+          }),
+          throwsA(isA<DatabaseException>()),
+        );
+        await db.insert(DbTables.tripSeats, <String, Object?>{
+          TripSeatsCols.id: 'seat-booked-valid',
           TripSeatsCols.tripId: tripId,
-          TripSeatsCols.seatNumber: 'Z8',
+          TripSeatsCols.seatNumber: 'Z9',
           TripSeatsCols.status: 'booked',
           TripSeatsCols.bookingId: 'b1',
-          TripSeatsCols.holdExpiry: nowMs + 300000,
-        }),
-        throwsA(isA<DatabaseException>()),
-      );
-      await db.insert(DbTables.tripSeats, <String, Object?>{
-        TripSeatsCols.id: 'seat-booked-valid',
-        TripSeatsCols.tripId: tripId,
-        TripSeatsCols.seatNumber: 'Z9',
-        TripSeatsCols.status: 'booked',
-        TripSeatsCols.bookingId: 'b1',
-      });
-    });
+        });
+      },
+    );
 
-    test('validates bookings, demo_payments, ticket_legs, and cancellations CHECKs',
-        () async {
-      // Generic 'failed' rejected on bookings.booking_status.
-      await expectLater(
-        insertBooking(db, id: 'b-bad-status', bookingStatus: 'failed'),
-        throwsA(isA<DatabaseException>()),
-      );
-      // 'refund_pending_demo' rejected on bookings.payment_status.
-      await expectLater(
-        insertBooking(
+    test(
+      'validates bookings, demo_payments, ticket_legs, and cancellations CHECKs',
+      () async {
+        // Generic 'failed' rejected on bookings.booking_status.
+        await expectLater(
+          insertBooking(db, id: 'b-bad-status', bookingStatus: 'failed'),
+          throwsA(isA<DatabaseException>()),
+        );
+        // 'refund_pending_demo' rejected on bookings.payment_status.
+        await expectLater(
+          insertBooking(
+            db,
+            id: 'b-bad-pay',
+            bookingNumber: 'BK-1002',
+            paymentStatus: 'refund_pending_demo',
+          ),
+          throwsA(isA<DatabaseException>()),
+        );
+
+        // Approved payment_failed / payment_cancelled / partially_refunded_demo / refunded_demo accepted.
+        await insertBooking(
           db,
-          id: 'b-bad-pay',
-          bookingNumber: 'BK-1002',
-          paymentStatus: 'refund_pending_demo',
-        ),
-        throwsA(isA<DatabaseException>()),
-      );
+          id: 'b-fail',
+          bookingNumber: 'BK-1003',
+          bookingStatus: 'payment_failed',
+          paymentStatus: 'pending',
+        );
+        await insertBooking(
+          db,
+          id: 'b-cancel',
+          bookingNumber: 'BK-1004',
+          bookingStatus: 'payment_cancelled',
+          paymentStatus: 'pending',
+        );
 
-      // Approved payment_failed / payment_cancelled / partially_refunded_demo / refunded_demo accepted.
-      await insertBooking(
-        db,
-        id: 'b-fail',
-        bookingNumber: 'BK-1003',
-        bookingStatus: 'payment_failed',
-        paymentStatus: 'pending',
-      );
-      await insertBooking(
-        db,
-        id: 'b-cancel',
-        bookingNumber: 'BK-1004',
-        bookingStatus: 'payment_cancelled',
-        paymentStatus: 'pending',
-      );
-
-      // demo_payments allows multiple failed/cancelled attempts, max 1 success.
-      await db.insert(DbTables.demoPayments, <String, Object?>{
-        DemoPaymentsCols.id: 'pay-1',
-        DemoPaymentsCols.bookingId: 'b-fail',
-        DemoPaymentsCols.idempotencyKey: 'idem-1',
-        DemoPaymentsCols.method: 'mobile_banking',
-        DemoPaymentsCols.status: 'failed',
-        DemoPaymentsCols.amountMinor: 100000,
-        DemoPaymentsCols.createdAt: nowMs,
-      });
-      await db.insert(DbTables.demoPayments, <String, Object?>{
-        DemoPaymentsCols.id: 'pay-2',
-        DemoPaymentsCols.bookingId: 'b-fail',
-        DemoPaymentsCols.idempotencyKey: 'idem-2',
-        DemoPaymentsCols.method: 'mobile_banking',
-        DemoPaymentsCols.status: 'success',
-        DemoPaymentsCols.amountMinor: 100000,
-        DemoPaymentsCols.createdAt: nowMs + 1000,
-        DemoPaymentsCols.completedAt: nowMs + 1000,
-      });
-      await expectLater(
-        db.insert(DbTables.demoPayments, <String, Object?>{
-          DemoPaymentsCols.id: 'pay-3',
+        // demo_payments allows multiple failed/cancelled attempts, max 1 success.
+        await db.insert(DbTables.demoPayments, <String, Object?>{
+          DemoPaymentsCols.id: 'pay-1',
           DemoPaymentsCols.bookingId: 'b-fail',
-          DemoPaymentsCols.idempotencyKey: 'idem-3',
-          DemoPaymentsCols.method: 'card',
+          DemoPaymentsCols.idempotencyKey: 'idem-1',
+          DemoPaymentsCols.method: 'mobile_banking',
+          DemoPaymentsCols.status: 'failed',
+          DemoPaymentsCols.amountMinor: 100000,
+          DemoPaymentsCols.createdAt: nowMs,
+        });
+        await db.insert(DbTables.demoPayments, <String, Object?>{
+          DemoPaymentsCols.id: 'pay-2',
+          DemoPaymentsCols.bookingId: 'b-fail',
+          DemoPaymentsCols.idempotencyKey: 'idem-2',
+          DemoPaymentsCols.method: 'mobile_banking',
           DemoPaymentsCols.status: 'success',
           DemoPaymentsCols.amountMinor: 100000,
-          DemoPaymentsCols.createdAt: nowMs + 2000,
-        }),
-        throwsA(isA<DatabaseException>()),
-      );
+          DemoPaymentsCols.createdAt: nowMs + 1000,
+          DemoPaymentsCols.completedAt: nowMs + 1000,
+        });
+        await expectLater(
+          db.insert(DbTables.demoPayments, <String, Object?>{
+            DemoPaymentsCols.id: 'pay-3',
+            DemoPaymentsCols.bookingId: 'b-fail',
+            DemoPaymentsCols.idempotencyKey: 'idem-3',
+            DemoPaymentsCols.method: 'card',
+            DemoPaymentsCols.status: 'success',
+            DemoPaymentsCols.amountMinor: 100000,
+            DemoPaymentsCols.createdAt: nowMs + 2000,
+          }),
+          throwsA(isA<DatabaseException>()),
+        );
 
-      // Invalid refund_percentage (e.g. 50) rejected in ticket_cancellations.
-      await db.insert(DbTables.tickets, <String, Object?>{
-        TicketsCols.id: 't-cancel-check',
-        TicketsCols.ticketNumber: 'TKT-C-1',
-        TicketsCols.bookingId: 'b-fail',
-        TicketsCols.passengerGroupIndex: 1,
-        TicketsCols.holderName: 'Guest',
-        TicketsCols.holderMobile: '01711000099',
-        TicketsCols.originalTicketPriceMinor: 100000,
-        TicketsCols.status: 'cancelled',
-        TicketsCols.issuedAt: nowMs,
-      });
-      await expectLater(
-        db.insert(DbTables.ticketCancellations, <String, Object?>{
-          TicketCancellationsCols.id: 'tc-bad-pct',
-          TicketCancellationsCols.bookingId: 'b-fail',
-          TicketCancellationsCols.ticketId: 't-cancel-check',
-          TicketCancellationsCols.refundPercentage: 50,
-          TicketCancellationsCols.refundAmountMinor: 50000,
-          TicketCancellationsCols.refundStatus: 'refund_pending_demo',
-          TicketCancellationsCols.cancelledAt: nowMs,
-        }),
-        throwsA(isA<DatabaseException>()),
-      );
-    });
+        // Invalid refund_percentage (e.g. 50) rejected in ticket_cancellations.
+        await db.insert(DbTables.tickets, <String, Object?>{
+          TicketsCols.id: 't-cancel-check',
+          TicketsCols.ticketNumber: 'TKT-C-1',
+          TicketsCols.bookingId: 'b-fail',
+          TicketsCols.passengerGroupIndex: 1,
+          TicketsCols.holderName: 'Guest',
+          TicketsCols.holderMobile: '01711000099',
+          TicketsCols.originalTicketPriceMinor: 100000,
+          TicketsCols.status: 'cancelled',
+          TicketsCols.issuedAt: nowMs,
+        });
+        await expectLater(
+          db.insert(DbTables.ticketCancellations, <String, Object?>{
+            TicketCancellationsCols.id: 'tc-bad-pct',
+            TicketCancellationsCols.bookingId: 'b-fail',
+            TicketCancellationsCols.ticketId: 't-cancel-check',
+            TicketCancellationsCols.refundPercentage: 50,
+            TicketCancellationsCols.refundAmountMinor: 50000,
+            TicketCancellationsCols.refundStatus: 'refund_pending_demo',
+            TicketCancellationsCols.cancelledAt: nowMs,
+          }),
+          throwsA(isA<DatabaseException>()),
+        );
+      },
+    );
 
     test('rejects invalid passenger_group_index (< 1 or > 4)', () async {
       await insertBooking(db, id: 'b1');
@@ -387,83 +399,84 @@ void main() {
     });
 
     test(
-        'partial unique ticket index blocks duplicates for issued, used, partially_used, expired and permits replacement after excluded statuses',
-        () async {
-      await insertBooking(db, id: 'b1');
+      'partial unique ticket index blocks duplicates for issued, used, partially_used, expired and permits replacement after excluded statuses',
+      () async {
+        await insertBooking(db, id: 'b1');
 
-      // Test all 4 included statuses block a second ticket for (b1, 1).
-      const includedStatuses = <String>[
-        'issued',
-        'used',
-        'partially_used',
-        'expired',
-      ];
-      for (var i = 0; i < includedStatuses.length; i++) {
-        final status = includedStatuses[i];
-        final pIdx = i + 1; // 1..4
-        await db.insert(DbTables.tickets, <String, Object?>{
-          TicketsCols.id: 't-inc-$status',
-          TicketsCols.ticketNumber: 'TKT-INC-$pIdx',
-          TicketsCols.bookingId: 'b1',
-          TicketsCols.passengerGroupIndex: pIdx,
-          TicketsCols.holderName: 'Holder $pIdx',
-          TicketsCols.holderMobile: '0171100001$pIdx',
-          TicketsCols.originalTicketPriceMinor: 100000,
-          TicketsCols.status: status,
-          TicketsCols.issuedAt: nowMs,
-        });
-
-        await expectLater(
-          db.insert(DbTables.tickets, <String, Object?>{
-            TicketsCols.id: 't-dup-$status',
-            TicketsCols.ticketNumber: 'TKT-DUP-$pIdx',
+        // Test all 4 included statuses block a second ticket for (b1, 1).
+        const includedStatuses = <String>[
+          'issued',
+          'used',
+          'partially_used',
+          'expired',
+        ];
+        for (var i = 0; i < includedStatuses.length; i++) {
+          final status = includedStatuses[i];
+          final pIdx = i + 1; // 1..4
+          await db.insert(DbTables.tickets, <String, Object?>{
+            TicketsCols.id: 't-inc-$status',
+            TicketsCols.ticketNumber: 'TKT-INC-$pIdx',
             TicketsCols.bookingId: 'b1',
             TicketsCols.passengerGroupIndex: pIdx,
-            TicketsCols.holderName: 'Dup',
-            TicketsCols.holderMobile: '0171100002$pIdx',
+            TicketsCols.holderName: 'Holder $pIdx',
+            TicketsCols.holderMobile: '0171100001$pIdx',
+            TicketsCols.originalTicketPriceMinor: 100000,
+            TicketsCols.status: status,
+            TicketsCols.issuedAt: nowMs,
+          });
+
+          await expectLater(
+            db.insert(DbTables.tickets, <String, Object?>{
+              TicketsCols.id: 't-dup-$status',
+              TicketsCols.ticketNumber: 'TKT-DUP-$pIdx',
+              TicketsCols.bookingId: 'b1',
+              TicketsCols.passengerGroupIndex: pIdx,
+              TicketsCols.holderName: 'Dup',
+              TicketsCols.holderMobile: '0171100002$pIdx',
+              TicketsCols.originalTicketPriceMinor: 100000,
+              TicketsCols.status: 'issued',
+              TicketsCols.issuedAt: nowMs + 1,
+            }),
+            throwsA(isA<DatabaseException>()),
+          );
+        }
+
+        // Test all 3 excluded statuses allow an eligible replacement ticket.
+        await insertBooking(db, id: 'b2', bookingNumber: 'BK-2001');
+        const excludedStatuses = <String>[
+          'revoked_exchanged',
+          'cancelled',
+          'invalidated',
+        ];
+        for (var i = 0; i < excludedStatuses.length; i++) {
+          final status = excludedStatuses[i];
+          final pIdx = i + 1;
+          await db.insert(DbTables.tickets, <String, Object?>{
+            TicketsCols.id: 't-old-$status',
+            TicketsCols.ticketNumber: 'TKT-OLD-$pIdx',
+            TicketsCols.bookingId: 'b2',
+            TicketsCols.passengerGroupIndex: pIdx,
+            TicketsCols.holderName: 'Old Owner',
+            TicketsCols.holderMobile: '0171100003$pIdx',
+            TicketsCols.originalTicketPriceMinor: 100000,
+            TicketsCols.status: status,
+            TicketsCols.issuedAt: nowMs,
+          });
+
+          await db.insert(DbTables.tickets, <String, Object?>{
+            TicketsCols.id: 't-new-$status',
+            TicketsCols.ticketNumber: 'TKT-NEW-$pIdx',
+            TicketsCols.bookingId: 'b2',
+            TicketsCols.passengerGroupIndex: pIdx,
+            TicketsCols.holderName: 'New Owner',
+            TicketsCols.holderMobile: '0171100004$pIdx',
             TicketsCols.originalTicketPriceMinor: 100000,
             TicketsCols.status: 'issued',
-            TicketsCols.issuedAt: nowMs + 1,
-          }),
-          throwsA(isA<DatabaseException>()),
-        );
-      }
-
-      // Test all 3 excluded statuses allow an eligible replacement ticket.
-      await insertBooking(db, id: 'b2', bookingNumber: 'BK-2001');
-      const excludedStatuses = <String>[
-        'revoked_exchanged',
-        'cancelled',
-        'invalidated',
-      ];
-      for (var i = 0; i < excludedStatuses.length; i++) {
-        final status = excludedStatuses[i];
-        final pIdx = i + 1;
-        await db.insert(DbTables.tickets, <String, Object?>{
-          TicketsCols.id: 't-old-$status',
-          TicketsCols.ticketNumber: 'TKT-OLD-$pIdx',
-          TicketsCols.bookingId: 'b2',
-          TicketsCols.passengerGroupIndex: pIdx,
-          TicketsCols.holderName: 'Old Owner',
-          TicketsCols.holderMobile: '0171100003$pIdx',
-          TicketsCols.originalTicketPriceMinor: 100000,
-          TicketsCols.status: status,
-          TicketsCols.issuedAt: nowMs,
-        });
-
-        await db.insert(DbTables.tickets, <String, Object?>{
-          TicketsCols.id: 't-new-$status',
-          TicketsCols.ticketNumber: 'TKT-NEW-$pIdx',
-          TicketsCols.bookingId: 'b2',
-          TicketsCols.passengerGroupIndex: pIdx,
-          TicketsCols.holderName: 'New Owner',
-          TicketsCols.holderMobile: '0171100004$pIdx',
-          TicketsCols.originalTicketPriceMinor: 100000,
-          TicketsCols.status: 'issued',
-          TicketsCols.issuedAt: nowMs + 500,
-        });
-      }
-    });
+            TicketsCols.issuedAt: nowMs + 500,
+          });
+        }
+      },
+    );
 
     test('rejects single and composite foreign-key violations', () async {
       await insertBooking(db, id: 'b1', bookingNumber: 'BK-1');
@@ -541,28 +554,30 @@ void main() {
       );
     });
 
-    test('repeated initialization and reseeding preserve existing data',
-        () async {
-      final secondDb = await AppDatabase.instance.database;
-      expect(identical(db, secondDb), isTrue);
+    test(
+      'repeated initialization and reseeding preserve existing data',
+      () async {
+        final secondDb = await AppDatabase.instance.database;
+        expect(identical(db, secondDb), isTrue);
 
-      await insertUser(db, id: 'user-persist', mobile: '01811000001');
-      final initialTrips = await db.query(DbTables.trips);
-      final initialStops = await db.query(DbTables.stops);
+        await insertUser(db, id: 'user-persist', mobile: '01811000001');
+        final initialTrips = await db.query(DbTables.trips);
+        final initialStops = await db.query(DbTables.stops);
 
-      await SeedData.seedInTransaction(db, nowUtcMs: nowMs + 86400000);
+        await SeedData.seedInTransaction(db, nowUtcMs: nowMs + 86400000);
 
-      final afterTrips = await db.query(DbTables.trips);
-      final afterStops = await db.query(DbTables.stops);
-      final users = await db.query(
-        DbTables.users,
-        where: '${UsersCols.id} = ?',
-        whereArgs: <Object?>['user-persist'],
-      );
+        final afterTrips = await db.query(DbTables.trips);
+        final afterStops = await db.query(DbTables.stops);
+        final users = await db.query(
+          DbTables.users,
+          where: '${UsersCols.id} = ?',
+          whereArgs: <Object?>['user-persist'],
+        );
 
-      expect(afterTrips.length, initialTrips.length);
-      expect(afterStops.length, initialStops.length);
-      expect(users.length, 1);
-    });
+        expect(afterTrips.length, initialTrips.length);
+        expect(afterStops.length, initialStops.length);
+        expect(users.length, 1);
+      },
+    );
   });
 }

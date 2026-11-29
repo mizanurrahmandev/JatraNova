@@ -25,39 +25,35 @@ void main() {
     test('defaults to English locale and disabled Bangla numerals', () {
       expect(
         localeBloc.state,
-        const LocaleState(
-          locale: Locale('en'),
-          banglaNumeralsEnabled: false,
-        ),
+        const LocaleState(locale: Locale('en'), banglaNumeralsEnabled: false),
       );
     });
 
-    test('loads persisted Bangla locale and numerals flag on initialization',
-        () async {
-      await preferencesService.setSelectedLanguage('bn');
-      await preferencesService.setBanglaNumeralsEnabled(true);
+    test(
+      'loads persisted Bangla locale and numerals flag on initialization',
+      () async {
+        await preferencesService.setSelectedLanguage('bn');
+        await preferencesService.setBanglaNumeralsEnabled(true);
 
-      localeBloc.add(const LocaleInitialized());
-      await expectLater(
-        localeBloc.stream,
-        emits(
-          const LocaleState(
-            locale: Locale('bn'),
-            banglaNumeralsEnabled: true,
+        localeBloc.add(const LocaleInitialized());
+        await expectLater(
+          localeBloc.stream,
+          emits(
+            const LocaleState(
+              locale: Locale('bn'),
+              banglaNumeralsEnabled: true,
+            ),
           ),
-        ),
-      );
-    });
+        );
+      },
+    );
 
     test('persists locale and numeral changes', () async {
       localeBloc.add(const LocaleChanged('bn'));
       await expectLater(
         localeBloc.stream,
         emits(
-          const LocaleState(
-            locale: Locale('bn'),
-            banglaNumeralsEnabled: false,
-          ),
+          const LocaleState(locale: Locale('bn'), banglaNumeralsEnabled: false),
         ),
       );
       expect(preferencesService.selectedLanguage, 'bn');
@@ -66,10 +62,7 @@ void main() {
       await expectLater(
         localeBloc.stream,
         emits(
-          const LocaleState(
-            locale: Locale('bn'),
-            banglaNumeralsEnabled: true,
-          ),
+          const LocaleState(locale: Locale('bn'), banglaNumeralsEnabled: true),
         ),
       );
       expect(preferencesService.banglaNumeralsEnabled, isTrue);

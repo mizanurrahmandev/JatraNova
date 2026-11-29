@@ -35,33 +35,34 @@ void main() {
   });
 
   testWidgets(
-      'SplashPage renders background, logo, two-tone title, tagline, and loading state',
-      (WidgetTester tester) async {
-    tester.view.physicalSize = const Size(1125, 2436);
-    tester.view.devicePixelRatio = 3.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+    'SplashPage renders background, logo, two-tone title, tagline, and loading state',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1125, 2436);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const JatraNovaApp());
-    await tester.pump();
+      await tester.pumpWidget(const JatraNovaApp());
+      await tester.pump();
 
-    expect(find.byType(SplashPage), findsOneWidget);
-    expect(find.byType(Image), findsNWidgets(2));
-    expect(find.text('Your Journey, Connected.'), findsOneWidget);
-    expect(find.text('Loading...'), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(SplashPage), findsOneWidget);
+      expect(find.byType(Image), findsNWidgets(2));
+      expect(find.text('Your Journey, Connected.'), findsOneWidget);
+      expect(find.text('Loading...'), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
-    final richText = tester.widget<RichText>(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is RichText && widget.text.toPlainText() == 'JatraNova',
-      ),
-    );
-    expect(richText.text.toPlainText(), 'JatraNova');
+      final richText = tester.widget<RichText>(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is RichText && widget.text.toPlainText() == 'JatraNova',
+        ),
+      );
+      expect(richText.text.toPlainText(), 'JatraNova');
 
-    await tester.pump(const Duration(milliseconds: 1600));
-    await tester.pumpAndSettle();
-    expect(find.byType(SplashPage), findsNothing);
-    expect(find.byType(OnboardingPage1), findsOneWidget);
-  });
+      await tester.pump(const Duration(milliseconds: 1600));
+      await tester.pumpAndSettle();
+      expect(find.byType(SplashPage), findsNothing);
+      expect(find.byType(OnboardingPage1), findsOneWidget);
+    },
+  );
 }

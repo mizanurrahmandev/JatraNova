@@ -16,9 +16,6 @@ class GetHomeDataUsecaseImpl implements IGetHomeDataUsecase {
     required String languageCode,
     String? userId,
   }) {
-    return _repository.loadHomeData(
-      languageCode: languageCode,
-      userId: userId,
-    );
+    return _repository.loadHomeData(languageCode: languageCode, userId: userId);
   }
 }

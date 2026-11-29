@@ -14,11 +14,7 @@ enum FailureType {
 
 /// Base failure value object returned inside `Either<Failure, T>`.
 class Failure extends Equatable {
-  const Failure({
-    required this.type,
-    this.debugMessage,
-    this.code,
-  });
+  const Failure({required this.type, this.debugMessage, this.code});
 
   final FailureType type;
   final String? debugMessage;

@@ -10,14 +10,14 @@ class SessionState extends Equatable {
   });
 
   const SessionState.initial()
-      : status = SessionStatus.initial,
-        userId = null,
-        isPersistent = false;
+    : status = SessionStatus.initial,
+      userId = null,
+      isPersistent = false;
 
   const SessionState.guest()
-      : status = SessionStatus.guest,
-        userId = null,
-        isPersistent = false;
+    : status = SessionStatus.guest,
+      userId = null,
+      isPersistent = false;
 
   const SessionState.authenticated({
     required String this.userId,

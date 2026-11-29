@@ -15,13 +15,15 @@ void main() {
   });
 
   group('RegisterBloc', () {
-    test('initial state has empty fields, obscured password, and idle status',
-        () {
-      expect(registerBloc.state, const RegisterState());
-      expect(registerBloc.state.obscurePassword, isTrue);
-      expect(registerBloc.state.agreedToTerms, isFalse);
-      expect(registerBloc.state.status, RegisterStatus.idle);
-    });
+    test(
+      'initial state has empty fields, obscured password, and idle status',
+      () {
+        expect(registerBloc.state, const RegisterState());
+        expect(registerBloc.state.obscurePassword, isTrue);
+        expect(registerBloc.state.agreedToTerms, isFalse);
+        expect(registerBloc.state.status, RegisterStatus.idle);
+      },
+    );
 
     test('toggles password visibility and terms agreement', () async {
       registerBloc.add(const RegisterPasswordVisibilityToggled());
@@ -30,10 +32,16 @@ void main() {
       await expectLater(
         registerBloc.stream,
         emitsInOrder(<Matcher>[
-          isA<RegisterState>()
-              .having((s) => s.obscurePassword, 'obscurePassword', isFalse),
-          isA<RegisterState>()
-              .having((s) => s.agreedToTerms, 'agreedToTerms', isTrue),
+          isA<RegisterState>().having(
+            (s) => s.obscurePassword,
+            'obscurePassword',
+            isFalse,
+          ),
+          isA<RegisterState>().having(
+            (s) => s.agreedToTerms,
+            'agreedToTerms',
+            isTrue,
+          ),
         ]),
       );
     });
@@ -75,70 +83,76 @@ void main() {
       );
     });
 
-    test('emits invalid email, invalid phone, and short password errors',
-        () async {
-      registerBloc
-        ..add(const RegisterFullNameChanged('Rahim Uddin'))
-        ..add(const RegisterEmailChanged('bad-email'))
-        ..add(const RegisterPhoneChanged('12345'))
-        ..add(const RegisterPasswordChanged('123'))
-        ..add(const RegisterTermsToggled(true))
-        ..add(const RegisterSubmitted());
+    test(
+      'emits invalid email, invalid phone, and short password errors',
+      () async {
+        registerBloc
+          ..add(const RegisterFullNameChanged('Rahim Uddin'))
+          ..add(const RegisterEmailChanged('bad-email'))
+          ..add(const RegisterPhoneChanged('12345'))
+          ..add(const RegisterPasswordChanged('123'))
+          ..add(const RegisterTermsToggled(true))
+          ..add(const RegisterSubmitted());
 
-      await expectLater(
-        registerBloc.stream,
-        emitsThrough(
-          isA<RegisterState>()
-              .having((s) => s.fullNameError, 'fullNameError', isNull)
-              .having(
-                (s) => s.emailError,
-                'emailError',
-                RegisterEmailError.invalid,
-              )
-              .having(
-                (s) => s.phoneError,
-                'phoneError',
-                RegisterPhoneError.invalid,
-              )
-              .having(
-                (s) => s.passwordError,
-                'passwordError',
-                RegisterPasswordError.tooShort,
-              )
-              .having((s) => s.termsError, 'termsError', isNull),
-        ),
-      );
-    });
+        await expectLater(
+          registerBloc.stream,
+          emitsThrough(
+            isA<RegisterState>()
+                .having((s) => s.fullNameError, 'fullNameError', isNull)
+                .having(
+                  (s) => s.emailError,
+                  'emailError',
+                  RegisterEmailError.invalid,
+                )
+                .having(
+                  (s) => s.phoneError,
+                  'phoneError',
+                  RegisterPhoneError.invalid,
+                )
+                .having(
+                  (s) => s.passwordError,
+                  'passwordError',
+                  RegisterPasswordError.tooShort,
+                )
+                .having((s) => s.termsError, 'termsError', isNull),
+          ),
+        );
+      },
+    );
 
     test(
-        'emits submitting then unimplementedNotice on valid submission without faking registration',
-        () async {
-      registerBloc
-        ..add(const RegisterFullNameChanged('Rahim Uddin'))
-        ..add(const RegisterEmailChanged('rahim@example.com'))
-        ..add(const RegisterPhoneChanged('+8801712345678'))
-        ..add(const RegisterPasswordChanged('secret123'))
-        ..add(const RegisterTermsToggled(true))
-        ..add(const RegisterSubmitted());
+      'emits submitting then unimplementedNotice on valid submission without faking registration',
+      () async {
+        registerBloc
+          ..add(const RegisterFullNameChanged('Rahim Uddin'))
+          ..add(const RegisterEmailChanged('rahim@example.com'))
+          ..add(const RegisterPhoneChanged('+8801712345678'))
+          ..add(const RegisterPasswordChanged('secret123'))
+          ..add(const RegisterTermsToggled(true))
+          ..add(const RegisterSubmitted());
 
-      await expectLater(
-        registerBloc.stream,
-        emitsThrough(
-          isA<RegisterState>()
-              .having((s) => s.status, 'status', RegisterStatus.submitting),
-        ),
-      );
-
-      await expectLater(
-        registerBloc.stream,
-        emits(
-          isA<RegisterState>().having(
-            (s) => s.status,
-            'status',
-            RegisterStatus.unimplementedNotice,
+        await expectLater(
+          registerBloc.stream,
+          emitsThrough(
+            isA<RegisterState>().having(
+              (s) => s.status,
+              'status',
+              RegisterStatus.submitting,
+            ),
           ),
-        ),
-      );
-    });
+        );
+
+        await expectLater(
+          registerBloc.stream,
+          emits(
+            isA<RegisterState>().having(
+              (s) => s.status,
+              'status',
+              RegisterStatus.unimplementedNotice,
+            ),
+          ),
+        );
+      },
+    );
   });
 }

@@ -36,8 +36,7 @@ class HomeLocalDataSourceImpl implements IHomeLocalDataSource {
       orderBy: '${StopsCols.isPopular} DESC, ${StopsCols.nameEn} ASC',
     );
 
-    final popularRoutes = await _database.rawQuery(
-      '''
+    final popularRoutes = await _database.rawQuery('''
       SELECT
         r.${RoutesCols.id} AS route_id,
         r.${RoutesCols.originStopId} AS origin_stop_id,
@@ -52,8 +51,7 @@ class HomeLocalDataSourceImpl implements IHomeLocalDataSource {
       WHERE r.${RoutesCols.isPopular} = 1
       GROUP BY r.${RoutesCols.id}
       ORDER BY r.${RoutesCols.nameEn} ASC
-      ''',
-    );
+      ''');
 
     final popularBuses = await _database.rawQuery(
       '''

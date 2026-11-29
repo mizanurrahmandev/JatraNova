@@ -751,6 +751,366 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ticket Exchange'**
   String get handoverPlaceholderTitle;
+
+  /// No description provided for @searchTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel Smart\nwith JatraNova'**
+  String get searchTagline;
+
+  /// No description provided for @invalidPassengersError.
+  ///
+  /// In en, this message translates to:
+  /// **'Select at least 1 adult, up to 4 seats, and infants cannot exceed adults.'**
+  String get invalidPassengersError;
+
+  /// No description provided for @searchSubScreenPendingNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This step will be added in the next screen.'**
+  String get searchSubScreenPendingNotice;
+
+  /// No description provided for @selectLocationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Location'**
+  String get selectLocationTitle;
+
+  /// No description provided for @searchCityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search city...'**
+  String get searchCityHint;
+
+  /// No description provided for @popularCities.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular Cities'**
+  String get popularCities;
+
+  /// No description provided for @allCities.
+  ///
+  /// In en, this message translates to:
+  /// **'All Cities'**
+  String get allCities;
+
+  /// No description provided for @noCitiesFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching cities found.'**
+  String get noCitiesFound;
+
+  /// No description provided for @selectDateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Date'**
+  String get selectDateTitle;
+
+  /// No description provided for @confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirm;
+
+  /// No description provided for @adultsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Adults'**
+  String get adultsLabel;
+
+  /// No description provided for @adultsAgeRange.
+  ///
+  /// In en, this message translates to:
+  /// **'(12+ years)'**
+  String get adultsAgeRange;
+
+  /// No description provided for @childrenLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Children'**
+  String get childrenLabel;
+
+  /// No description provided for @childrenAgeRange.
+  ///
+  /// In en, this message translates to:
+  /// **'(2–12 years, seat required)'**
+  String get childrenAgeRange;
+
+  /// No description provided for @infantsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Infants'**
+  String get infantsLabel;
+
+  /// No description provided for @infantsAgeRange.
+  ///
+  /// In en, this message translates to:
+  /// **'(Under 2 years, no separate seat)'**
+  String get infantsAgeRange;
+
+  /// No description provided for @apply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get apply;
+
+  /// No description provided for @seatsRequiredSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 Seat} other{{count} Seats}}'**
+  String seatsRequiredSummary(int count);
+
+  /// No description provided for @adultsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 Adult} other{{count} Adults}}'**
+  String adultsCount(int count);
+
+  /// No description provided for @childrenCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 Child} other{{count} Children}}'**
+  String childrenCount(int count);
+
+  /// No description provided for @infantsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 Infant} other{{count} Infants}}'**
+  String infantsCount(int count);
+
+  /// No description provided for @maxSeatsLimitNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum 4 seats (Adults + Children) per booking.'**
+  String get maxSeatsLimitNote;
+
+  /// No description provided for @infantsLimitNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Infants cannot exceed the number of adults.'**
+  String get infantsLimitNote;
+
+  /// No description provided for @searchResultsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Results'**
+  String get searchResultsTitle;
+
+  /// No description provided for @busesFoundCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 Bus Found} other{{count} Buses Found}}'**
+  String busesFoundCount(int count);
+
+  /// No description provided for @filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAll;
+
+  /// No description provided for @filterDirect.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct'**
+  String get filterDirect;
+
+  /// No description provided for @filterConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting'**
+  String get filterConnecting;
+
+  /// No description provided for @seatsCountBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 Seat} other{{count} Seats}}'**
+  String seatsCountBadge(int count);
+
+  /// No description provided for @viaHubWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Via {hub} • {wait} wait'**
+  String viaHubWait(String hub, String wait);
+
+  /// No description provided for @totalDurationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total {duration}'**
+  String totalDurationLabel(String duration);
+
+  /// No description provided for @noBusesFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No buses found'**
+  String get noBusesFoundTitle;
+
+  /// No description provided for @noBusesFoundSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Try changing your route, travel date, or filters.'**
+  String get noBusesFoundSubtitle;
+
+  /// No description provided for @clearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear Filters'**
+  String get clearFilters;
+
+  /// No description provided for @filterSortPlaceholderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter & Sort'**
+  String get filterSortPlaceholderTitle;
+
+  /// No description provided for @searchResultsLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load buses right now. Please try again.'**
+  String get searchResultsLoadError;
+
+  /// No description provided for @durationHoursMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h {minutes}m'**
+  String durationHoursMinutes(String hours, String minutes);
+
+  /// No description provided for @connectingJourneyBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting'**
+  String get connectingJourneyBadge;
+
+  /// No description provided for @busDetailsPendingNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Seat selection will be available in the next phase.'**
+  String get busDetailsPendingNotice;
+
+  /// No description provided for @filterAndSortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter & Sort'**
+  String get filterAndSortTitle;
+
+  /// No description provided for @resetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get resetLabel;
+
+  /// No description provided for @journeyTypeSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Journey Type'**
+  String get journeyTypeSection;
+
+  /// No description provided for @sortBySection.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort By'**
+  String get sortBySection;
+
+  /// No description provided for @sortDepartureTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Departure Time'**
+  String get sortDepartureTime;
+
+  /// No description provided for @sortArrivalTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrival Time'**
+  String get sortArrivalTime;
+
+  /// No description provided for @sortLowestFare.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest Fare'**
+  String get sortLowestFare;
+
+  /// No description provided for @sortHighestFare.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest Fare'**
+  String get sortHighestFare;
+
+  /// No description provided for @busTypeSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Bus Type'**
+  String get busTypeSection;
+
+  /// No description provided for @busTypeAc.
+  ///
+  /// In en, this message translates to:
+  /// **'AC'**
+  String get busTypeAc;
+
+  /// No description provided for @busTypeNonAc.
+  ///
+  /// In en, this message translates to:
+  /// **'Non-AC'**
+  String get busTypeNonAc;
+
+  /// No description provided for @departureTimeSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Departure Time'**
+  String get departureTimeSection;
+
+  /// No description provided for @anyTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Any Time'**
+  String get anyTime;
+
+  /// No description provided for @timeSlotMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning (5 AM – 12 PM)'**
+  String get timeSlotMorning;
+
+  /// No description provided for @timeSlotAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Afternoon (12 PM – 5 PM)'**
+  String get timeSlotAfternoon;
+
+  /// No description provided for @timeSlotEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening (5 PM – 9 PM)'**
+  String get timeSlotEvening;
+
+  /// No description provided for @timeSlotNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Night (9 PM – 5 AM)'**
+  String get timeSlotNight;
+
+  /// No description provided for @fareRangeSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Fare Range'**
+  String get fareRangeSection;
+
+  /// No description provided for @operatorSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Operator'**
+  String get operatorSection;
+
+  /// No description provided for @allOperators.
+  ///
+  /// In en, this message translates to:
+  /// **'All Operators'**
+  String get allOperators;
+
+  /// No description provided for @applyFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply Filters'**
+  String get applyFilters;
 }
 
 class _AppLocalizationsDelegate

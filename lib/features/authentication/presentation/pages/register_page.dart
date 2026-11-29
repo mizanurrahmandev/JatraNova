@@ -65,10 +65,7 @@ class _RegisterViewState extends State<_RegisterView> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          behavior: SnackBarBehavior.floating,
-        ),
+        SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
       );
   }
 
@@ -84,10 +81,7 @@ class _RegisterViewState extends State<_RegisterView> {
     }
   }
 
-  String? _resolveEmailError(
-    AppLocalizations l10n,
-    RegisterEmailError? error,
-  ) {
+  String? _resolveEmailError(AppLocalizations l10n, RegisterEmailError? error) {
     switch (error) {
       case RegisterEmailError.required:
         return l10n.emailRequiredError;
@@ -98,10 +92,7 @@ class _RegisterViewState extends State<_RegisterView> {
     }
   }
 
-  String? _resolvePhoneError(
-    AppLocalizations l10n,
-    RegisterPhoneError? error,
-  ) {
+  String? _resolvePhoneError(AppLocalizations l10n, RegisterPhoneError? error) {
     switch (error) {
       case RegisterPhoneError.required:
         return l10n.phoneRequiredError;
@@ -126,10 +117,7 @@ class _RegisterViewState extends State<_RegisterView> {
     }
   }
 
-  String? _resolveTermsError(
-    AppLocalizations l10n,
-    RegisterTermsError? error,
-  ) {
+  String? _resolveTermsError(AppLocalizations l10n, RegisterTermsError? error) {
     switch (error) {
       case RegisterTermsError.required:
         return l10n.termsRequiredError;
@@ -177,10 +165,7 @@ class _RegisterViewState extends State<_RegisterView> {
                           child: Padding(
                             padding: EdgeInsets.symmetric(horizontal: 28.w),
                             child: BlocBuilder<RegisterBloc, RegisterState>(
-                              builder: (
-                                BuildContext context,
-                                RegisterState state,
-                              ) {
+                              builder: (BuildContext context, RegisterState state) {
                                 final fullNameError = _resolveFullNameError(
                                   l10n,
                                   state.fullNameError,
@@ -209,8 +194,19 @@ class _RegisterViewState extends State<_RegisterView> {
                                       alignment: Alignment.centerLeft,
                                       child: IconButton(
                                         key: const Key('register_back_button'),
-                                        onPressed: () =>
-                                            context.go(RoutePath.login),
+                                        onPressed: () {
+                                          final router = GoRouter.maybeOf(
+                                            context,
+                                          );
+                                          if (router != null &&
+                                              router.canPop()) {
+                                            router.pop();
+                                          } else {
+                                            Navigator.maybeOf(
+                                              context,
+                                            )?.maybePop();
+                                          }
+                                        },
                                         icon: Icon(
                                           Icons.arrow_back_ios_new_rounded,
                                           size: 22.sp,
@@ -250,8 +246,9 @@ class _RegisterViewState extends State<_RegisterView> {
                                     ),
                                     SizedBox(height: 28.h),
                                     _RegisterTextField(
-                                      fieldKey:
-                                          const Key('register_full_name_field'),
+                                      fieldKey: const Key(
+                                        'register_full_name_field',
+                                      ),
                                       controller: _fullNameController,
                                       hintText: l10n.fullNameHint,
                                       prefixIcon: Icons.person_rounded,
@@ -270,8 +267,9 @@ class _RegisterViewState extends State<_RegisterView> {
                                     ),
                                     AppSpacing.verticalMd,
                                     _RegisterTextField(
-                                      fieldKey:
-                                          const Key('register_email_field'),
+                                      fieldKey: const Key(
+                                        'register_email_field',
+                                      ),
                                       controller: _emailController,
                                       focusNode: _emailFocusNode,
                                       hintText: l10n.emailHint,
@@ -291,8 +289,9 @@ class _RegisterViewState extends State<_RegisterView> {
                                     ),
                                     AppSpacing.verticalMd,
                                     _RegisterTextField(
-                                      fieldKey:
-                                          const Key('register_phone_field'),
+                                      fieldKey: const Key(
+                                        'register_phone_field',
+                                      ),
                                       controller: _phoneController,
                                       focusNode: _phoneFocusNode,
                                       hintText: l10n.phoneHint,
@@ -312,8 +311,9 @@ class _RegisterViewState extends State<_RegisterView> {
                                     ),
                                     AppSpacing.verticalMd,
                                     _RegisterTextField(
-                                      fieldKey:
-                                          const Key('register_password_field'),
+                                      fieldKey: const Key(
+                                        'register_password_field',
+                                      ),
                                       controller: _passwordController,
                                       focusNode: _passwordFocusNode,
                                       hintText: l10n.passwordHint,
@@ -338,10 +338,10 @@ class _RegisterViewState extends State<_RegisterView> {
                                         onPressed: state.isSubmitting
                                             ? null
                                             : () => context
-                                                .read<RegisterBloc>()
-                                                .add(
-                                                  const RegisterPasswordVisibilityToggled(),
-                                                ),
+                                                  .read<RegisterBloc>()
+                                                  .add(
+                                                    const RegisterPasswordVisibilityToggled(),
+                                                  ),
                                         icon: Icon(
                                           state.obscurePassword
                                               ? Icons.visibility_outlined
@@ -357,12 +357,12 @@ class _RegisterViewState extends State<_RegisterView> {
                                       onTap: state.isSubmitting
                                           ? null
                                           : () => context
-                                              .read<RegisterBloc>()
-                                              .add(
-                                                RegisterTermsToggled(
-                                                  !state.agreedToTerms,
+                                                .read<RegisterBloc>()
+                                                .add(
+                                                  RegisterTermsToggled(
+                                                    !state.agreedToTerms,
+                                                  ),
                                                 ),
-                                              ),
                                       borderRadius: BorderRadius.circular(8.r),
                                       child: Padding(
                                         padding: EdgeInsets.symmetric(
@@ -383,12 +383,12 @@ class _RegisterViewState extends State<_RegisterView> {
                                                 onChanged: state.isSubmitting
                                                     ? null
                                                     : (bool? value) => context
-                                                        .read<RegisterBloc>()
-                                                        .add(
-                                                          RegisterTermsToggled(
-                                                            value ?? false,
+                                                          .read<RegisterBloc>()
+                                                          .add(
+                                                            RegisterTermsToggled(
+                                                              value ?? false,
+                                                            ),
                                                           ),
-                                                        ),
                                                 activeColor:
                                                     AppColors.secondary,
                                                 checkColor: AppColors.white,
@@ -396,14 +396,14 @@ class _RegisterViewState extends State<_RegisterView> {
                                                   color: termsError != null
                                                       ? AppColors.error
                                                       : AppColors
-                                                          .languageRadioUnselectedBorder,
+                                                            .languageRadioUnselectedBorder,
                                                   width: 1.5,
                                                 ),
                                                 shape: RoundedRectangleBorder(
                                                   borderRadius:
                                                       BorderRadius.circular(
-                                                    5.r,
-                                                  ),
+                                                        5.r,
+                                                      ),
                                                 ),
                                               ),
                                             ),
@@ -466,8 +466,10 @@ class _RegisterViewState extends State<_RegisterView> {
                                         onPressed: state.isSubmitting
                                             ? null
                                             : () => context
-                                                .read<RegisterBloc>()
-                                                .add(const RegisterSubmitted()),
+                                                  .read<RegisterBloc>()
+                                                  .add(
+                                                    const RegisterSubmitted(),
+                                                  ),
                                         style: ElevatedButton.styleFrom(
                                           backgroundColor:
                                               AppColors.onboardingButtonNavy,
@@ -487,13 +489,12 @@ class _RegisterViewState extends State<_RegisterView> {
                                                 height: 22.w,
                                                 child:
                                                     const CircularProgressIndicator(
-                                                  strokeWidth: 2.5,
-                                                  valueColor:
-                                                      AlwaysStoppedAnimation<
-                                                          Color>(
-                                                    AppColors.white,
-                                                  ),
-                                                ),
+                                                      strokeWidth: 2.5,
+                                                      valueColor:
+                                                          AlwaysStoppedAnimation<
+                                                            Color
+                                                          >(AppColors.white),
+                                                    ),
                                               )
                                             : Text(
                                                 l10n.register,
@@ -526,8 +527,9 @@ class _RegisterViewState extends State<_RegisterView> {
                                           ),
                                           onPressed: state.isSubmitting
                                               ? null
-                                              : () =>
-                                                  context.go(RoutePath.login),
+                                              : () => context.push(
+                                                  RoutePath.login,
+                                                ),
                                           style: TextButton.styleFrom(
                                             foregroundColor:
                                                 AppColors.secondary,
@@ -633,15 +635,8 @@ class _RegisterTextField extends StatelessWidget {
         errorMaxLines: 2,
         filled: true,
         fillColor: AppColors.white,
-        contentPadding: EdgeInsets.symmetric(
-          horizontal: 16.w,
-          vertical: 15.h,
-        ),
-        prefixIcon: Icon(
-          prefixIcon,
-          size: 20.sp,
-          color: AppColors.primary,
-        ),
+        contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 15.h),
+        prefixIcon: Icon(prefixIcon, size: 20.sp, color: AppColors.primary),
         suffixIcon: suffixIcon,
         border: OutlineInputBorder(
           borderRadius: borderRadius,
@@ -657,23 +652,15 @@ class _RegisterTextField extends StatelessWidget {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: borderRadius,
-          borderSide: const BorderSide(
-            color: AppColors.secondary,
-            width: 1.4,
-          ),
+          borderSide: const BorderSide(color: AppColors.secondary, width: 1.4),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: borderRadius,
-          borderSide: const BorderSide(
-            color: AppColors.error,
-          ),
+          borderSide: const BorderSide(color: AppColors.error),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: borderRadius,
-          borderSide: const BorderSide(
-            color: AppColors.error,
-            width: 1.4,
-          ),
+          borderSide: const BorderSide(color: AppColors.error, width: 1.4),
         ),
       ),
     );

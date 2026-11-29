@@ -140,7 +140,7 @@ void main() {
       expect(find.byType(OnboardingPage3), findsOneWidget);
       expect(
         getIt<AppRoute>().router.routeInformationProvider.value.uri.path,
-        RoutePath.onboardingStep3,
+        RoutePath.onboarding,
       );
       expect(getIt<IPreferencesService>().onboardingCompleted, isFalse);
     },

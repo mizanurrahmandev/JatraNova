@@ -352,4 +352,209 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get handoverPlaceholderTitle => 'টিকিট বিনিময়';
+
+  @override
+  String get searchTagline => 'যাত্রানোভার সাথে\nস্মার্ট যাত্রা';
+
+  @override
+  String get invalidPassengersError =>
+      'কমপক্ষে ১ জন প্রাপ্তবয়স্ক, সর্বোচ্চ ৪টি আসন নির্বাচন করুন এবং শিশুর সংখ্যা প্রাপ্তবয়স্কের চেয়ে বেশি হতে পারবে না।';
+
+  @override
+  String get searchSubScreenPendingNotice =>
+      'এই ধাপটি পরবর্তী স্ক্রিনে যুক্ত করা হবে।';
+
+  @override
+  String get selectLocationTitle => 'অবস্থান নির্বাচন করুন';
+
+  @override
+  String get searchCityHint => 'শহর খুঁজুন...';
+
+  @override
+  String get popularCities => 'জনপ্রিয় শহর';
+
+  @override
+  String get allCities => 'সকল শহর';
+
+  @override
+  String get noCitiesFound => 'কোনো শহর পাওয়া যায়নি।';
+
+  @override
+  String get selectDateTitle => 'তারিখ নির্বাচন করুন';
+
+  @override
+  String get confirm => 'নিশ্চিত করুন';
+
+  @override
+  String get adultsLabel => 'প্রাপ্তবয়স্ক';
+
+  @override
+  String get adultsAgeRange => '(১২+ বছর)';
+
+  @override
+  String get childrenLabel => 'শিশু';
+
+  @override
+  String get childrenAgeRange => '(২–১২ বছর, আসন প্রয়োজন)';
+
+  @override
+  String get infantsLabel => 'নবজাতক';
+
+  @override
+  String get infantsAgeRange => '(২ বছরের কম, আলাদা আসন নেই)';
+
+  @override
+  String get apply => 'প্রয়োগ করুন';
+
+  @override
+  String seatsRequiredSummary(int count) {
+    return '$countটি আসন';
+  }
+
+  @override
+  String adultsCount(int count) {
+    return '$count জন প্রাপ্তবয়স্ক';
+  }
+
+  @override
+  String childrenCount(int count) {
+    return '$count জন শিশু';
+  }
+
+  @override
+  String infantsCount(int count) {
+    return '$count জন নবজাতক';
+  }
+
+  @override
+  String get maxSeatsLimitNote =>
+      'প্রতি বুকিংয়ে সর্বোচ্চ ৪টি আসন (প্রাপ্তবয়স্ক + শিশু) নেওয়া যাবে।';
+
+  @override
+  String get infantsLimitNote =>
+      'নবজাতকের সংখ্যা প্রাপ্তবয়স্কের চেয়ে বেশি হতে পারবে না।';
+
+  @override
+  String get searchResultsTitle => 'অনুসন্ধানের ফলাফল';
+
+  @override
+  String busesFoundCount(int count) {
+    return '$countটি বাস পাওয়া গেছে';
+  }
+
+  @override
+  String get filterAll => 'সকল';
+
+  @override
+  String get filterDirect => 'সরাসরি';
+
+  @override
+  String get filterConnecting => 'সংযুক্ত';
+
+  @override
+  String seatsCountBadge(int count) {
+    return '$count আসন';
+  }
+
+  @override
+  String viaHubWait(String hub, String wait) {
+    return '$hub হয়ে • $wait অপেক্ষা';
+  }
+
+  @override
+  String totalDurationLabel(String duration) {
+    return 'মোট $duration';
+  }
+
+  @override
+  String get noBusesFoundTitle => 'কোনো বাস পাওয়া যায়নি';
+
+  @override
+  String get noBusesFoundSubtitle =>
+      'রুট, যাত্রার তারিখ বা ফিল্টার পরিবর্তন করে আবার চেষ্টা করুন।';
+
+  @override
+  String get clearFilters => 'ফিল্টার মুছুন';
+
+  @override
+  String get filterSortPlaceholderTitle => 'ফিল্টার ও সাজান';
+
+  @override
+  String get searchResultsLoadError =>
+      'এই মুহূর্তে বাসের তথ্য লোড করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।';
+
+  @override
+  String durationHoursMinutes(String hours, String minutes) {
+    return '$hoursঘ $minutesমি';
+  }
+
+  @override
+  String get connectingJourneyBadge => 'সংযুক্ত';
+
+  @override
+  String get busDetailsPendingNotice =>
+      'আসন নির্বাচন পরবর্তী ধাপে যুক্ত করা হবে।';
+
+  @override
+  String get filterAndSortTitle => 'ফিল্টার ও সাজান';
+
+  @override
+  String get resetLabel => 'রিসেট';
+
+  @override
+  String get journeyTypeSection => 'যাত্রার ধরন';
+
+  @override
+  String get sortBySection => 'সাজান';
+
+  @override
+  String get sortDepartureTime => 'ছাড়ার সময়';
+
+  @override
+  String get sortArrivalTime => 'পৌঁছানোর সময়';
+
+  @override
+  String get sortLowestFare => 'সর্বনিম্ন ভাড়া';
+
+  @override
+  String get sortHighestFare => 'সর্বোচ্চ ভাড়া';
+
+  @override
+  String get busTypeSection => 'বাসের ধরন';
+
+  @override
+  String get busTypeAc => 'এসি';
+
+  @override
+  String get busTypeNonAc => 'নন-এসি';
+
+  @override
+  String get departureTimeSection => 'ছাড়ার সময়';
+
+  @override
+  String get anyTime => 'যেকোনো সময়';
+
+  @override
+  String get timeSlotMorning => 'সকাল (৫টা – ১২টা)';
+
+  @override
+  String get timeSlotAfternoon => 'দুপুর (১২টা – ৫টা)';
+
+  @override
+  String get timeSlotEvening => 'সন্ধ্যা (৫টা – ৯টা)';
+
+  @override
+  String get timeSlotNight => 'রাত (৯টা – ৫টা)';
+
+  @override
+  String get fareRangeSection => 'ভাড়ার সীমা';
+
+  @override
+  String get operatorSection => 'অপারেটর';
+
+  @override
+  String get allOperators => 'সকল অপারেটর';
+
+  @override
+  String get applyFilters => 'ফিল্টার প্রয়োগ করুন';
 }

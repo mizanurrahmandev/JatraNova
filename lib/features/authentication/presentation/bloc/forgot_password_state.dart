@@ -35,9 +35,9 @@ class ForgotPasswordState extends Equatable {
 
   @override
   List<Object?> get props => <Object?>[
-        email,
-        showValidationError,
-        emailError,
-        status,
-      ];
+    email,
+    showValidationError,
+    emailError,
+    status,
+  ];
 }

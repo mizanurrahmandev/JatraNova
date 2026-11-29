@@ -136,5 +136,134 @@
   "myTicketsPlaceholderTitle": "আমার টিকিট",
   "profilePlaceholderTitle": "প্রোফাইল",
   "connectingJourneyPlaceholderTitle": "সংযুক্ত যাত্রা",
-  "handoverPlaceholderTitle": "টিকিট বিনিময়"
+  "handoverPlaceholderTitle": "টিকিট বিনিময়",
+  "searchTagline": "যাত্রানোভার সাথে\nস্মার্ট যাত্রা",
+  "invalidPassengersError": "কমপক্ষে ১ জন প্রাপ্তবয়স্ক, সর্বোচ্চ ৪টি আসন নির্বাচন করুন এবং শিশুর সংখ্যা প্রাপ্তবয়স্কের চেয়ে বেশি হতে পারবে না।",
+  "searchSubScreenPendingNotice": "এই ধাপটি পরবর্তী স্ক্রিনে যুক্ত করা হবে।",
+  "selectLocationTitle": "অবস্থান নির্বাচন করুন",
+  "searchCityHint": "শহর খুঁজুন...",
+  "popularCities": "জনপ্রিয় শহর",
+  "allCities": "সকল শহর",
+  "noCitiesFound": "কোনো শহর পাওয়া যায়নি।",
+  "selectDateTitle": "তারিখ নির্বাচন করুন",
+  "confirm": "নিশ্চিত করুন",
+  "adultsLabel": "প্রাপ্তবয়স্ক",
+  "adultsAgeRange": "(১২+ বছর)",
+  "childrenLabel": "শিশু",
+  "childrenAgeRange": "(২–১২ বছর, আসন প্রয়োজন)",
+  "infantsLabel": "নবজাতক",
+  "infantsAgeRange": "(২ বছরের কম, আলাদা আসন নেই)",
+  "apply": "প্রয়োগ করুন",
+  "seatsRequiredSummary": "{count}টি আসন",
+  "@seatsRequiredSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adultsCount": "{count} জন প্রাপ্তবয়স্ক",
+  "@adultsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "childrenCount": "{count} জন শিশু",
+  "@childrenCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "infantsCount": "{count} জন নবজাতক",
+  "@infantsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "maxSeatsLimitNote": "প্রতি বুকিংয়ে সর্বোচ্চ ৪টি আসন (প্রাপ্তবয়স্ক + শিশু) নেওয়া যাবে।",
+  "infantsLimitNote": "নবজাতকের সংখ্যা প্রাপ্তবয়স্কের চেয়ে বেশি হতে পারবে না।",
+  "searchResultsTitle": "অনুসন্ধানের ফলাফল",
+  "busesFoundCount": "{count}টি বাস পাওয়া গেছে",
+  "@busesFoundCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterAll": "সকল",
+  "filterDirect": "সরাসরি",
+  "filterConnecting": "সংযুক্ত",
+  "seatsCountBadge": "{count} আসন",
+  "@seatsCountBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "viaHubWait": "{hub} হয়ে • {wait} অপেক্ষা",
+  "@viaHubWait": {
+    "placeholders": {
+      "hub": {
+        "type": "String"
+      },
+      "wait": {
+        "type": "String"
+      }
+    }
+  },
+  "totalDurationLabel": "মোট {duration}",
+  "@totalDurationLabel": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "noBusesFoundTitle": "কোনো বাস পাওয়া যায়নি",
+  "noBusesFoundSubtitle": "রুট, যাত্রার তারিখ বা ফিল্টার পরিবর্তন করে আবার চেষ্টা করুন।",
+  "clearFilters": "ফিল্টার মুছুন",
+  "filterSortPlaceholderTitle": "ফিল্টার ও সাজান",
+  "searchResultsLoadError": "এই মুহূর্তে বাসের তথ্য লোড করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।",
+  "durationHoursMinutes": "{hours}ঘ {minutes}মি",
+  "@durationHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "connectingJourneyBadge": "সংযুক্ত",
+  "busDetailsPendingNotice": "আসন নির্বাচন পরবর্তী ধাপে যুক্ত করা হবে।",
+  "filterAndSortTitle": "ফিল্টার ও সাজান",
+  "resetLabel": "রিসেট",
+  "journeyTypeSection": "যাত্রার ধরন",
+  "sortBySection": "সাজান",
+  "sortDepartureTime": "ছাড়ার সময়",
+  "sortArrivalTime": "পৌঁছানোর সময়",
+  "sortLowestFare": "সর্বনিম্ন ভাড়া",
+  "sortHighestFare": "সর্বোচ্চ ভাড়া",
+  "busTypeSection": "বাসের ধরন",
+  "busTypeAc": "এসি",
+  "busTypeNonAc": "নন-এসি",
+  "departureTimeSection": "ছাড়ার সময়",
+  "anyTime": "যেকোনো সময়",
+  "timeSlotMorning": "সকাল (৫টা – ১২টা)",
+  "timeSlotAfternoon": "দুপুর (১২টা – ৫টা)",
+  "timeSlotEvening": "সন্ধ্যা (৫টা – ৯টা)",
+  "timeSlotNight": "রাত (৯টা – ৫টা)",
+  "fareRangeSection": "ভাড়ার সীমা",
+  "operatorSection": "অপারেটর",
+  "allOperators": "সকল অপারেটর",
+  "applyFilters": "ফিল্টার প্রয়োগ করুন"
 }

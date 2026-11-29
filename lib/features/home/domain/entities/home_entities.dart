@@ -8,6 +8,8 @@ class StopEntity extends Equatable {
     required this.name,
     required this.isPopular,
     required this.isTransferHub,
+    this.nameEn = '',
+    this.nameBn = '',
   });
 
   final String id;
@@ -15,15 +17,19 @@ class StopEntity extends Equatable {
   final String name;
   final bool isPopular;
   final bool isTransferHub;
+  final String nameEn;
+  final String nameBn;
 
   @override
   List<Object?> get props => <Object?>[
-        id,
-        cityCode,
-        name,
-        isPopular,
-        isTransferHub,
-      ];
+    id,
+    cityCode,
+    name,
+    isPopular,
+    isTransferHub,
+    nameEn,
+    nameBn,
+  ];
 }
 
 /// Popular point-to-point route entity with optional indicative min fare in poisha.
@@ -44,12 +50,12 @@ class PopularRouteEntity extends Equatable {
 
   @override
   List<Object?> get props => <Object?>[
-        id,
-        originStop,
-        destinationStop,
-        name,
-        minFareMinor,
-      ];
+    id,
+    originStop,
+    destinationStop,
+    name,
+    minFareMinor,
+  ];
 }
 
 /// Popular demo bus trip summary displayed on the Passenger Home Screen.
@@ -78,16 +84,16 @@ class PopularBusEntity extends Equatable {
 
   @override
   List<Object?> get props => <Object?>[
-        tripId,
-        busName,
-        operatorName,
-        originName,
-        destinationName,
-        departureAt,
-        fareMinor,
-        availableSeats,
-        busType,
-      ];
+    tripId,
+    busName,
+    operatorName,
+    originName,
+    destinationName,
+    departureAt,
+    fareMinor,
+    availableSeats,
+    busType,
+  ];
 }
 
 /// Aggregated payload returned by [IGetHomeDataUsecase] for the Home Screen.
@@ -106,32 +112,9 @@ class HomeDataEntity extends Equatable {
 
   @override
   List<Object?> get props => <Object?>[
-        stops,
-        popularRoutes,
-        popularBuses,
-        passengerName,
-      ];
-}
-
-/// Search criteria passed from the Home search card to the Search route.
-class HomeSearchCriteria extends Equatable {
-  const HomeSearchCriteria({
-    required this.originStop,
-    required this.destinationStop,
-    required this.journeyDate,
-    required this.passengerCount,
-  });
-
-  final StopEntity originStop;
-  final StopEntity destinationStop;
-  final DateTime journeyDate;
-  final int passengerCount;
-
-  @override
-  List<Object?> get props => <Object?>[
-        originStop,
-        destinationStop,
-        journeyDate,
-        passengerCount,
-      ];
+    stops,
+    popularRoutes,
+    popularBuses,
+    passengerName,
+  ];
 }

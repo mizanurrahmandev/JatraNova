@@ -1,0 +1,874 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+import 'package:jatra_nova/core/constants/app_assets.dart';
+import 'package:jatra_nova/core/constants/app_spacing.dart';
+import 'package:jatra_nova/core/di/injection.dart';
+import 'package:jatra_nova/core/error/failure.dart';
+import 'package:jatra_nova/core/localization/locale_bloc.dart';
+import 'package:jatra_nova/core/localization/locale_state.dart';
+import 'package:jatra_nova/core/route/route_config.dart';
+import 'package:jatra_nova/core/theme/app_colors.dart';
+import 'package:jatra_nova/features/search/domain/entities/search_criteria.dart';
+import 'package:jatra_nova/features/search/domain/entities/search_filter_options.dart';
+import 'package:jatra_nova/features/search/domain/entities/search_result_item.dart';
+import 'package:jatra_nova/features/search/presentation/bloc/search_results_bloc.dart';
+import 'package:jatra_nova/features/search/presentation/bloc/search_results_event.dart';
+import 'package:jatra_nova/features/search/presentation/bloc/search_results_state.dart';
+import 'package:jatra_nova/l10n/app_localizations.dart';
+
+/// Dedicated Search Results screen recreated from
+/// `references/search/search_result.jpg`.
+class SearchResultsPage extends StatelessWidget {
+  const SearchResultsPage({
+    super.key,
+    required this.criteria,
+    this.initialFilter,
+  });
+
+  final SearchCriteria criteria;
+  final SearchFilterOptions? initialFilter;
+
+  @override
+  Widget build(BuildContext context) {
+    final localeCode = context.read<LocaleBloc>().state.locale.languageCode;
+    return BlocProvider<SearchResultsBloc>(
+      create: (_) => getIt<SearchResultsBloc>()
+        ..add(
+          SearchResultsStarted(
+            criteria: criteria,
+            languageCode: localeCode,
+            initialFilter: initialFilter,
+          ),
+        ),
+      child: _SearchResultsView(criteria: criteria),
+    );
+  }
+}
+
+class _SearchResultsView extends StatelessWidget {
+  const _SearchResultsView({required this.criteria});
+
+  final SearchCriteria criteria;
+
+  void _handleBack(BuildContext context) {
+    final router = GoRouter.maybeOf(context);
+    if (router != null && router.canPop()) {
+      router.pop();
+    } else {
+      Navigator.maybeOf(context)?.maybePop();
+    }
+  }
+
+  Future<void> _openFilterSort(
+    BuildContext context,
+    SearchResultsState state,
+  ) async {
+    final updated = await context.push<SearchFilterOptions>(
+      RoutePath.searchFilter,
+      extra: SearchFilterArgs(
+        options: state.filterOptions,
+        results: state.allResults,
+      ),
+    );
+    if (updated != null && context.mounted) {
+      context.read<SearchResultsBloc>().add(
+        SearchResultsFilterUpdated(updated),
+      );
+    }
+  }
+
+  String _formatDuration(
+    AppLocalizations l10n,
+    Duration duration,
+    String localeCode,
+  ) {
+    final numFmt = NumberFormat('#', localeCode);
+    final totalMinutes = duration.inMinutes < 0 ? 0 : duration.inMinutes;
+    final hours = totalMinutes ~/ 60;
+    final minutes = totalMinutes % 60;
+    return l10n.durationHoursMinutes(
+      numFmt.format(hours),
+      numFmt.format(minutes),
+    );
+  }
+
+  String _formatMoneyBdt(int minorAmount, String localeCode) {
+    final major = minorAmount ~/ 100;
+    final fmt = NumberFormat('#,##0', localeCode);
+    return '৳ ${fmt.format(major)}';
+  }
+
+  String _localizedFailureMessage(AppLocalizations l10n, Failure? failure) {
+    if (failure == null) {
+      return l10n.searchResultsLoadError;
+    }
+    return switch (failure.type) {
+      FailureType.validation => l10n.invalidPassengersError,
+      FailureType.notFound => l10n.noBusesFoundTitle,
+      _ => l10n.searchResultsLoadError,
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final localeCode = context.watch<LocaleBloc>().state.locale.languageCode;
+    final headingColor = isDark
+        ? colorScheme.onSurface
+        : AppColors.onboardingHeadingNavy;
+    final mutedColor = isDark
+        ? colorScheme.onSurfaceVariant
+        : AppColors.homeTextMuted;
+    final formattedDate = DateFormat(
+      'EEE, d MMM',
+      localeCode,
+    ).format(criteria.journeyDate);
+
+    return BlocListener<LocaleBloc, LocaleState>(
+      listenWhen: (LocaleState prev, LocaleState curr) =>
+          prev.locale.languageCode != curr.locale.languageCode,
+      listener: (BuildContext context, LocaleState localeState) {
+        context.read<SearchResultsBloc>().add(
+          SearchResultsRetried(languageCode: localeState.locale.languageCode),
+        );
+      },
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+        child: Scaffold(
+          backgroundColor: isDark
+              ? colorScheme.surface
+              : AppColors.onboardingBackgroundFallback,
+          body: Stack(
+            fit: StackFit.expand,
+            children: <Widget>[
+              Positioned.fill(
+                child: Image.asset(
+                  AppAssets.searchResultBackground,
+                  fit: BoxFit.cover,
+                ),
+              ),
+              if (isDark)
+                Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: colorScheme.surface.withValues(alpha: 0.90),
+                    ),
+                  ),
+                ),
+              SafeArea(
+                child: BlocBuilder<SearchResultsBloc, SearchResultsState>(
+                  builder: (BuildContext context, SearchResultsState state) {
+                    final activeCriteria = state.criteria ?? criteria;
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 12.w,
+                            vertical: 6.h,
+                          ),
+                          child: Row(
+                            children: <Widget>[
+                              IconButton(
+                                key: const Key('search_results_back_button'),
+                                onPressed: () => _handleBack(context),
+                                icon: Icon(
+                                  Icons.arrow_back_ios_new_rounded,
+                                  color: headingColor,
+                                  size: 20.r,
+                                ),
+                              ),
+                              Expanded(
+                                child: Text(
+                                  l10n.searchResultsTitle,
+                                  textAlign: TextAlign.center,
+                                  style: theme.textTheme.titleLarge?.copyWith(
+                                    color: headingColor,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 21.sp,
+                                  ),
+                                ),
+                              ),
+                              Stack(
+                                clipBehavior: Clip.none,
+                                children: <Widget>[
+                                  IconButton(
+                                    key: const Key(
+                                      'search_results_filter_button',
+                                    ),
+                                    onPressed: () =>
+                                        _openFilterSort(context, state),
+                                    icon: Icon(
+                                      Icons.tune_rounded,
+                                      color: headingColor,
+                                      size: 22.r,
+                                    ),
+                                  ),
+                                  if (state.filterOptions.hasActiveFilters)
+                                    Positioned(
+                                      right: 10.w,
+                                      top: 10.h,
+                                      child: Container(
+                                        width: 8.r,
+                                        height: 8.r,
+                                        decoration: const BoxDecoration(
+                                          color: AppColors.accent,
+                                          shape: BoxShape.circle,
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 20.w),
+                          child: _SummaryBannerCard(
+                            busCountText:
+                                state.status == SearchResultsStatus.loading
+                                ? '...'
+                                : l10n.busesFoundCount(
+                                    state.filteredResults.length,
+                                  ),
+                            routeDateText:
+                                '${activeCriteria.originStop.name} → ${activeCriteria.destinationStop.name} • $formattedDate',
+                            headingColor: headingColor,
+                            mutedColor: isDark
+                                ? colorScheme.onSurfaceVariant
+                                : AppColors.onboardingSubtitleSlate,
+                            cardColor: isDark
+                                ? colorScheme.primaryContainer.withValues(
+                                    alpha: 0.45,
+                                  )
+                                : AppColors.languageCardSelectedFill,
+                          ),
+                        ),
+                        AppSpacing.verticalMd,
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 20.w),
+                          child: _ModeSegmentedBar(
+                            selectedMode: state.journeyMode,
+                            onSelected: (SearchJourneyMode mode) {
+                              context.read<SearchResultsBloc>().add(
+                                SearchResultsModeChanged(mode),
+                              );
+                            },
+                          ),
+                        ),
+                        AppSpacing.verticalMd,
+                        Expanded(
+                          child: _buildBody(
+                            context: context,
+                            state: state,
+                            l10n: l10n,
+                            theme: theme,
+                            colorScheme: colorScheme,
+                            isDark: isDark,
+                            headingColor: headingColor,
+                            mutedColor: mutedColor,
+                            localeCode: localeCode,
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBody({
+    required BuildContext context,
+    required SearchResultsState state,
+    required AppLocalizations l10n,
+    required ThemeData theme,
+    required ColorScheme colorScheme,
+    required bool isDark,
+    required Color headingColor,
+    required Color mutedColor,
+    required String localeCode,
+  }) {
+    switch (state.status) {
+      case SearchResultsStatus.initial:
+      case SearchResultsStatus.loading:
+        return Center(
+          child: CircularProgressIndicator(
+            key: const Key('search_results_loading'),
+            color: AppColors.primary,
+          ),
+        );
+      case SearchResultsStatus.failure:
+        return Center(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 24.w),
+            child: Container(
+              padding: EdgeInsets.all(20.r),
+              decoration: BoxDecoration(
+                color: isDark
+                    ? colorScheme.surfaceContainerHigh
+                    : AppColors.white,
+                borderRadius: BorderRadius.circular(18.r),
+                border: Border.all(
+                  color: AppColors.error.withValues(alpha: 0.35),
+                ),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Icon(
+                    Icons.error_outline_rounded,
+                    color: AppColors.error,
+                    size: 40.r,
+                  ),
+                  AppSpacing.verticalMd,
+                  Text(
+                    _localizedFailureMessage(l10n, state.failure),
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: headingColor,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  AppSpacing.verticalLg,
+                  FilledButton(
+                    key: const Key('search_results_retry_button'),
+                    onPressed: () {
+                      context.read<SearchResultsBloc>().add(
+                        SearchResultsRetried(languageCode: localeCode),
+                      );
+                    },
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.onboardingButtonNavy,
+                      foregroundColor: AppColors.white,
+                    ),
+                    child: Text(l10n.retry),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      case SearchResultsStatus.loaded:
+        if (state.filteredResults.isEmpty) {
+          return Center(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 24.w),
+              child: Container(
+                key: const Key('search_results_empty'),
+                padding: EdgeInsets.all(24.r),
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? colorScheme.surfaceContainerHigh
+                      : AppColors.white,
+                  borderRadius: BorderRadius.circular(18.r),
+                  boxShadow: <BoxShadow>[
+                    BoxShadow(
+                      color: AppColors.primary.withValues(alpha: 0.06),
+                      blurRadius: 16,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Icon(
+                      Icons.directions_bus_outlined,
+                      size: 44.r,
+                      color: mutedColor,
+                    ),
+                    AppSpacing.verticalMd,
+                    Text(
+                      l10n.noBusesFoundTitle,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: headingColor,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    AppSpacing.verticalXs,
+                    Text(
+                      l10n.noBusesFoundSubtitle,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: mutedColor,
+                      ),
+                    ),
+                    if (state.filterOptions.hasActiveFilters) ...<Widget>[
+                      AppSpacing.verticalMd,
+                      OutlinedButton(
+                        key: const Key('search_results_clear_filters_button'),
+                        onPressed: () {
+                          context.read<SearchResultsBloc>().add(
+                            const SearchResultsFilterUpdated(
+                              SearchFilterOptions(),
+                            ),
+                          );
+                        },
+                        child: Text(l10n.clearFilters),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          );
+        }
+
+        return ListView.separated(
+          key: const Key('search_results_list'),
+          padding: EdgeInsets.fromLTRB(20.w, 2.h, 20.w, 24.h),
+          itemCount: state.filteredResults.length,
+          separatorBuilder: (_, _) => SizedBox(height: 12.h),
+          itemBuilder: (BuildContext context, int index) {
+            final item = state.filteredResults[index];
+            return _SearchResultCard(
+              item: item,
+              isDark: isDark,
+              headingColor: headingColor,
+              mutedColor: mutedColor,
+              seatsText: l10n.seatsCountBadge(item.minAvailableSeats),
+              priceText: _formatMoneyBdt(item.totalFareMinor, localeCode),
+              formatDuration: (Duration d) =>
+                  _formatDuration(l10n, d, localeCode),
+              localeCode: localeCode,
+              onTap: () {
+                ScaffoldMessenger.of(context)
+                  ..hideCurrentSnackBar()
+                  ..showSnackBar(
+                    SnackBar(
+                      content: Text(l10n.busDetailsPendingNotice),
+                      behavior: SnackBarBehavior.floating,
+                    ),
+                  );
+              },
+            );
+          },
+        );
+    }
+  }
+}
+
+class _SummaryBannerCard extends StatelessWidget {
+  const _SummaryBannerCard({
+    required this.busCountText,
+    required this.routeDateText,
+    required this.headingColor,
+    required this.mutedColor,
+    required this.cardColor,
+  });
+
+  final String busCountText;
+  final String routeDateText;
+  final Color headingColor;
+  final Color mutedColor;
+  final Color cardColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+      decoration: BoxDecoration(
+        color: cardColor,
+        borderRadius: BorderRadius.circular(16.r),
+      ),
+      child: Row(
+        children: <Widget>[
+          Icon(Icons.directions_bus_rounded, color: headingColor, size: 30.r),
+          AppSpacing.horizontalMd,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  busCountText,
+                  key: const Key('search_results_count_text'),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: headingColor,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 16.sp,
+                  ),
+                ),
+                SizedBox(height: 2.h),
+                Text(
+                  routeDateText,
+                  key: const Key('search_results_route_date_text'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: mutedColor,
+                    fontSize: 13.sp,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ModeSegmentedBar extends StatelessWidget {
+  const _ModeSegmentedBar({
+    required this.selectedMode,
+    required this.onSelected,
+  });
+
+  final SearchJourneyMode selectedMode;
+  final ValueChanged<SearchJourneyMode> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Row(
+      children: <Widget>[
+        Expanded(
+          child: _ModeChip(
+            key: const Key('mode_chip_all'),
+            label: l10n.filterAll,
+            selected: selectedMode == SearchJourneyMode.all,
+            onTap: () => onSelected(SearchJourneyMode.all),
+          ),
+        ),
+        AppSpacing.horizontalSm,
+        Expanded(
+          child: _ModeChip(
+            key: const Key('mode_chip_direct'),
+            label: l10n.filterDirect,
+            selected: selectedMode == SearchJourneyMode.direct,
+            onTap: () => onSelected(SearchJourneyMode.direct),
+          ),
+        ),
+        AppSpacing.horizontalSm,
+        Expanded(
+          child: _ModeChip(
+            key: const Key('mode_chip_connecting'),
+            label: l10n.filterConnecting,
+            selected: selectedMode == SearchJourneyMode.connecting,
+            onTap: () => onSelected(SearchJourneyMode.connecting),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ModeChip extends StatelessWidget {
+  const _ModeChip({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final bgColor = selected
+        ? AppColors.onboardingButtonNavy
+        : (isDark ? colorScheme.surfaceContainerHigh : AppColors.white);
+    final textColor = selected
+        ? AppColors.white
+        : (isDark ? colorScheme.onSurface : AppColors.onboardingHeadingNavy);
+
+    return Material(
+      color: bgColor,
+      borderRadius: BorderRadius.circular(24.r),
+      elevation: selected ? 0 : 1,
+      shadowColor: AppColors.primary.withValues(alpha: 0.08),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(24.r),
+        child: Container(
+          height: 38.h,
+          alignment: Alignment.center,
+          padding: EdgeInsets.symmetric(horizontal: 8.w),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24.r),
+            border: selected
+                ? null
+                : Border.all(
+                    color: isDark
+                        ? colorScheme.outlineVariant
+                        : AppColors.languageCardUnselectedBorder,
+                  ),
+          ),
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelLarge?.copyWith(
+              color: textColor,
+              fontWeight: FontWeight.w600,
+              fontSize: 13.sp,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SearchResultCard extends StatelessWidget {
+  const _SearchResultCard({
+    required this.item,
+    required this.isDark,
+    required this.headingColor,
+    required this.mutedColor,
+    required this.seatsText,
+    required this.priceText,
+    required this.formatDuration,
+    required this.localeCode,
+    required this.onTap,
+  });
+
+  final SearchResultItem item;
+  final bool isDark;
+  final Color headingColor;
+  final Color mutedColor;
+  final String seatsText;
+  final String priceText;
+  final String Function(Duration) formatDuration;
+  final String localeCode;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final l10n = AppLocalizations.of(context)!;
+    final timeFmt = DateFormat.jm(localeCode);
+    final isAc = normalizeBusTypeKey(item.busType) == 'ac';
+    final busTypeColor = isAc ? AppColors.success : AppColors.secondary;
+    final busTypeLabel = switch (normalizeBusTypeKey(item.busType)) {
+      'ac' => l10n.busTypeAc,
+      'non_ac' => l10n.busTypeNonAc,
+      _ => item.busType.replaceAll('_', ' ').toUpperCase(),
+    };
+
+    return Material(
+      color: isDark ? colorScheme.surfaceContainerHigh : AppColors.white,
+      borderRadius: BorderRadius.circular(18.r),
+      elevation: isDark ? 0 : 2,
+      shadowColor: AppColors.primary.withValues(alpha: 0.08),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18.r),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Expanded(
+                    child: Wrap(
+                      spacing: 8.w,
+                      runSpacing: 6.h,
+                      children: <Widget>[
+                        _PillBadge(
+                          label: busTypeLabel,
+                          backgroundColor: busTypeColor,
+                          textColor: AppColors.white,
+                        ),
+                        if (item.isConnecting)
+                          _PillBadge(
+                            label: l10n.connectingJourneyBadge,
+                            backgroundColor: AppColors.connectingAccent,
+                            textColor: AppColors.white,
+                          ),
+                      ],
+                    ),
+                  ),
+                  AppSpacing.horizontalSm,
+                  _PillBadge(
+                    label: seatsText,
+                    backgroundColor: isDark
+                        ? AppColors.success.withValues(alpha: 0.22)
+                        : AppColors.homeIconBgTeal,
+                    textColor: isDark ? AppColors.accent : AppColors.success,
+                  ),
+                ],
+              ),
+              AppSpacing.verticalSm,
+              Text(
+                item.operatorName,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: headingColor,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 18.sp,
+                ),
+              ),
+              SizedBox(height: 4.h),
+              if (!item.isConnecting) ...<Widget>[
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Text(
+                        '${item.legs.first.originName} → ${item.legs.first.destinationName}',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: headingColor,
+                          fontSize: 14.sp,
+                        ),
+                      ),
+                    ),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: headingColor,
+                      size: 20.r,
+                    ),
+                  ],
+                ),
+                SizedBox(height: 2.h),
+                Text(
+                  '${timeFmt.format(item.departureAt)} – ${timeFmt.format(item.arrivalAt)}',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: headingColor,
+                    fontSize: 14.sp,
+                  ),
+                ),
+                SizedBox(height: 4.h),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: <Widget>[
+                    Text(
+                      formatDuration(item.totalDuration),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: mutedColor,
+                        fontSize: 13.sp,
+                      ),
+                    ),
+                    Text(
+                      priceText,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: headingColor,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 18.sp,
+                      ),
+                    ),
+                  ],
+                ),
+              ] else ...<Widget>[
+                if (item.hubStopName != null && item.bufferMinutes != null)
+                  Padding(
+                    padding: EdgeInsets.only(bottom: 6.h),
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 10.w,
+                        vertical: 4.h,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.connectingAccent.withValues(
+                          alpha: 0.12,
+                        ),
+                        borderRadius: BorderRadius.circular(10.r),
+                      ),
+                      child: Text(
+                        l10n.viaHubWait(
+                          item.hubStopName!,
+                          formatDuration(
+                            Duration(minutes: item.bufferMinutes!),
+                          ),
+                        ),
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: AppColors.connectingAccent,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 12.sp,
+                        ),
+                      ),
+                    ),
+                  ),
+                for (var i = 0; i < item.legs.length; i++) ...<Widget>[
+                  Text(
+                    '${item.legs[i].originName} → ${item.legs[i].destinationName}  •  '
+                    '${timeFmt.format(item.legs[i].departureAt)} – ${timeFmt.format(item.legs[i].arrivalAt)}',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: headingColor,
+                      fontSize: 13.sp,
+                    ),
+                  ),
+                  if (i == 0) SizedBox(height: 2.h),
+                ],
+                SizedBox(height: 6.h),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: <Widget>[
+                    Text(
+                      l10n.totalDurationLabel(
+                        formatDuration(item.totalDuration),
+                      ),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: mutedColor,
+                        fontSize: 13.sp,
+                      ),
+                    ),
+                    Text(
+                      priceText,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: headingColor,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 18.sp,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PillBadge extends StatelessWidget {
+  const _PillBadge({
+    required this.label,
+    required this.backgroundColor,
+    required this.textColor,
+  });
+
+  final String label;
+  final Color backgroundColor;
+  final Color textColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 3.h),
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(14.r),
+      ),
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+          color: textColor,
+          fontWeight: FontWeight.w700,
+          fontSize: 12.sp,
+        ),
+      ),
+    );
+  }
+}

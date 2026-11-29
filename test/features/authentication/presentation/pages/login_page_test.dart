@@ -263,7 +263,9 @@ void main() {
         RoutePath.register,
       );
 
-      getIt<AppRoute>().router.go(RoutePath.login);
+      getIt<AppRoute>().router.go(RoutePath.welcome);
+      await tester.pumpAndSettle();
+      getIt<AppRoute>().router.push(RoutePath.login);
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('login_back_button')));
       await tester.pumpAndSettle();

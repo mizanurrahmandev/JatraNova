@@ -53,10 +53,7 @@ class _ForgotPasswordViewState extends State<_ForgotPasswordView> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          behavior: SnackBarBehavior.floating,
-        ),
+        SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
       );
   }
 
@@ -84,9 +81,9 @@ class _ForgotPasswordViewState extends State<_ForgotPasswordView> {
           curr.status == ForgotPasswordStatus.unimplementedNotice,
       listener: (BuildContext context, ForgotPasswordState state) {
         _showNotice(context, l10n.forgotPasswordNotImplementedNotice);
-        context
-            .read<ForgotPasswordBloc>()
-            .add(const ForgotPasswordNoticeDismissed());
+        context.read<ForgotPasswordBloc>().add(
+          const ForgotPasswordNoticeDismissed(),
+        );
       },
       child: AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.dark,
@@ -114,17 +111,15 @@ class _ForgotPasswordViewState extends State<_ForgotPasswordView> {
                         child: IntrinsicHeight(
                           child: Padding(
                             padding: EdgeInsets.symmetric(horizontal: 28.w),
-                            child: BlocBuilder<ForgotPasswordBloc,
-                                ForgotPasswordState>(
-                              builder: (
-                                BuildContext context,
-                                ForgotPasswordState state,
-                              ) {
+                            child: BlocBuilder<ForgotPasswordBloc, ForgotPasswordState>(
+                              builder: (BuildContext context, ForgotPasswordState state) {
                                 final emailError = _resolveEmailError(
                                   l10n,
                                   state.emailError,
                                 );
-                                final borderRadius = BorderRadius.circular(14.r);
+                                final borderRadius = BorderRadius.circular(
+                                  14.r,
+                                );
 
                                 return Column(
                                   children: <Widget>[
@@ -135,8 +130,17 @@ class _ForgotPasswordViewState extends State<_ForgotPasswordView> {
                                         key: const Key(
                                           'forgot_password_back_button',
                                         ),
-                                        onPressed: () =>
-                                            context.go(RoutePath.login),
+                                        onPressed: () {
+                                          final router = GoRouter.maybeOf(
+                                            context,
+                                          );
+                                          if (router != null &&
+                                              router.canPop()) {
+                                            router.pop();
+                                          } else {
+                                            context.go(RoutePath.login);
+                                          }
+                                        },
                                         icon: Icon(
                                           Icons.arrow_back_ios_new_rounded,
                                           size: 22.sp,
@@ -199,9 +203,7 @@ class _ForgotPasswordViewState extends State<_ForgotPasswordView> {
                                           ),
                                       onSubmitted: (_) => context
                                           .read<ForgotPasswordBloc>()
-                                          .add(
-                                            const ForgotPasswordSubmitted(),
-                                          ),
+                                          .add(const ForgotPasswordSubmitted()),
                                       style: TextStyle(
                                         color: AppColors.onboardingHeadingNavy,
                                         fontSize: 15.5.sp,
@@ -275,10 +277,10 @@ class _ForgotPasswordViewState extends State<_ForgotPasswordView> {
                                         onPressed: state.isSubmitting
                                             ? null
                                             : () => context
-                                                .read<ForgotPasswordBloc>()
-                                                .add(
-                                                  const ForgotPasswordSubmitted(),
-                                                ),
+                                                  .read<ForgotPasswordBloc>()
+                                                  .add(
+                                                    const ForgotPasswordSubmitted(),
+                                                  ),
                                         style: ElevatedButton.styleFrom(
                                           backgroundColor:
                                               AppColors.onboardingButtonNavy,
@@ -298,13 +300,12 @@ class _ForgotPasswordViewState extends State<_ForgotPasswordView> {
                                                 height: 22.w,
                                                 child:
                                                     const CircularProgressIndicator(
-                                                  strokeWidth: 2.5,
-                                                  valueColor:
-                                                      AlwaysStoppedAnimation<
-                                                          Color>(
-                                                    AppColors.white,
-                                                  ),
-                                                ),
+                                                      strokeWidth: 2.5,
+                                                      valueColor:
+                                                          AlwaysStoppedAnimation<
+                                                            Color
+                                                          >(AppColors.white),
+                                                    ),
                                               )
                                             : Text(
                                                 l10n.sendResetLink,
@@ -322,7 +323,17 @@ class _ForgotPasswordViewState extends State<_ForgotPasswordView> {
                                       ),
                                       onPressed: state.isSubmitting
                                           ? null
-                                          : () => context.go(RoutePath.login),
+                                          : () {
+                                              final router = GoRouter.maybeOf(
+                                                context,
+                                              );
+                                              if (router != null &&
+                                                  router.canPop()) {
+                                                router.pop();
+                                              } else {
+                                                context.go(RoutePath.login);
+                                              }
+                                            },
                                       style: TextButton.styleFrom(
                                         foregroundColor: AppColors.secondary,
                                         minimumSize: Size(48.w, 44.h),

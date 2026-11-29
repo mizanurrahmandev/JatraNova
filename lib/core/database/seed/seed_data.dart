@@ -33,11 +33,8 @@ abstract final class SeedData {
     bool includeDemoCatalog = true,
   }) {
     return db.transaction(
-      (txn) => seed(
-        txn,
-        nowUtcMs: nowUtcMs,
-        includeDemoCatalog: includeDemoCatalog,
-      ),
+      (txn) =>
+          seed(txn, nowUtcMs: nowUtcMs, includeDemoCatalog: includeDemoCatalog),
     );
   }
 
@@ -96,7 +93,11 @@ abstract final class SeedData {
 
     for (var day = 0; day < 7; day++) {
       final dayMs = baseDayStart + Duration(days: day).inMilliseconds;
-      final dayTrips = _buildDemoTripsForDay(day: day, dayStartUtcMs: dayMs, totalSeats: seatsPerTrip);
+      final dayTrips = _buildDemoTripsForDay(
+        day: day,
+        dayStartUtcMs: dayMs,
+        totalSeats: seatsPerTrip,
+      );
       for (final trip in dayTrips) {
         await db.insert(
           DbTables.trips,
@@ -107,21 +108,17 @@ abstract final class SeedData {
         for (var seatIndex = 0; seatIndex < seatsPerTrip; seatIndex++) {
           final seatCode = _seatCodeForIndex(seatIndex);
           final isBlockedSeat = seatIndex == 0;
-          await db.insert(
-            DbTables.tripSeats,
-            <String, Object?>{
-              TripSeatsCols.id: '${tripId}_seat_$seatCode',
-              TripSeatsCols.tripId: tripId,
-              TripSeatsCols.seatNumber: seatCode,
-              TripSeatsCols.seatClass: 'standard',
-              TripSeatsCols.status: isBlockedSeat ? 'blocked' : 'available',
-              TripSeatsCols.holdUserId: null,
-              TripSeatsCols.holdSessionId: null,
-              TripSeatsCols.holdExpiry: null,
-              TripSeatsCols.bookingId: null,
-            },
-            conflictAlgorithm: ConflictAlgorithm.ignore,
-          );
+          await db.insert(DbTables.tripSeats, <String, Object?>{
+            TripSeatsCols.id: '${tripId}_seat_$seatCode',
+            TripSeatsCols.tripId: tripId,
+            TripSeatsCols.seatNumber: seatCode,
+            TripSeatsCols.seatClass: 'standard',
+            TripSeatsCols.status: isBlockedSeat ? 'blocked' : 'available',
+            TripSeatsCols.holdUserId: null,
+            TripSeatsCols.holdSessionId: null,
+            TripSeatsCols.holdExpiry: null,
+            TripSeatsCols.bookingId: null,
+          }, conflictAlgorithm: ConflictAlgorithm.ignore);
         }
       }
     }
@@ -158,102 +155,102 @@ abstract final class SeedData {
 
   static const List<Map<String, Object?>> _referenceStops =
       <Map<String, Object?>>[
-    <String, Object?>{
-      StopsCols.id: _stopDhaka,
-      StopsCols.cityCode: 'DAC',
-      StopsCols.nameEn: 'Dhaka',
-      StopsCols.nameBn: 'ঢাকা',
-      StopsCols.isPopular: 1,
-      StopsCols.isTransferHub: 0,
-    },
-    <String, Object?>{
-      StopsCols.id: _stopRajshahi,
-      StopsCols.cityCode: 'RJH',
-      StopsCols.nameEn: 'Rajshahi',
-      StopsCols.nameBn: 'রাজশাহী',
-      StopsCols.isPopular: 1,
-      StopsCols.isTransferHub: 0,
-    },
-    <String, Object?>{
-      StopsCols.id: _stopSylhet,
-      StopsCols.cityCode: 'ZYL',
-      StopsCols.nameEn: 'Sylhet',
-      StopsCols.nameBn: 'সিলেট',
-      StopsCols.isPopular: 1,
-      StopsCols.isTransferHub: 0,
-    },
-    <String, Object?>{
-      StopsCols.id: _stopChattogram,
-      StopsCols.cityCode: 'CGP',
-      StopsCols.nameEn: 'Chattogram',
-      StopsCols.nameBn: 'চট্টগ্রাম',
-      StopsCols.isPopular: 1,
-      StopsCols.isTransferHub: 0,
-    },
-    <String, Object?>{
-      StopsCols.id: _stopRangpur,
-      StopsCols.cityCode: 'RNP',
-      StopsCols.nameEn: 'Rangpur',
-      StopsCols.nameBn: 'রংপুর',
-      StopsCols.isPopular: 0,
-      StopsCols.isTransferHub: 1,
-    },
-    <String, Object?>{
-      StopsCols.id: _stopBogura,
-      StopsCols.cityCode: 'BGR',
-      StopsCols.nameEn: 'Bogura',
-      StopsCols.nameBn: 'বগুড়া',
-      StopsCols.isPopular: 0,
-      StopsCols.isTransferHub: 0,
-    },
-  ];
+        <String, Object?>{
+          StopsCols.id: _stopDhaka,
+          StopsCols.cityCode: 'DAC',
+          StopsCols.nameEn: 'Dhaka',
+          StopsCols.nameBn: 'ঢাকা',
+          StopsCols.isPopular: 1,
+          StopsCols.isTransferHub: 0,
+        },
+        <String, Object?>{
+          StopsCols.id: _stopRajshahi,
+          StopsCols.cityCode: 'RJH',
+          StopsCols.nameEn: 'Rajshahi',
+          StopsCols.nameBn: 'রাজশাহী',
+          StopsCols.isPopular: 1,
+          StopsCols.isTransferHub: 0,
+        },
+        <String, Object?>{
+          StopsCols.id: _stopSylhet,
+          StopsCols.cityCode: 'ZYL',
+          StopsCols.nameEn: 'Sylhet',
+          StopsCols.nameBn: 'সিলেট',
+          StopsCols.isPopular: 1,
+          StopsCols.isTransferHub: 0,
+        },
+        <String, Object?>{
+          StopsCols.id: _stopChattogram,
+          StopsCols.cityCode: 'CGP',
+          StopsCols.nameEn: 'Chattogram',
+          StopsCols.nameBn: 'চট্টগ্রাম',
+          StopsCols.isPopular: 1,
+          StopsCols.isTransferHub: 0,
+        },
+        <String, Object?>{
+          StopsCols.id: _stopRangpur,
+          StopsCols.cityCode: 'RNP',
+          StopsCols.nameEn: 'Rangpur',
+          StopsCols.nameBn: 'রংপুর',
+          StopsCols.isPopular: 0,
+          StopsCols.isTransferHub: 1,
+        },
+        <String, Object?>{
+          StopsCols.id: _stopBogura,
+          StopsCols.cityCode: 'BGR',
+          StopsCols.nameEn: 'Bogura',
+          StopsCols.nameBn: 'বগুড়া',
+          StopsCols.isPopular: 0,
+          StopsCols.isTransferHub: 0,
+        },
+      ];
 
   static const List<Map<String, Object?>> _referenceRoutes =
       <Map<String, Object?>>[
-    <String, Object?>{
-      RoutesCols.id: _routeDacRjh,
-      RoutesCols.originStopId: _stopDhaka,
-      RoutesCols.destinationStopId: _stopRajshahi,
-      RoutesCols.nameEn: 'Dhaka - Rajshahi',
-      RoutesCols.nameBn: 'ঢাকা - রাজশাহী',
-      RoutesCols.isPopular: 1,
-    },
-    <String, Object?>{
-      RoutesCols.id: _routeDacZyl,
-      RoutesCols.originStopId: _stopDhaka,
-      RoutesCols.destinationStopId: _stopSylhet,
-      RoutesCols.nameEn: 'Dhaka - Sylhet',
-      RoutesCols.nameBn: 'ঢাকা - সিলেট',
-      RoutesCols.isPopular: 1,
-    },
-    <String, Object?>{
-      RoutesCols.id: _routeDacCgp,
-      RoutesCols.originStopId: _stopDhaka,
-      RoutesCols.destinationStopId: _stopChattogram,
-      RoutesCols.nameEn: 'Dhaka - Chattogram',
-      RoutesCols.nameBn: 'ঢাকা - চট্টগ্রাম',
-      RoutesCols.isPopular: 1,
-    },
-    <String, Object?>{
-      RoutesCols.id: _routeDacRnp,
-      RoutesCols.originStopId: _stopDhaka,
-      RoutesCols.destinationStopId: _stopRangpur,
-      RoutesCols.nameEn: 'Dhaka - Rangpur',
-      RoutesCols.nameBn: 'ঢাকা - রংপুর',
-      RoutesCols.isPopular: 0,
-    },
-    <String, Object?>{
-      RoutesCols.id: _routeRnpBgr,
-      RoutesCols.originStopId: _stopRangpur,
-      RoutesCols.destinationStopId: _stopBogura,
-      RoutesCols.nameEn: 'Rangpur - Bogura',
-      RoutesCols.nameBn: 'রংপুর - বগুড়া',
-      RoutesCols.isPopular: 0,
-    },
-  ];
+        <String, Object?>{
+          RoutesCols.id: _routeDacRjh,
+          RoutesCols.originStopId: _stopDhaka,
+          RoutesCols.destinationStopId: _stopRajshahi,
+          RoutesCols.nameEn: 'Dhaka - Rajshahi',
+          RoutesCols.nameBn: 'ঢাকা - রাজশাহী',
+          RoutesCols.isPopular: 1,
+        },
+        <String, Object?>{
+          RoutesCols.id: _routeDacZyl,
+          RoutesCols.originStopId: _stopDhaka,
+          RoutesCols.destinationStopId: _stopSylhet,
+          RoutesCols.nameEn: 'Dhaka - Sylhet',
+          RoutesCols.nameBn: 'ঢাকা - সিলেট',
+          RoutesCols.isPopular: 1,
+        },
+        <String, Object?>{
+          RoutesCols.id: _routeDacCgp,
+          RoutesCols.originStopId: _stopDhaka,
+          RoutesCols.destinationStopId: _stopChattogram,
+          RoutesCols.nameEn: 'Dhaka - Chattogram',
+          RoutesCols.nameBn: 'ঢাকা - চট্টগ্রাম',
+          RoutesCols.isPopular: 1,
+        },
+        <String, Object?>{
+          RoutesCols.id: _routeDacRnp,
+          RoutesCols.originStopId: _stopDhaka,
+          RoutesCols.destinationStopId: _stopRangpur,
+          RoutesCols.nameEn: 'Dhaka - Rangpur',
+          RoutesCols.nameBn: 'ঢাকা - রংপুর',
+          RoutesCols.isPopular: 0,
+        },
+        <String, Object?>{
+          RoutesCols.id: _routeRnpBgr,
+          RoutesCols.originStopId: _stopRangpur,
+          RoutesCols.destinationStopId: _stopBogura,
+          RoutesCols.nameEn: 'Rangpur - Bogura',
+          RoutesCols.nameBn: 'রংপুর - বগুড়া',
+          RoutesCols.isPopular: 0,
+        },
+      ];
 
-  static const List<Map<String, Object?>> _referenceConnectionRules =
-      <Map<String, Object?>>[
+  static const List<Map<String, Object?>>
+  _referenceConnectionRules = <Map<String, Object?>>[
     <String, Object?>{
       ConnectionRulesCols.id: 'rule_rnp_default',
       ConnectionRulesCols.hubStopId: _stopRangpur,
@@ -320,7 +317,8 @@ abstract final class SeedData {
         TripsCols.boardingPointBn: 'গাবতলী ডেমো কাউন্টার',
         TripsCols.dropOffPointEn: 'Rajshahi Shiroil Demo Stand',
         TripsCols.dropOffPointBn: 'রাজশাহী শিরোইল ডেমো স্ট্যান্ড',
-        TripsCols.facilitiesJson: '["ac","charging_point","water","reclining_seat"]',
+        TripsCols.facilitiesJson:
+            '["ac","charging_point","water","reclining_seat"]',
         TripsCols.fareMinor: 100000,
         TripsCols.totalSeats: totalSeats,
         TripsCols.isPopular: 1,
@@ -341,7 +339,8 @@ abstract final class SeedData {
         TripsCols.boardingPointBn: 'সায়েদাবাদ ডেমো কাউন্টার',
         TripsCols.dropOffPointEn: 'Kadamtali Demo Terminal',
         TripsCols.dropOffPointBn: 'কদমতলী ডেমো টার্মিনাল',
-        TripsCols.facilitiesJson: '["ac","wifi","charging_point","reclining_seat"]',
+        TripsCols.facilitiesJson:
+            '["ac","wifi","charging_point","reclining_seat"]',
         TripsCols.fareMinor: 120000,
         TripsCols.totalSeats: totalSeats,
         TripsCols.isPopular: 1,

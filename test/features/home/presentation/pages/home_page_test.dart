@@ -119,11 +119,13 @@ void main() {
         findsOneWidget,
       );
 
+      expect(find.byKey(const Key('home_profile_avatar_button')), findsNothing);
       expect(find.byKey(const Key('home_bottom_nav')), findsOneWidget);
       expect(find.text('Home'), findsOneWidget);
       expect(find.text('Search'), findsOneWidget);
       expect(find.text('My Tickets'), findsOneWidget);
-      expect(find.text('Profile'), findsOneWidget);
+      expect(find.text('Login'), findsOneWidget);
+      expect(find.text('Profile'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );
@@ -144,7 +146,9 @@ void main() {
     expect(find.text('হোম'), findsOneWidget);
     expect(find.text('খুঁজুন'), findsOneWidget);
     expect(find.text('আমার টিকিট'), findsOneWidget);
-    expect(find.text('প্রোফাইল'), findsOneWidget);
+    expect(find.text('লগইন'), findsOneWidget);
+    expect(find.text('প্রোফাইল'), findsNothing);
+    expect(find.byKey(const Key('home_profile_avatar_button')), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -185,6 +189,9 @@ void main() {
 
     expect(find.byType(HomePage), findsOneWidget);
     expect(find.textContaining('Rahim Uddin!'), findsOneWidget);
+    expect(find.byKey(const Key('home_profile_avatar_button')), findsNothing);
+    expect(find.text('Profile'), findsOneWidget);
+    expect(find.text('Login'), findsNothing);
   });
 
   testWidgets(
@@ -213,9 +220,9 @@ void main() {
 
       await tester.tap(find.byKey(const Key('home_passengers_field')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('passenger_increment_button')));
+      await tester.tap(find.byKey(const Key('adults_plus_button')));
       await tester.pump();
-      await tester.tap(find.byKey(const Key('passenger_done_button')));
+      await tester.tap(find.byKey(const Key('passengers_apply_button')));
       await tester.pumpAndSettle();
 
       expect(find.text('2 Passengers'), findsOneWidget);
@@ -223,7 +230,7 @@ void main() {
   );
 
   testWidgets(
-    'guest tapping My Tickets or Profile redirects to LoginPage; Search and feature cards navigate cleanly',
+    'guest tapping My Tickets or Login navigates to LoginPage; Search and feature cards navigate cleanly',
     (WidgetTester tester) async {
       await pumpToHomePage(tester);
 
@@ -237,7 +244,7 @@ void main() {
         () => Future<void>.delayed(const Duration(milliseconds: 100)),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Profile'));
+      await tester.tap(find.text('Login'));
       await tester.pumpAndSettle();
       expect(find.byType(LoginPage), findsOneWidget);
 
@@ -248,6 +255,10 @@ void main() {
       );
       await tester.pumpAndSettle();
       await tester.tap(find.text('Search'));
+      await tester.pump();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 200)),
+      );
       await tester.pumpAndSettle();
       expect(
         getIt<AppRoute>().router.routeInformationProvider.value.uri.path,
@@ -261,6 +272,10 @@ void main() {
       );
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('home_search_button')));
+      await tester.pump();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 200)),
+      );
       await tester.pumpAndSettle();
       expect(
         getIt<AppRoute>().router.routeInformationProvider.value.uri.path,

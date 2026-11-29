@@ -243,7 +243,9 @@ void main() {
       expect(find.byType(LoginPage), findsOneWidget);
 
       // Navigate back to RegisterPage and verify top-left back returns to LoginPage.
-      getIt<AppRoute>().router.go(RoutePath.register);
+      getIt<AppRoute>().router.go(RoutePath.login);
+      await tester.pumpAndSettle();
+      getIt<AppRoute>().router.push(RoutePath.register);
       await tester.pumpAndSettle();
       expect(find.byType(RegisterPage), findsOneWidget);
 

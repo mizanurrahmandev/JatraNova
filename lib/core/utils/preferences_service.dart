@@ -53,8 +53,8 @@ class PreferencesServiceImpl implements IPreferencesService {
   Future<bool> setSelectedLanguage(String languageCode) {
     final normalized =
         AppConstants.supportedLanguageCodes.contains(languageCode)
-            ? languageCode
-            : AppConstants.defaultLanguageCode;
+        ? languageCode
+        : AppConstants.defaultLanguageCode;
     return _preferences.setString(PreferenceKeys.selectedLanguage, normalized);
   }
 

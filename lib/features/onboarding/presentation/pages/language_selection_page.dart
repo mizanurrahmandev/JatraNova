@@ -51,102 +51,108 @@ class LanguageSelectionPage extends StatelessWidget {
                         child: Padding(
                           padding: EdgeInsets.symmetric(horizontal: 24.w),
                           child: BlocBuilder<LocaleBloc, LocaleState>(
-                            builder: (
-                              BuildContext context,
-                              LocaleState localeState,
-                            ) {
-                              final selectedCode =
-                                  localeState.locale.languageCode;
-                              return Column(
-                                children: <Widget>[
-                                  const Spacer(flex: 12),
-                                  Text(
-                                    l10n.chooseLanguageTitle,
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      color: AppColors.onboardingHeadingNavy,
-                                      fontSize: 28.sp,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: -0.4,
-                                      height: 1.18,
-                                    ),
-                                  ),
-                                  AppSpacing.verticalSm,
-                                  Text(
-                                    l10n.chooseLanguageSubtitle,
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      color: AppColors.onboardingSubtitleSlate,
-                                      fontSize: 16.sp,
-                                      fontWeight: FontWeight.w400,
-                                      height: 1.35,
-                                    ),
-                                  ),
-                                  SizedBox(height: 36.h),
-                                  _LanguageOptionCard(
-                                    key: const Key('language_option_en'),
-                                    label: l10n.languageEnglish,
-                                    isSelected: selectedCode ==
-                                        AppConstants.defaultLanguageCode,
-                                    onTap: () => context
-                                        .read<LocaleBloc>()
-                                        .add(
-                                          const LocaleChanged(
+                            builder:
+                                (
+                                  BuildContext context,
+                                  LocaleState localeState,
+                                ) {
+                                  final selectedCode =
+                                      localeState.locale.languageCode;
+                                  return Column(
+                                    children: <Widget>[
+                                      const Spacer(flex: 12),
+                                      Text(
+                                        l10n.chooseLanguageTitle,
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          color:
+                                              AppColors.onboardingHeadingNavy,
+                                          fontSize: 28.sp,
+                                          fontWeight: FontWeight.w800,
+                                          letterSpacing: -0.4,
+                                          height: 1.18,
+                                        ),
+                                      ),
+                                      AppSpacing.verticalSm,
+                                      Text(
+                                        l10n.chooseLanguageSubtitle,
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          color:
+                                              AppColors.onboardingSubtitleSlate,
+                                          fontSize: 16.sp,
+                                          fontWeight: FontWeight.w400,
+                                          height: 1.35,
+                                        ),
+                                      ),
+                                      SizedBox(height: 36.h),
+                                      _LanguageOptionCard(
+                                        key: const Key('language_option_en'),
+                                        label: l10n.languageEnglish,
+                                        isSelected:
+                                            selectedCode ==
                                             AppConstants.defaultLanguageCode,
+                                        onTap: () =>
+                                            context.read<LocaleBloc>().add(
+                                              const LocaleChanged(
+                                                AppConstants
+                                                    .defaultLanguageCode,
+                                              ),
+                                            ),
+                                      ),
+                                      AppSpacing.verticalLg,
+                                      _LanguageOptionCard(
+                                        key: const Key('language_option_bn'),
+                                        label: l10n.languageBangla,
+                                        isSelected: selectedCode == 'bn',
+                                        onTap: () => context
+                                            .read<LocaleBloc>()
+                                            .add(const LocaleChanged('bn')),
+                                      ),
+                                      SizedBox(height: 36.h),
+                                      SizedBox(
+                                        width: double.infinity,
+                                        height: 54.h,
+                                        child: ElevatedButton(
+                                          key: const Key(
+                                            'language_continue_button',
+                                          ),
+                                          onPressed: () =>
+                                              context.go(RoutePath.welcome),
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor:
+                                                AppColors.onboardingButtonNavy,
+                                            foregroundColor: AppColors.white,
+                                            elevation: 0,
+                                            shape: const StadiumBorder(),
+                                          ),
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: <Widget>[
+                                              Text(
+                                                l10n.continueLabel,
+                                                style: TextStyle(
+                                                  fontSize: 17.sp,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                              SizedBox(width: 10.w),
+                                              Icon(
+                                                Icons.arrow_forward_rounded,
+                                                size: 20.sp,
+                                                color: AppColors.white,
+                                              ),
+                                            ],
                                           ),
                                         ),
-                                  ),
-                                  AppSpacing.verticalLg,
-                                  _LanguageOptionCard(
-                                    key: const Key('language_option_bn'),
-                                    label: l10n.languageBangla,
-                                    isSelected: selectedCode == 'bn',
-                                    onTap: () => context
-                                        .read<LocaleBloc>()
-                                        .add(const LocaleChanged('bn')),
-                                  ),
-                                  SizedBox(height: 36.h),
-                                  SizedBox(
-                                    width: double.infinity,
-                                    height: 54.h,
-                                    child: ElevatedButton(
-                                      key: const Key('language_continue_button'),
-                                      onPressed: () =>
-                                          context.go(RoutePath.welcome),
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor:
-                                            AppColors.onboardingButtonNavy,
-                                        foregroundColor: AppColors.white,
-                                        elevation: 0,
-                                        shape: const StadiumBorder(),
                                       ),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: <Widget>[
-                                          Text(
-                                            l10n.continueLabel,
-                                            style: TextStyle(
-                                              fontSize: 17.sp,
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                          ),
-                                          SizedBox(width: 10.w),
-                                          Icon(
-                                            Icons.arrow_forward_rounded,
-                                            size: 20.sp,
-                                            color: AppColors.white,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                  const Spacer(flex: 24),
-                                  AppSpacing.verticalLg,
-                                ],
-                              );
-                            },
+                                      const Spacer(flex: 24),
+                                      AppSpacing.verticalLg,
+                                    ],
+                                  );
+                                },
                           ),
                         ),
                       ),
@@ -208,8 +214,9 @@ class _LanguageOptionCard extends StatelessWidget {
                   ? null
                   : <BoxShadow>[
                       BoxShadow(
-                        color: AppColors.onboardingHeadingNavy
-                            .withValues(alpha: 0.04),
+                        color: AppColors.onboardingHeadingNavy.withValues(
+                          alpha: 0.04,
+                        ),
                         blurRadius: 10,
                         offset: const Offset(0, 3),
                       ),
