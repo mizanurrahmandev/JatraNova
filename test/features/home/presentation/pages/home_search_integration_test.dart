@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jatra_nova/app.dart';
 import 'package:jatra_nova/core/database/app_database.dart';
-import 'package:jatra_nova/core/database/db_tables.dart';
 import 'package:jatra_nova/core/di/injection.dart';
 import 'package:jatra_nova/core/localization/locale_bloc.dart';
 import 'package:jatra_nova/core/localization/locale_event.dart';
@@ -56,19 +55,6 @@ void main() {
     bool authenticated = false,
   }) async {
     if (authenticated) {
-      final db = getIt<Database>();
-      await tester.runAsync(() async {
-        await db.insert(DbTables.users, <String, Object?>{
-          UsersCols.id: 'user_rahim',
-          UsersCols.fullName: 'Rahim Uddin',
-          UsersCols.mobile: '01712345678',
-          UsersCols.email: 'rahim@example.com',
-          UsersCols.credentialHash: 'demo_hash',
-          UsersCols.avatarKey: 'initials',
-          UsersCols.createdAt: 1000,
-          UsersCols.updatedAt: 1000,
-        });
-      });
       getIt<SessionBloc>().add(
         const SessionStarted(userId: 'user_rahim', rememberMe: false),
       );
@@ -167,15 +153,16 @@ void main() {
         getIt<SearchBloc>().state.passengers,
         const PassengerBreakdown(adults: 2, children: 1, infants: 1),
       );
-      expect(find.text('4 Passengers'), findsOneWidget);
+      expect(find.text('3 Seats • 1 Infant'), findsOneWidget);
+      expect(find.text('4 Passengers'), findsNothing);
 
       // 4. Home -> Search Buses -> Back navigation preserves shared state
-      await tester.tap(find.text('Search'));
+      getIt<AppRoute>().router.push(RoutePath.search);
       await settleAsync(tester);
       expect(find.byType(SearchBusesPage), findsOneWidget);
       expect(find.text('Dhaka'), findsOneWidget);
       expect(find.text('Sylhet'), findsOneWidget);
-      expect(find.text('4 Passengers'), findsOneWidget);
+      expect(find.text('3 Seats • 1 Infant'), findsOneWidget);
 
       // Open SelectLocation from SearchBusesPage and change destination to Rajshahi
       await tester.tap(find.byKey(const Key('search_to_field')));
@@ -277,7 +264,7 @@ void main() {
         getIt<AppRoute>().router.routeInformationProvider.value.uri.path,
         RoutePath.home,
       );
-      expect(find.textContaining('Rahim Uddin!'), findsOneWidget);
+      expect(find.textContaining('Rahim Ahmed!'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('home_search_button')));
       await settleAsync(tester, 250);

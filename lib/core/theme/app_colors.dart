@@ -42,4 +42,35 @@ abstract final class AppColors {
   static const Color homeSurfaceBorder = Color(0xFFE2E8F0);
   static const Color handoverAccent = Color(0xFFF97316);
   static const Color connectingAccent = Color(0xFF7C3AED);
+
+  // Semantic Light Surface, Text, Divider & Navigation Tokens.
+  static const Color lightScaffold = onboardingBackgroundFallback;
+  static const Color lightSurface = white;
+  static const Color lightSurfaceSecondary = Color(0xFFF8FBFF);
+  static const Color lightCardBorder = homeSurfaceBorder;
+  static const Color lightDivider = Color(0xFFE6EEF7);
+  static const Color lightTextPrimary = onboardingHeadingNavy;
+  static const Color lightTextSecondary = onboardingSubtitleSlate;
+  static const Color lightTextMuted = homeTextMuted;
+  static const Color lightNavSelectedPill = Color(0xFFDBEAFE);
+  static const Color profileCardShadow = Color(0x14123B70);
+
+  // Semantic Dark Surface, Text, Divider & Navigation Tokens.
+  static const Color darkScaffold = Color(0xFF0B1324);
+  static const Color darkSurface = Color(0xFF131E33);
+  static const Color darkSurfaceSecondary = Color(0xFF1A2740);
+  static const Color darkCardBorder = Color(0xFF263552);
+  static const Color darkDivider = Color(0xFF23324D);
+  static const Color darkTextPrimary = Color(0xFFF1F5F9);
+  static const Color darkTextSecondary = Color(0xFFCBD5E1);
+  static const Color darkTextMuted = Color(0xFF94A3B8);
+  static const Color darkNavSelectedPill = Color(0xFF1D355E);
+
+  // Semantic Status Surface Tints (Light / Dark).
+  static const Color successSurfaceLight = Color(0xFFDCFCE7);
+  static const Color successSurfaceDark = Color(0xFF133322);
+  static const Color warningSurfaceLight = Color(0xFFFEF3C7);
+  static const Color warningSurfaceDark = Color(0xFF3A2A10);
+  static const Color destructiveSurfaceLight = Color(0xFFFEE2E2);
+  static const Color destructiveSurfaceDark = Color(0xFF3B151B);
 }

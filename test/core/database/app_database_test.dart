@@ -28,8 +28,8 @@ void main() {
   Future<void> insertUser(
     Database db, {
     String id = 'user-1',
-    String mobile = '01711000001',
-    String? email = 'rahim@example.com',
+    String mobile = '01799000001',
+    String? email = 'testuser@example.com',
   }) async {
     await db.insert(DbTables.users, <String, Object?>{
       UsersCols.id: id,
@@ -81,9 +81,11 @@ void main() {
 
   group('AppDatabase schema & constraints', () {
     test(
-      'opens successfully and creates exactly the 20 approved tables',
+      'opens successfully at version 3 and creates exactly the 20 approved tables',
       () async {
         expect(db.isOpen, isTrue);
+        expect(await db.getVersion(), AppDatabase.databaseVersion);
+        expect(await db.getVersion(), 3);
 
         final rows = await db.rawQuery(
           "SELECT name FROM sqlite_master WHERE type = 'table' "
@@ -114,7 +116,7 @@ void main() {
     });
 
     test(
-      'creates all 15 required indexes including partial unique indexes',
+      'creates all 16 required indexes including partial and v2 unique indexes',
       () async {
         final rows = await db.rawQuery(
           "SELECT name FROM sqlite_master WHERE type = 'index'",
@@ -123,6 +125,7 @@ void main() {
 
         const expectedIndexes = <String>[
           DbIndexes.savedPassengersUser,
+          DbIndexes.savedPassengersUserMobile,
           DbIndexes.tripsSearch,
           DbIndexes.tripSeatsTripStatus,
           DbIndexes.bookingsUserCreated,
@@ -577,6 +580,62 @@ void main() {
         expect(afterTrips.length, initialTrips.length);
         expect(afterStops.length, initialStops.length);
         expect(users.length, 1);
+      },
+    );
+
+    test(
+      'fresh DB seeds Rahim and Karim with v1 salted hashes and preserves them on reseed',
+      () async {
+        final seededRows = await db.query(
+          DbTables.users,
+          orderBy: '${UsersCols.id} ASC',
+        );
+        expect(seededRows.length, 2);
+
+        final karim = seededRows.firstWhere(
+          (r) => r[UsersCols.id] == 'user_karim',
+        );
+        final rahim = seededRows.firstWhere(
+          (r) => r[UsersCols.id] == 'user_rahim',
+        );
+
+        expect(rahim[UsersCols.fullName], 'Rahim Ahmed');
+        expect(rahim[UsersCols.email], 'rahim@jatranova.demo');
+        expect(rahim[UsersCols.mobile], '01711000001');
+        expect(rahim[UsersCols.avatarKey], 'initials');
+
+        expect(karim[UsersCols.fullName], 'Karim Hossain');
+        expect(karim[UsersCols.email], 'karim@jatranova.demo');
+        expect(karim[UsersCols.mobile], '01811000002');
+        expect(karim[UsersCols.avatarKey], 'initials');
+
+        final rahimHash = rahim[UsersCols.credentialHash]! as String;
+        final karimHash = karim[UsersCols.credentialHash]! as String;
+        expect(rahimHash.startsWith('v1\$'), isTrue);
+        expect(karimHash.startsWith('v1\$'), isTrue);
+        expect(rahimHash.contains('Demo@1234'), isFalse);
+        expect(karimHash.contains('Demo@1234'), isFalse);
+
+        await insertUser(
+          db,
+          id: 'custom-user',
+          mobile: '01911000099',
+          email: 'custom@example.com',
+        );
+
+        await SeedData.seedInTransaction(db, nowUtcMs: nowMs + 86400000);
+
+        final afterRows = await db.query(DbTables.users);
+        expect(afterRows.length, 3);
+
+        final rahimAfter = afterRows.firstWhere(
+          (r) => r[UsersCols.id] == 'user_rahim',
+        );
+        final karimAfter = afterRows.firstWhere(
+          (r) => r[UsersCols.id] == 'user_karim',
+        );
+        expect(rahimAfter[UsersCols.credentialHash], rahimHash);
+        expect(karimAfter[UsersCols.credentialHash], karimHash);
       },
     );
   });

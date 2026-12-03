@@ -16,6 +16,8 @@ void main() {
         AppAssets.searchBackground,
         AppAssets.searchResultBackground,
         AppAssets.generalBackground,
+        AppAssets.homeBackground,
+        AppAssets.profileBackground,
         AppAssets.onboardingIllustration1,
         AppAssets.onboardingIllustration2,
         AppAssets.onboardingIllustration3,

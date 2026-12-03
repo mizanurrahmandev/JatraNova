@@ -66,8 +66,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Open Search Buses from Home Bottom Navigation.
-      await tester.tap(find.text('Search'));
+      // Open Search Buses route directly (Search tab removed from Bottom Nav).
+      getIt<AppRoute>().router.push(RoutePath.search);
       await tester.pump();
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 200)),

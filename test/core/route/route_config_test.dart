@@ -15,6 +15,8 @@ import 'package:jatra_nova/features/authentication/presentation/pages/register_p
 import 'package:jatra_nova/features/authentication/presentation/pages/welcome_page.dart';
 import 'package:jatra_nova/features/home/presentation/pages/home_page.dart';
 import 'package:jatra_nova/features/onboarding/presentation/pages/language_selection_page.dart';
+import 'package:jatra_nova/features/settings/presentation/pages/profile_page.dart';
+import 'package:jatra_nova/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -124,21 +126,64 @@ void main() {
         router.routeInformationProvider.value.uri.path,
         RoutePath.searchResults,
       );
+
+      router.go(RoutePath.busDetails);
+      await tester.pumpAndSettle();
+      expect(
+        router.routeInformationProvider.value.uri.path,
+        RoutePath.busDetails,
+      );
+
+      router.go(RoutePath.connectionDetails);
+      await tester.pumpAndSettle();
+      expect(
+        router.routeInformationProvider.value.uri.path,
+        RoutePath.connectionDetails,
+      );
+
+      router.go(RoutePath.seatSelection);
+      await tester.pumpAndSettle();
+      expect(
+        router.routeInformationProvider.value.uri.path,
+        RoutePath.seatSelection,
+      );
     },
   );
 
   testWidgets(
-    'guest attempting My Tickets, Profile, Notifications, or signed-in Home is redirected to Login without loops',
+    'guest can access public My Tickets and Profile, while protected routes redirect to Login without loops',
     (WidgetTester tester) async {
       await bootPastSplash(tester);
 
       final router = getIt<AppRoute>().router;
 
-      for (final protectedPath in const <String>[
+      for (final publicPath in const <String>[
         RoutePath.myTickets,
         RoutePath.profile,
+        RoutePath.helpSupport,
+        RoutePath.about,
+        RoutePath.privacyPolicy,
+        RoutePath.termsConditions,
+      ]) {
+        router.go(publicPath);
+        await tester.pumpAndSettle();
+        expect(
+          router.routeInformationProvider.value.uri.path,
+          publicPath,
+          reason: 'Guest accessing $publicPath should not redirect to Login',
+        );
+        expect(find.byType(LoginPage), findsNothing);
+      }
+
+      for (final protectedPath in const <String>[
         RoutePath.notifications,
         RoutePath.home,
+        RoutePath.editProfile,
+        RoutePath.savedPassengers,
+        RoutePath.addSavedPassenger,
+        RoutePath.editSavedPassenger,
+        RoutePath.myBookings,
+        RoutePath.notificationPreferences,
       ]) {
         router.go(protectedPath);
         await tester.pumpAndSettle();
@@ -174,8 +219,9 @@ void main() {
         RoutePath.notifications,
       ]) {
         router.go(protectedPath);
+        await tester.pump();
         await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 200)),
+          () => Future<void>.delayed(const Duration(milliseconds: 250)),
         );
         await tester.pumpAndSettle();
         expect(
@@ -291,8 +337,14 @@ void main() {
   );
 
   testWidgets(
-    'first-launch Welcome -> Login -> Back -> Welcome, Welcome -> Registration -> Back -> Welcome, and Welcome -> Guest Home -> Back -> Welcome',
+    'first-launch Welcome -> Login -> Back -> Welcome, Welcome -> Registration -> Back -> Welcome, and Welcome -> Guest Home -> System Back -> Exit (never returns to Welcome)',
     (WidgetTester tester) async {
+      final fakeExitHandler = _FakeAppExitHandler();
+      if (getIt.isRegistered<IAppExitHandler>()) {
+        getIt.unregister<IAppExitHandler>();
+      }
+      getIt.registerSingleton<IAppExitHandler>(fakeExitHandler);
+
       await bootPastSplash(tester);
       final router = getIt<AppRoute>().router;
 
@@ -320,7 +372,7 @@ void main() {
       expect(find.byType(WelcomePage), findsOneWidget);
       expect(router.routeInformationProvider.value.uri.path, RoutePath.welcome);
 
-      // Welcome -> Continue as Guest -> System Back -> Welcome
+      // Welcome -> Continue as Guest -> Guest Home as root -> System Back -> Exit
       await tester.tap(find.byKey(const Key('welcome_guest_button')));
       await tester.pump();
       await tester.runAsync(
@@ -328,15 +380,22 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byType(HomePage), findsOneWidget);
+      expect(find.byType(WelcomePage), findsNothing);
       expect(
         router.routeInformationProvider.value.uri.path,
         RoutePath.guestHome,
       );
+      expect(router.canPop(), isFalse);
 
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(find.byType(WelcomePage), findsOneWidget);
-      expect(router.routeInformationProvider.value.uri.path, RoutePath.welcome);
+      expect(fakeExitHandler.exitCallCount, 1);
+      expect(find.byType(HomePage), findsOneWidget);
+      expect(find.byType(WelcomePage), findsNothing);
+      expect(
+        router.routeInformationProvider.value.uri.path,
+        RoutePath.guestHome,
+      );
     },
   );
 
@@ -361,13 +420,29 @@ void main() {
         RoutePath.guestHome,
       );
 
-      // Guest Home -> Login (via bottom nav) -> System Back -> Guest Home
-      await tester.tap(find.text('Login'));
+      // Guest Home -> Profile -> Login -> System Back -> Profile -> System Back -> Guest Home
+      await tester.tap(find.text('Profile'));
+      await tester.pump();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 250)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(ProfilePage), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('profile_login_button')));
       await tester.pumpAndSettle();
       expect(find.byType(LoginPage), findsOneWidget);
       expect(router.routeInformationProvider.value.uri.path, RoutePath.login);
 
       await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(ProfilePage), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 400)),
+      );
       await tester.pumpAndSettle();
       expect(find.byType(HomePage), findsOneWidget);
       expect(
@@ -376,7 +451,7 @@ void main() {
       );
 
       // Guest Home -> Login -> Registration -> System Back -> Login -> System Back -> Guest Home
-      await tester.tap(find.text('Login'));
+      router.push(RoutePath.login);
       await tester.pumpAndSettle();
       expect(find.byType(LoginPage), findsOneWidget);
 
@@ -394,6 +469,10 @@ void main() {
       expect(router.routeInformationProvider.value.uri.path, RoutePath.login);
 
       await tester.binding.handlePopRoute();
+      await tester.pump();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 400)),
+      );
       await tester.pumpAndSettle();
       expect(find.byType(HomePage), findsOneWidget);
       expect(
@@ -402,7 +481,7 @@ void main() {
       );
 
       // Guest Home -> Login -> Forgot Password -> Back -> Login -> Back -> Guest Home
-      await tester.tap(find.text('Login'));
+      router.push(RoutePath.login);
       await tester.pumpAndSettle();
       expect(find.byType(LoginPage), findsOneWidget);
 
@@ -419,6 +498,10 @@ void main() {
       expect(router.routeInformationProvider.value.uri.path, RoutePath.login);
 
       await tester.binding.handlePopRoute();
+      await tester.pump();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 400)),
+      );
       await tester.pumpAndSettle();
       expect(find.byType(HomePage), findsOneWidget);
       expect(
@@ -449,4 +532,158 @@ void main() {
     expect(fakeExitHandler.exitCallCount, 1);
     expect(find.byType(WelcomePage), findsOneWidget);
   });
+
+  testWidgets(
+    'authenticated user logs out from Profile to Guest Home, preserves prefs, and blocks protected routes',
+    (WidgetTester tester) async {
+      final fakeExitHandler = _FakeAppExitHandler();
+      if (getIt.isRegistered<IAppExitHandler>()) {
+        getIt.unregister<IAppExitHandler>();
+      }
+      getIt.registerSingleton<IAppExitHandler>(fakeExitHandler);
+
+      final prefs = getIt<IPreferencesService>();
+      await prefs.setOnboardingCompleted(true);
+      await prefs.setSelectedLanguage('en');
+      getIt<SessionBloc>().add(
+        const SessionStarted(userId: 'user_rahim', rememberMe: true),
+      );
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+
+      await bootPastSplash(tester);
+      final router = getIt<AppRoute>().router;
+      expect(find.byType(HomePage), findsOneWidget);
+      expect(router.routeInformationProvider.value.uri.path, RoutePath.home);
+
+      await tester.tap(find.text('Profile'));
+      await tester.pump();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 250)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(ProfilePage), findsOneWidget);
+      expect(router.routeInformationProvider.value.uri.path, RoutePath.profile);
+
+      await tester.ensureVisible(
+        find.byKey(const Key('profile_logout_button')),
+      );
+      await tester.tap(find.byKey(const Key('profile_logout_button')));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const Key('confirmation_dialog_confirm_button')),
+      );
+      await tester.pump();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 400)),
+      );
+      await tester.pump();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 400)),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(HomePage), findsOneWidget);
+      expect(
+        router.routeInformationProvider.value.uri.path,
+        RoutePath.guestHome,
+      );
+      expect(getIt<SessionBloc>().state.isAuthenticated, isFalse);
+      expect(getIt<SessionBloc>().state.showSessionExpiredNotice, isFalse);
+      expect(find.byType(SnackBar), findsNothing);
+      expect(prefs.sessionUserId, isNull);
+      expect(prefs.rememberMe, isFalse);
+      expect(prefs.onboardingCompleted, isTrue);
+      expect(prefs.selectedLanguage, 'en');
+
+      for (final protectedPath in <String>[
+        RoutePath.notifications,
+        RoutePath.home,
+      ]) {
+        router.go(protectedPath);
+        await tester.pumpAndSettle();
+        expect(find.byType(LoginPage), findsOneWidget);
+        expect(router.routeInformationProvider.value.uri.path, RoutePath.login);
+      }
+
+      for (final publicPath in <String>[
+        RoutePath.myTickets,
+        RoutePath.profile,
+      ]) {
+        router.go(publicPath);
+        await tester.pumpAndSettle();
+        expect(router.routeInformationProvider.value.uri.path, publicPath);
+        expect(find.byType(LoginPage), findsNothing);
+      }
+      expect(find.byKey(const Key('profile_login_button')), findsOneWidget);
+
+      router.go(RoutePath.guestHome);
+      await tester.pump();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 400)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(HomePage), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(fakeExitHandler.exitCallCount, 1);
+      expect(find.byType(ProfilePage), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'stale persistent session shows sessionExpiredNotice once on Guest Home',
+    (WidgetTester tester) async {
+      await tester.runAsync(() async {
+        await getIt.reset();
+        await AppDatabase.resetConfiguration();
+        await AppDatabase.configureForTesting(
+          databaseFactory: databaseFactoryFfi,
+          databasePath: inMemoryDatabasePath,
+        );
+        SharedPreferences.setMockInitialValues(<String, Object>{
+          'onboarding_completed': true,
+          'selected_language': 'en',
+          'remember_me': true,
+          'session_user_id': 'non_existent_user',
+        });
+        await configureInjection();
+        getIt<LocaleBloc>().add(const LocaleInitialized());
+        getIt<SessionBloc>().add(const SessionRestored());
+        await Future<void>.delayed(const Duration(milliseconds: 400));
+      });
+
+      await bootPastSplash(tester);
+      final router = getIt<AppRoute>().router;
+      expect(find.byType(HomePage), findsOneWidget);
+      expect(
+        router.routeInformationProvider.value.uri.path,
+        RoutePath.guestHome,
+      );
+
+      final l10n = AppLocalizations.of(tester.element(find.byType(HomePage)))!;
+      expect(find.text(l10n.sessionExpiredNotice), findsOneWidget);
+      expect(getIt<SessionBloc>().state.showSessionExpiredNotice, isFalse);
+
+      // Dismiss snackbar and navigate to login and back; notice must not repeat.
+      ScaffoldMessenger.of(
+        tester.element(find.byType(HomePage)),
+      ).removeCurrentSnackBar();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+
+      router.push(RoutePath.login);
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 400)),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.sessionExpiredNotice), findsNothing);
+    },
+  );
 }

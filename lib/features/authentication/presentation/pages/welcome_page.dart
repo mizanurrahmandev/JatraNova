@@ -219,7 +219,7 @@ class WelcomePage extends StatelessWidget {
                                 TextButton(
                                   key: const Key('welcome_guest_button'),
                                   onPressed: () =>
-                                      context.push(RoutePath.guestHome),
+                                      context.go(RoutePath.guestHome),
                                   style: TextButton.styleFrom(
                                     foregroundColor:
                                         AppColors.onboardingHeadingNavy,

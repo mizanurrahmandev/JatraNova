@@ -14,6 +14,9 @@ import 'package:jatra_nova/core/route/route_config.dart';
 import 'package:jatra_nova/core/theme/app_colors.dart';
 import 'package:jatra_nova/core/utils/app_exit_handler.dart';
 import 'package:jatra_nova/core/utils/session_bloc.dart';
+import 'package:jatra_nova/core/utils/session_event.dart';
+import 'package:jatra_nova/core/utils/session_state.dart';
+import 'package:jatra_nova/core/widgets/app_bottom_nav_bar.dart';
 import 'package:jatra_nova/features/home/domain/entities/home_entities.dart';
 import 'package:jatra_nova/features/home/presentation/bloc/home_bloc.dart';
 import 'package:jatra_nova/features/home/presentation/bloc/home_event.dart';
@@ -52,8 +55,32 @@ class HomePage extends StatelessWidget {
   }
 }
 
-class _HomeView extends StatelessWidget {
+class _HomeView extends StatefulWidget {
   const _HomeView();
+
+  @override
+  State<_HomeView> createState() => _HomeViewState();
+}
+
+class _HomeViewState extends State<_HomeView> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      if (context.read<SessionBloc>().state.showSessionExpiredNotice) {
+        _showAndDismissSessionExpiredNotice(context);
+      }
+    });
+  }
+
+  void _showAndDismissSessionExpiredNotice(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    _showSnack(context, l10n.sessionExpiredNotice);
+    context.read<SessionBloc>().add(const SessionExpiredNoticeDismissed());
+  }
 
   String _greetingText(AppLocalizations l10n, DateTime now) {
     final hour = now.hour;
@@ -151,6 +178,30 @@ class _HomeView extends StatelessWidget {
       },
       child: MultiBlocListener(
         listeners: <BlocListener<dynamic, dynamic>>[
+          BlocListener<SessionBloc, SessionState>(
+            listenWhen: (SessionState prev, SessionState curr) =>
+                !prev.showSessionExpiredNotice && curr.showSessionExpiredNotice,
+            listener: (BuildContext context, SessionState sessionState) {
+              _showAndDismissSessionExpiredNotice(context);
+            },
+          ),
+          BlocListener<SessionBloc, SessionState>(
+            listenWhen: (SessionState prev, SessionState curr) =>
+                prev.userId != curr.userId,
+            listener: (BuildContext context, SessionState sessionState) {
+              final languageCode = context
+                  .read<LocaleBloc>()
+                  .state
+                  .locale
+                  .languageCode;
+              context.read<HomeBloc>().add(
+                HomeStarted(
+                  languageCode: languageCode,
+                  userId: sessionState.userId,
+                ),
+              );
+            },
+          ),
           BlocListener<LocaleBloc, LocaleState>(
             listenWhen: (LocaleState prev, LocaleState curr) =>
                 prev.locale.languageCode != curr.locale.languageCode,
@@ -208,7 +259,10 @@ class _HomeView extends StatelessWidget {
           value: SystemUiOverlayStyle.light,
           child: Scaffold(
             backgroundColor: AppColors.onboardingBackgroundFallback,
-            bottomNavigationBar: const _HomeBottomNavBar(),
+            bottomNavigationBar: const AppBottomNavBar(
+              selectedIndex: 0,
+              navBarKey: Key('home_bottom_nav'),
+            ),
             body: BlocBuilder<HomeBloc, HomeState>(
               builder: (BuildContext context, HomeState state) {
                 if (state.status == HomeStatus.initial ||
@@ -277,10 +331,16 @@ class _HomeView extends StatelessWidget {
                         localeCode,
                       ).format(searchState.journeyDate!)
                     : '';
-                final passengerCount = searchState.passengers.totalCount;
-                final passengerLabel = passengerCount == 1
-                    ? l10n.passengerSingular(passengerCount)
-                    : l10n.passengerPlural(passengerCount);
+                final seatCount = searchState.passengers.seatCount;
+                final infantCount = searchState.passengers.infants;
+                final passengerLabel = infantCount == 0
+                    ? (seatCount == 1
+                          ? l10n.passengerSingular(seatCount)
+                          : l10n.passengerPlural(seatCount))
+                    : l10n.seatsWithInfantsSummary(
+                        l10n.seatsRequiredSummary(seatCount),
+                        l10n.infantsCount(infantCount),
+                      );
 
                 return SingleChildScrollView(
                   child: Column(
@@ -1196,101 +1256,6 @@ class _FeatureShortcutCard extends StatelessWidget {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _HomeBottomNavBar extends StatelessWidget {
-  const _HomeBottomNavBar();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final isAuthenticated = context.watch<SessionBloc>().state.isAuthenticated;
-
-    return NavigationBarTheme(
-      data: NavigationBarThemeData(
-        backgroundColor: AppColors.white,
-        indicatorColor: Colors.transparent,
-        labelTextStyle: WidgetStateProperty.resolveWith<TextStyle>((
-          Set<WidgetState> states,
-        ) {
-          final selected = states.contains(WidgetState.selected);
-          return TextStyle(
-            color: selected ? AppColors.secondary : AppColors.homeTextMuted,
-            fontSize: 12.sp,
-            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-          );
-        }),
-      ),
-      child: Container(
-        decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: AppColors.homeSurfaceBorder)),
-        ),
-        child: NavigationBar(
-          key: const Key('home_bottom_nav'),
-          selectedIndex: 0,
-          height: 64.h,
-          backgroundColor: AppColors.white,
-          elevation: 0,
-          onDestinationSelected: (int index) {
-            switch (index) {
-              case 0:
-                break;
-              case 1:
-                context.push(RoutePath.search);
-              case 2:
-                if (isAuthenticated) {
-                  context.push(RoutePath.myTickets);
-                } else {
-                  context.push(RoutePath.login);
-                }
-              case 3:
-                if (isAuthenticated) {
-                  context.push(RoutePath.profile);
-                } else {
-                  context.push(RoutePath.login);
-                }
-            }
-          },
-          destinations: <NavigationDestination>[
-            NavigationDestination(
-              icon: const Icon(
-                Icons.home_outlined,
-                color: AppColors.homeTextMuted,
-              ),
-              selectedIcon: const Icon(
-                Icons.home_rounded,
-                color: AppColors.secondary,
-              ),
-              label: l10n.navHome,
-            ),
-            NavigationDestination(
-              icon: const Icon(
-                Icons.search_rounded,
-                color: AppColors.homeTextMuted,
-              ),
-              label: l10n.navSearch,
-            ),
-            NavigationDestination(
-              icon: const Icon(
-                Icons.confirmation_number_outlined,
-                color: AppColors.homeTextMuted,
-              ),
-              label: l10n.navMyTickets,
-            ),
-            NavigationDestination(
-              icon: Icon(
-                isAuthenticated
-                    ? Icons.person_outline_rounded
-                    : Icons.login_rounded,
-                color: AppColors.homeTextMuted,
-              ),
-              label: isAuthenticated ? l10n.navProfile : l10n.login,
-            ),
-          ],
         ),
       ),
     );

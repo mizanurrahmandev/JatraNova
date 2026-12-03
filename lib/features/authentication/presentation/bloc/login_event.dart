@@ -7,13 +7,13 @@ abstract class LoginEvent extends Equatable {
   List<Object?> get props => <Object?>[];
 }
 
-class LoginEmailChanged extends LoginEvent {
-  const LoginEmailChanged(this.email);
+class LoginIdentifierChanged extends LoginEvent {
+  const LoginIdentifierChanged(this.identifier);
 
-  final String email;
+  final String identifier;
 
   @override
-  List<Object?> get props => <Object?>[email];
+  List<Object?> get props => <Object?>[identifier];
 }
 
 class LoginPasswordChanged extends LoginEvent {
@@ -29,10 +29,15 @@ class LoginPasswordVisibilityToggled extends LoginEvent {
   const LoginPasswordVisibilityToggled();
 }
 
-class LoginSubmitted extends LoginEvent {
-  const LoginSubmitted();
+class LoginRememberMeToggled extends LoginEvent {
+  const LoginRememberMeToggled(this.rememberMe);
+
+  final bool rememberMe;
+
+  @override
+  List<Object?> get props => <Object?>[rememberMe];
 }
 
-class LoginNoticeDismissed extends LoginEvent {
-  const LoginNoticeDismissed();
+class LoginSubmitted extends LoginEvent {
+  const LoginSubmitted();
 }

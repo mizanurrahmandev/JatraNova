@@ -4,17 +4,23 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:injectable/injectable.dart';
 import 'package:jatra_nova/core/constants/app_spacing.dart';
-import 'package:jatra_nova/core/theme/app_colors.dart';
 import 'package:jatra_nova/core/utils/session_bloc.dart';
 import 'package:jatra_nova/core/utils/session_state.dart';
 import 'package:jatra_nova/features/authentication/presentation/pages/forgot_password_page.dart';
 import 'package:jatra_nova/features/authentication/presentation/pages/login_page.dart';
 import 'package:jatra_nova/features/authentication/presentation/pages/register_page.dart';
 import 'package:jatra_nova/features/authentication/presentation/pages/welcome_page.dart';
+import 'package:jatra_nova/features/booking/domain/entities/booking_route_args.dart';
+import 'package:jatra_nova/features/booking/presentation/pages/bus_details_page.dart';
+import 'package:jatra_nova/features/booking/presentation/pages/connection_details_page.dart';
+import 'package:jatra_nova/features/booking/presentation/pages/seat_selection_page.dart';
 import 'package:jatra_nova/features/home/presentation/pages/home_page.dart';
 import 'package:jatra_nova/features/onboarding/presentation/pages/language_selection_page.dart';
 import 'package:jatra_nova/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:jatra_nova/features/onboarding/presentation/pages/splash_page.dart';
+import 'package:jatra_nova/features/saved_passengers/presentation/pages/add_saved_passenger_page.dart';
+import 'package:jatra_nova/features/saved_passengers/presentation/pages/edit_saved_passenger_page.dart';
+import 'package:jatra_nova/features/saved_passengers/presentation/pages/saved_passengers_page.dart';
 import 'package:jatra_nova/features/search/domain/entities/passenger_breakdown.dart';
 import 'package:jatra_nova/features/search/domain/entities/search_criteria.dart';
 import 'package:jatra_nova/features/search/domain/entities/search_filter_options.dart';
@@ -24,6 +30,10 @@ import 'package:jatra_nova/features/search/presentation/pages/search_buses_page.
 import 'package:jatra_nova/features/search/presentation/pages/search_results_page.dart';
 import 'package:jatra_nova/features/search/presentation/pages/select_date_page.dart';
 import 'package:jatra_nova/features/search/presentation/pages/select_location_page.dart';
+import 'package:jatra_nova/features/settings/presentation/pages/edit_profile_page.dart';
+import 'package:jatra_nova/features/settings/presentation/pages/personal_information_page.dart';
+import 'package:jatra_nova/features/settings/presentation/pages/profile_page.dart';
+import 'package:jatra_nova/features/tickets/presentation/pages/my_tickets_page.dart';
 import 'package:jatra_nova/l10n/app_localizations.dart';
 
 /// Foundation route configuration using `go_router`.
@@ -47,10 +57,7 @@ class AppRoute {
         }
 
         if (!sessionState.isAuthenticated &&
-            (location == RoutePath.home ||
-                location == RoutePath.myTickets ||
-                location == RoutePath.profile ||
-                location == RoutePath.notifications)) {
+            _protectedRoutes.contains(location)) {
           return RoutePath.login;
         }
 
@@ -145,15 +152,113 @@ class AppRoute {
           ),
         ),
         GoRoute(
+          path: RoutePath.busDetails,
+          builder: (BuildContext context, GoRouterState state) {
+            if (state.extra is BusDetailsArgs) {
+              return BusDetailsPage(args: state.extra! as BusDetailsArgs);
+            }
+            return _TemporaryDestinationPage(
+              title: AppLocalizations.of(context)!.busDetailsTitle,
+            );
+          },
+        ),
+        GoRoute(
+          path: RoutePath.connectionDetails,
+          builder: (BuildContext context, GoRouterState state) {
+            if (state.extra is ConnectionDetailsArgs) {
+              return ConnectionDetailsPage(
+                args: state.extra! as ConnectionDetailsArgs,
+              );
+            }
+            return _TemporaryDestinationPage(
+              title: AppLocalizations.of(context)!.connectionDetailsTitle,
+            );
+          },
+        ),
+        GoRoute(
+          path: RoutePath.seatSelection,
+          builder: (BuildContext context, GoRouterState state) {
+            if (state.extra is SeatSelectionArgs) {
+              return SeatSelectionPage(args: state.extra! as SeatSelectionArgs);
+            }
+            return _TemporaryDestinationPage(
+              title: AppLocalizations.of(context)!.seatSelectionTitle,
+            );
+          },
+        ),
+        GoRoute(
           path: RoutePath.myTickets,
-          builder: (BuildContext context, _) => _TemporaryDestinationPage(
-            title: AppLocalizations.of(context)!.myTicketsPlaceholderTitle,
-          ),
+          builder: (BuildContext context, _) => const MyTicketsPage(),
         ),
         GoRoute(
           path: RoutePath.profile,
+          builder: (BuildContext context, _) => const ProfilePage(),
+        ),
+        GoRoute(
+          path: RoutePath.editProfile,
+          builder: (BuildContext context, _) => const EditProfilePage(),
+        ),
+        GoRoute(
+          path: RoutePath.personalInfo,
+          builder: (BuildContext context, _) => const PersonalInformationPage(),
+        ),
+        GoRoute(
+          path: RoutePath.savedPassengers,
+          builder: (BuildContext context, _) => const SavedPassengersPage(),
+        ),
+        GoRoute(
+          path: RoutePath.addSavedPassenger,
+          builder: (BuildContext context, _) => const AddSavedPassengerPage(),
+        ),
+        GoRoute(
+          path: RoutePath.editSavedPassenger,
+          builder: (BuildContext context, GoRouterState state) =>
+              EditSavedPassengerPage(
+                passengerId: state.extra is String
+                    ? state.extra! as String
+                    : '',
+              ),
+        ),
+        GoRoute(
+          path: RoutePath.myBookings,
           builder: (BuildContext context, _) => _TemporaryDestinationPage(
-            title: AppLocalizations.of(context)!.profilePlaceholderTitle,
+            title: AppLocalizations.of(context)!.myBookingsTitle,
+          ),
+        ),
+        GoRoute(
+          path: RoutePath.notificationPreferences,
+          builder: (BuildContext context, _) => _TemporaryDestinationPage(
+            title: AppLocalizations.of(context)!.notificationPreferencesTitle,
+          ),
+        ),
+        GoRoute(
+          path: RoutePath.accountManagement,
+          builder: (BuildContext context, _) => _TemporaryDestinationPage(
+            title: AppLocalizations.of(context)!.accountManagementTitle,
+          ),
+        ),
+        GoRoute(
+          path: RoutePath.helpSupport,
+          builder: (BuildContext context, _) => _TemporaryDestinationPage(
+            title: AppLocalizations.of(context)!.helpAndSupportTitle,
+          ),
+        ),
+        GoRoute(
+          path: RoutePath.about,
+          builder: (BuildContext context, _) => _TemporaryDestinationPage(
+            title: AppLocalizations.of(context)!.aboutJatraNovaTitle,
+          ),
+        ),
+        GoRoute(
+          path: RoutePath.privacyPolicy,
+          builder: (BuildContext context, _) => _TemporaryDestinationPage(
+            title: AppLocalizations.of(context)!.privacyPolicyTitle,
+          ),
+        ),
+        GoRoute(
+          path: RoutePath.termsConditions,
+          builder: (BuildContext context, _) => _TemporaryDestinationPage(
+            title: AppLocalizations.of(context)!.termsAndConditions,
           ),
         ),
         GoRoute(
@@ -184,6 +289,19 @@ class AppRoute {
   final _BlocRefreshListenable _refreshListenable;
   late final GoRouter router;
 
+  static const Set<String> _protectedRoutes = <String>{
+    RoutePath.home,
+    RoutePath.notifications,
+    RoutePath.editProfile,
+    RoutePath.personalInfo,
+    RoutePath.savedPassengers,
+    RoutePath.addSavedPassenger,
+    RoutePath.editSavedPassenger,
+    RoutePath.myBookings,
+    RoutePath.notificationPreferences,
+    RoutePath.accountManagement,
+  };
+
   @disposeMethod
   void dispose() {
     _refreshListenable.dispose();
@@ -199,8 +317,24 @@ class _TemporaryDestinationPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Scaffold(
-      backgroundColor: AppColors.onboardingBackgroundFallback,
+      appBar: AppBar(
+        title: Text(title),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () {
+            final router = GoRouter.maybeOf(context);
+            if (router != null && router.canPop()) {
+              router.pop();
+            } else {
+              router?.go(RoutePath.profile);
+            }
+          },
+        ),
+      ),
       body: SafeArea(
         child: Center(
           child: Padding(
@@ -208,11 +342,25 @@ class _TemporaryDestinationPage extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
+                Container(
+                  width: 64,
+                  height: 64,
+                  decoration: BoxDecoration(
+                    color: colorScheme.primaryContainer,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.upcoming_outlined,
+                    size: 30,
+                    color: colorScheme.primary,
+                  ),
+                ),
+                AppSpacing.verticalLg,
                 Text(
                   title,
                   textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    color: AppColors.onboardingHeadingNavy,
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    color: colorScheme.onSurface,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -220,8 +368,8 @@ class _TemporaryDestinationPage extends StatelessWidget {
                 Text(
                   l10n.comingSoonSubtitle,
                   textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppColors.onboardingSubtitleSlate,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -266,8 +414,24 @@ abstract final class RoutePath {
   static const String passengers = '/search/passengers';
   static const String searchResults = '/search-results';
   static const String searchFilter = '/search-results/filter';
+  static const String busDetails = '/bus-details';
+  static const String connectionDetails = '/connection-details';
+  static const String seatSelection = '/seat-selection';
   static const String myTickets = '/my-tickets';
   static const String profile = '/profile';
+  static const String editProfile = '/profile/edit';
+  static const String personalInfo = '/profile/personal-info';
+  static const String savedPassengers = '/saved-passengers';
+  static const String addSavedPassenger = '/saved-passengers/add';
+  static const String editSavedPassenger = '/saved-passengers/edit';
+  static const String myBookings = '/my-bookings';
+  static const String notificationPreferences =
+      '/profile/notification-preferences';
+  static const String accountManagement = '/profile/account-management';
+  static const String helpSupport = '/help-support';
+  static const String about = '/about';
+  static const String privacyPolicy = '/privacy-policy';
+  static const String termsConditions = '/terms-conditions';
   static const String notifications = '/notifications';
   static const String connectingJourney = '/connecting-journey';
   static const String exchange = '/exchange';

@@ -1,31 +1,40 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
+import 'package:jatra_nova/core/error/failure.dart';
+import 'package:jatra_nova/features/authentication/domain/usecases/i_login_usecase.dart';
+import 'package:jatra_nova/features/authentication/domain/validators/auth_input_normalizer.dart';
 import 'package:jatra_nova/features/authentication/presentation/bloc/login_event.dart';
 import 'package:jatra_nova/features/authentication/presentation/bloc/login_state.dart';
 
-/// Manages Login Screen form state, input validation, and password visibility.
+/// Manages Login Screen form state, email/BD-mobile validation, Remember Me,
+/// and local demo authentication via [ILoginUsecase].
 ///
-/// Authentication submission is intentionally unimplemented until the
-/// authentication architecture is approved.
+/// Raw passwords are kept private to the BLoC and never placed into emitted
+/// [LoginState]s.
 @injectable
 class LoginBloc extends Bloc<LoginEvent, LoginState> {
-  LoginBloc() : super(const LoginState()) {
-    on<LoginEmailChanged>(_onEmailChanged);
+  LoginBloc(this._loginUsecase) : super(const LoginState()) {
+    on<LoginIdentifierChanged>(_onIdentifierChanged);
     on<LoginPasswordChanged>(_onPasswordChanged);
     on<LoginPasswordVisibilityToggled>(_onVisibilityToggled);
+    on<LoginRememberMeToggled>(_onRememberMeToggled);
     on<LoginSubmitted>(_onSubmitted);
-    on<LoginNoticeDismissed>(_onNoticeDismissed);
   }
 
-  static final RegExp _emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
-  static const Duration _submissionDelay = Duration(milliseconds: 250);
+  final ILoginUsecase _loginUsecase;
+  String _password = '';
 
-  void _onEmailChanged(LoginEmailChanged event, Emitter<LoginState> emit) {
+  void _onIdentifierChanged(
+    LoginIdentifierChanged event,
+    Emitter<LoginState> emit,
+  ) {
     emit(
       state.copyWith(
-        email: event.email,
-        emailError: () =>
-            state.showValidationErrors ? _validateEmail(event.email) : null,
+        identifier: event.identifier,
+        identifierError: () => state.showValidationErrors
+            ? _validateIdentifier(event.identifier)
+            : null,
+        failureReason: () => null,
         status: LoginStatus.idle,
       ),
     );
@@ -35,12 +44,14 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     LoginPasswordChanged event,
     Emitter<LoginState> emit,
   ) {
+    _password = event.password;
     emit(
       state.copyWith(
-        password: event.password,
+        hasPassword: event.password.isNotEmpty,
         passwordError: () => state.showValidationErrors
             ? _validatePassword(event.password)
             : null,
+        failureReason: () => null,
         status: LoginStatus.idle,
       ),
     );
@@ -53,6 +64,13 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     emit(state.copyWith(obscurePassword: !state.obscurePassword));
   }
 
+  void _onRememberMeToggled(
+    LoginRememberMeToggled event,
+    Emitter<LoginState> emit,
+  ) {
+    emit(state.copyWith(rememberMe: event.rememberMe));
+  }
+
   Future<void> _onSubmitted(
     LoginSubmitted event,
     Emitter<LoginState> emit,
@@ -61,15 +79,29 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
       return;
     }
 
-    final emailError = _validateEmail(state.email);
-    final passwordError = _validatePassword(state.password);
+    final identifierError = _validateIdentifier(state.identifier);
+    final passwordError = _validatePassword(_password);
 
-    if (emailError != null || passwordError != null) {
+    if (identifierError != null || passwordError != null) {
       emit(
         state.copyWith(
           showValidationErrors: true,
-          emailError: () => emailError,
+          identifierError: () => identifierError,
           passwordError: () => passwordError,
+          failureReason: () => null,
+          status: LoginStatus.idle,
+        ),
+      );
+      return;
+    }
+
+    final parsed = AuthInputNormalizer.parseLoginIdentifier(state.identifier);
+    if (parsed == null) {
+      emit(
+        state.copyWith(
+          showValidationErrors: true,
+          identifierError: () => LoginIdentifierError.invalid,
+          failureReason: () => null,
           status: LoginStatus.idle,
         ),
       );
@@ -79,33 +111,54 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     emit(
       state.copyWith(
         showValidationErrors: true,
-        emailError: () => null,
+        identifierError: () => null,
         passwordError: () => null,
+        failureReason: () => null,
+        authenticatedUser: () => null,
         status: LoginStatus.submitting,
       ),
     );
 
-    await Future<void>.delayed(_submissionDelay);
+    final result = await _loginUsecase(
+      identifier: parsed.normalized,
+      password: _password,
+    );
 
-    emit(state.copyWith(status: LoginStatus.unimplementedNotice));
+    result.fold(
+      (Failure failure) {
+        final reason = switch (failure.type) {
+          FailureType.unauthorized ||
+          FailureType.notFound => LoginFailureReason.invalidCredentials,
+          _ => LoginFailureReason.unexpected,
+        };
+        emit(
+          state.copyWith(
+            failureReason: () => reason,
+            authenticatedUser: () => null,
+            status: LoginStatus.failure,
+          ),
+        );
+      },
+      (user) {
+        _password = '';
+        emit(
+          state.copyWith(
+            hasPassword: false,
+            failureReason: () => null,
+            authenticatedUser: () => user,
+            status: LoginStatus.success,
+          ),
+        );
+      },
+    );
   }
 
-  void _onNoticeDismissed(
-    LoginNoticeDismissed event,
-    Emitter<LoginState> emit,
-  ) {
-    if (state.status == LoginStatus.unimplementedNotice) {
-      emit(state.copyWith(status: LoginStatus.idle));
+  LoginIdentifierError? _validateIdentifier(String value) {
+    if (value.trim().isEmpty) {
+      return LoginIdentifierError.required;
     }
-  }
-
-  LoginEmailError? _validateEmail(String value) {
-    final trimmed = value.trim();
-    if (trimmed.isEmpty) {
-      return LoginEmailError.required;
-    }
-    if (!_emailRegex.hasMatch(trimmed)) {
-      return LoginEmailError.invalid;
+    if (AuthInputNormalizer.parseLoginIdentifier(value) == null) {
+      return LoginIdentifierError.invalid;
     }
     return null;
   }

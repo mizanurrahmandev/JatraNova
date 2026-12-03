@@ -265,5 +265,315 @@
   "fareRangeSection": "Fare Range",
   "operatorSection": "Operator",
   "allOperators": "All Operators",
-  "applyFilters": "Apply Filters"
+  "applyFilters": "Apply Filters",
+  "sessionExpiredNotice": "Your previous session is no longer valid. Continuing as guest.",
+  "emailOrMobileHint": "Email or Mobile Number",
+  "identifierRequiredError": "Please enter your email or mobile number.",
+  "identifierInvalidError": "Please enter a valid email or Bangladesh mobile number.",
+  "confirmPasswordHint": "Confirm Password",
+  "confirmPasswordRequiredError": "Please confirm your password.",
+  "passwordMismatchError": "Passwords do not match.",
+  "rememberMeLabel": "Remember Me",
+  "invalidCredentialsError": "Invalid email/mobile number or password.",
+  "emailAlreadyExistsError": "An account with this email already exists.",
+  "mobileAlreadyExistsError": "An account with this mobile number already exists.",
+  "accountAlreadyExistsError": "An account with these details already exists.",
+  "registrationSuccessMessage": "Account created successfully.",
+  "logout": "Logout",
+  "guestUserLabel": "Guest User",
+  "guestProfileSubtitle": "Log in to unlock personal details, saved passengers, ticket exchange, and notifications.",
+  "appPreferencesTitle": "App Preferences",
+  "appearanceTitle": "Appearance",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "themeSystem": "System",
+  "languageTitle": "Language",
+  "accountOnlyFeaturesTitle": "Account Features",
+  "loginRequiredBadge": "Login Required",
+  "personalInformationTitle": "Personal Information",
+  "savedPassengersTitle": "Saved Passengers",
+  "accountNotificationsTitle": "Account Notifications",
+  "accountManagementTitle": "Account Management",
+  "guestTicketLookupTitle": "Find Your Ticket",
+  "guestTicketLookupSubtitle": "Enter your Ticket Number and the Mobile Number used for that ticket.",
+  "ticketNumberLabel": "Ticket Number",
+  "ticketNumberHint": "e.g. JTN-2026-0001",
+  "ticketNumberRequiredError": "Please enter your Ticket Number.",
+  "lookupTicketButton": "Find Ticket",
+  "lookupTicketLoading": "Looking up your ticket...",
+  "clearLookupButton": "Clear",
+  "ticketNotFoundError": "Ticket not found. Please check your Ticket Number and Mobile Number.",
+  "ticketRevokedExchangedNotice": "This ticket was exchanged and is no longer valid.",
+  "ticketSummaryTitle": "Ticket Summary",
+  "bookingNumberLabel": "Booking Reference",
+  "journeyTypeLabel": "Journey Type",
+  "ticketStatusLabel": "Ticket Status",
+  "passengerNameLabel": "Passenger",
+  "ticketPriceLabel": "Original Fare",
+  "issuedAtLabel": "Issued On",
+  "journeyLegLabel": "Leg {order}",
+  "@journeyLegLabel": {
+    "placeholders": {
+      "order": {
+        "type": "int"
+      }
+    }
+  },
+  "seatLabel": "Seat",
+  "boardingPointLabel": "Boarding",
+  "dropOffPointLabel": "Drop-off",
+  "departureLabel": "Departure",
+  "arrivalLabel": "Arrival",
+  "transferPointLabel": "Transfer Hub",
+  "ticketStatusIssued": "Issued",
+  "ticketStatusUsed": "Used",
+  "ticketStatusPartiallyUsed": "Partially Used",
+  "ticketStatusExpired": "Expired",
+  "ticketStatusCancelled": "Cancelled",
+  "ticketStatusInvalidated": "Invalidated",
+  "ticketStatusRevokedExchanged": "Exchanged",
+  "legStatusPending": "Pending",
+  "legStatusBoarded": "Boarded",
+  "legStatusMissed": "Missed",
+  "legStatusCancelled": "Cancelled",
+  "legStatusInvalidated": "Invalidated",
+  "authenticatedMyTicketsTitle": "Your Tickets",
+  "authenticatedMyTicketsSubtitle": "Your signed-in ticket history will appear here once booking history is connected in a future phase.",
+  "cancel": "Cancel",
+  "loginRequiredDialogMessage": "Please log in or create an account to access this feature.",
+  "emptyStateTitle": "Nothing here yet",
+  "errorDatabase": "A local storage error occurred. Please try again.",
+  "errorNotFound": "The requested item could not be found.",
+  "errorValidation": "Please check your input and try again.",
+  "errorConflict": "This action conflicts with existing data. Please refresh and try again.",
+  "errorHoldExpired": "Your seat hold has expired. Please select your seats again.",
+  "errorNotEligible": "This item is not eligible for the requested action.",
+  "errorUnauthorized": "Please log in to continue.",
+  "guestBadge": "Guest",
+  "guestHeroExploreSubtitle": "Explore JatraNova for a better journey",
+  "accountAccessTitle": "Account Access",
+  "accountAccessSubtitle": "Sign in to unlock more features",
+  "appPreferencesSubtitle": "Customize your app experience",
+  "supportAndInfoTitle": "Support & Information",
+  "supportAndInfoSubtitle": "Get help and learn more",
+  "demoAccountBadge": "Demo Account",
+  "editProfileTitle": "Edit Profile",
+  "editProfileSubtitle": "Update your name, phone, and avatar",
+  "personalInformationSubtitle": "View your passenger details",
+  "savedPassengersSubtitle": "Manage friends & family profiles",
+  "myBookingsTitle": "My Bookings",
+  "myBookingsSubtitle": "Review your booking history",
+  "notificationPreferencesTitle": "Notification Preferences",
+  "notificationPreferencesSubtitle": "Manage local demo alerts",
+  "accountManagementSubtitle": "Manage account and session options",
+  "helpAndSupportTitle": "Help & Support",
+  "aboutJatraNovaTitle": "About JatraNova",
+  "privacyPolicyTitle": "Privacy Policy",
+  "logoutConfirmTitle": "Are you sure you want to logout?",
+  "logoutConfirmDescription": "You will need to log in again to access your account. Your theme and language preferences will be kept.",
+  "selectThemeTitle": "Choose Theme",
+  "selectLanguageTitle": "Select Language",
+  "englishSubtitle": "English Language",
+  "banglaSubtitle": "Bangla Language",
+  "comingSoonBadge": "Soon",
+  "chooseAvatarLabel": "Choose Avatar",
+  "avatarInitialsLabel": "Initials",
+  "avatarPresetTravelerLabel": "Traveler",
+  "avatarPresetCommuterLabel": "Commuter",
+  "avatarPresetExplorerLabel": "Explorer",
+  "avatarPresetClassicLabel": "Classic",
+  "emailOptionalLabel": "Email Address (Optional)",
+  "mobileNumberReadOnlyHint": "Mobile number cannot be changed here.",
+  "saveChangesLabel": "Save Changes",
+  "fullNameTooShortError": "Full name must be at least 2 characters.",
+  "fullNameTooLongError": "Full name cannot exceed 80 characters.",
+  "profileUpdateSuccessMessage": "Profile updated successfully.",
+  "profileUpdateFailedError": "Could not update profile. Please try again.",
+  "notProvidedLabel": "Not provided",
+  "accountTypeLabel": "Account Type",
+  "addPassengerTitle": "Add Passenger",
+  "editPassengerTitle": "Edit Passenger",
+  "deletePassengerTitle": "Delete Passenger",
+  "editActionLabel": "Edit",
+  "deleteActionLabel": "Delete",
+  "savePassengerLabel": "Save Passenger",
+  "updatePassengerLabel": "Update Passenger",
+  "displayNameOptionalLabel": "Display Name (Optional)",
+  "displayNameHint": "e.g. Rahim Bhai (defaults to Full Name)",
+  "displayNameTooLongError": "Display name cannot exceed 80 characters.",
+  "mobileNumberLabel": "Mobile Number",
+  "mobileBdHint": "01XXXXXXXXX",
+  "relationshipOptionalLabel": "Relationship (Optional)",
+  "relationshipParentLabel": "Parent",
+  "relationshipSpouseLabel": "Spouse",
+  "relationshipFriendLabel": "Friend",
+  "relationshipChildLabel": "Child",
+  "relationshipSiblingLabel": "Sibling",
+  "relationshipOtherLabel": "Other",
+  "relationshipInvalidError": "Please select a valid relationship option.",
+  "savedPassengersEmptyTitle": "No saved passengers yet",
+  "savedPassengersEmptySubtitle": "Save friends or family passenger profiles here for faster multi-seat booking.",
+  "savedPassengerAddedMessage": "Saved passenger added successfully.",
+  "savedPassengerUpdatedMessage": "Saved passenger updated successfully.",
+  "savedPassengerDeletedMessage": "Saved passenger removed successfully.",
+  "savedPassengerDuplicateMobileError": "A saved passenger with this mobile number already exists.",
+  "savedPassengerOwnMobileError": "You cannot save your own account mobile number as a Friend or Family passenger.",
+  "savedPassengerNotFoundError": "This saved passenger could not be found.",
+  "deletePassengerConfirmTitle": "Delete {name}?",
+  "@deletePassengerConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deletePassengerConfirmDescription": "This removes {name} from your Saved Passengers list. Previously created bookings and tickets keep their original passenger details.",
+  "@deletePassengerConfirmDescription": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "seatsWithInfantsSummary": "{seatsLabel} • {infantsLabel}",
+  "@seatsWithInfantsSummary": {
+    "placeholders": {
+      "seatsLabel": {
+        "type": "String"
+      },
+      "infantsLabel": {
+        "type": "String"
+      }
+    }
+  },
+  "busDetailsTitle": "Bus Details",
+  "connectionDetailsTitle": "Connection Details",
+  "selectSeatsButton": "Select Seats",
+  "operatorVerifiedBadge": "Verified",
+  "boardingPointLabel": "Boarding Point",
+  "dropOffPointLabel": "Drop-off Point",
+  "journeyDurationLabel": "Journey Duration",
+  "farePerSeatLabel": "Fare per Seat",
+  "facilitiesTitle": "Facilities",
+  "facilityAc": "AC",
+  "facilityWifi": "Wi-Fi",
+  "facilityChargingPoint": "Charging Point",
+  "facilityWater": "Drinking Water",
+  "facilityRecliningSeat": "Reclining Seat",
+  "noFacilitiesListed": "No facilities listed in demo data.",
+  "cancellationPolicyTitle": "Cancellation Policy (Demo)",
+  "cancellationTier24h": "24+ hours before departure",
+  "cancellationTier6h": "6–24 hours before departure",
+  "cancellationTierUnder6h": "Under 6 hours before departure",
+  "refundPercentageLabel": "{percent}% Demo Refund",
+  "@refundPercentageLabel": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "ticketExchangePolicyTitle": "Ticket Exchange Policy",
+  "exchangeEligibleNotice": "Eligible up to {minutes} minutes before departure (direct tickets only). Split on Original Price: 30% Operator, 50% Exchanger, 20% JatraNova.",
+  "@exchangeEligibleNotice": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "exchangeNotSupportedNotice": "This operator does not allow Ticket Exchange.",
+  "connectingNonExchangeableNotice": "Connecting Journey tickets cannot be exchanged in this demo.",
+  "legLabel": "Leg {order}",
+  "@legLabel": {
+    "placeholders": {
+      "order": {
+        "type": "int"
+      }
+    }
+  },
+  "transferPointTitle": "Transfer Hub & Rules",
+  "transferHubLabel": "Transfer Hub: {hub}",
+  "@transferHubLabel": {
+    "placeholders": {
+      "hub": {
+        "type": "String"
+      }
+    }
+  },
+  "layoverWaitLabel": "Waiting time: {duration} (allowed {min}–{max} min)",
+  "@layoverWaitLabel": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      },
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "sameOperatorNotice": "Both legs are operated by {operator}. Separate seats are selected per leg under one Master Booking.",
+  "@sameOperatorNotice": {
+    "placeholders": {
+      "operator": {
+        "type": "String"
+      }
+    }
+  },
+  "totalCombinedFareLabel": "Combined Fare (per passenger)",
+  "demoScheduleDisclaimer": "Demo schedule & fares stored locally for demonstration.",
+  "seatSelectionTitle": "Seat Selection",
+  "selectSeatsPrompt": "{count, plural, =1{Select 1 Seat} other{Select {count} Seats}}",
+  "@selectSeatsPrompt": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selectedSeatsLabel": "Selected Seats",
+  "noSeatsSelectedYet": "None selected yet",
+  "legendAvailable": "Available",
+  "legendSelected": "Selected",
+  "legendBooked": "Booked",
+  "legendBlocked": "Blocked",
+  "legendHeldByOther": "Held",
+  "legendHeldBySelf": "Your Hold",
+  "layoutDeckMain": "Main Deck",
+  "layoutDeckLower": "Lower Deck",
+  "layoutDeckUpper": "Upper Deck",
+  "layoutDriverLabel": "Driver",
+  "layoutDoorLabel": "Door",
+  "layoutStairsLabel": "Stairs",
+  "layoutToiletLabel": "WC",
+  "layoutAisleLabel": "Aisle",
+  "holdTimerActiveLabel": "5-min seat hold active: {time} remaining",
+  "@holdTimerActiveLabel": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmSeatsHoldButton": "Confirm Seats & Hold",
+  "releaseHoldButton": "Release Hold",
+  "refreshSeatsTooltip": "Refresh seat availability",
+  "holdAcquiredPassengerPendingNotice": "Seat hold secured for 5 minutes. Passenger Information & Demo Checkout will be available in the next phase.",
+  "seatSelectionCountExceededError": "{count, plural, =1{You can select at most 1 seat.} other{You can select at most {count} seats.}}",
+  "@seatSelectionCountExceededError": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "seatSelectionIncompleteError": "Please select all required seats before continuing.",
+  "seatSelectionConflictError": "One or more selected seats are no longer available. Availability has been refreshed.",
+  "seatHoldReleasedMessage": "Your active seat hold has been released.",
+  "totalFareLabel": "Total Fare",
+  "acSleeperLabel": "AC Sleeper",
+  "acBusinessLabel": "AC Business"
 }

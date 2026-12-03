@@ -8,6 +8,9 @@ import 'package:jatra_nova/core/constants/app_spacing.dart';
 import 'package:jatra_nova/core/di/injection.dart';
 import 'package:jatra_nova/core/route/route_config.dart';
 import 'package:jatra_nova/core/theme/app_colors.dart';
+import 'package:jatra_nova/core/utils/session_bloc.dart';
+import 'package:jatra_nova/core/utils/session_event.dart';
+import 'package:jatra_nova/core/utils/session_state.dart';
 import 'package:jatra_nova/features/authentication/presentation/bloc/login_bloc.dart';
 import 'package:jatra_nova/features/authentication/presentation/bloc/login_event.dart';
 import 'package:jatra_nova/features/authentication/presentation/bloc/login_state.dart';
@@ -15,8 +18,8 @@ import 'package:jatra_nova/l10n/app_localizations.dart';
 
 /// Login screen recreated from `references/authentication/login_screen.png`.
 ///
-/// Provides local form interaction, validation, and password visibility toggle.
-/// Actual authentication submission remains unimplemented until approved.
+/// Supports email and Bangladesh mobile login, Remember Me, local
+/// authentication via [LoginBloc], and Continue as Guest.
 class LoginPage extends StatelessWidget {
   const LoginPage({super.key});
 
@@ -39,13 +42,13 @@ class _LoginView extends StatefulWidget {
 }
 
 class _LoginViewState extends State<_LoginView> {
-  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _identifierController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   final FocusNode _passwordFocusNode = FocusNode();
 
   @override
   void dispose() {
-    _emailController.dispose();
+    _identifierController.dispose();
     _passwordController.dispose();
     _passwordFocusNode.dispose();
     super.dispose();
@@ -59,12 +62,15 @@ class _LoginViewState extends State<_LoginView> {
       );
   }
 
-  String? _resolveEmailError(AppLocalizations l10n, LoginEmailError? error) {
+  String? _resolveIdentifierError(
+    AppLocalizations l10n,
+    LoginIdentifierError? error,
+  ) {
     switch (error) {
-      case LoginEmailError.required:
-        return l10n.emailRequiredError;
-      case LoginEmailError.invalid:
-        return l10n.emailInvalidError;
+      case LoginIdentifierError.required:
+        return l10n.identifierRequiredError;
+      case LoginIdentifierError.invalid:
+        return l10n.identifierInvalidError;
       case null:
         return null;
     }
@@ -82,18 +88,46 @@ class _LoginViewState extends State<_LoginView> {
     }
   }
 
+  String _resolveFailureMessage(
+    AppLocalizations l10n,
+    LoginFailureReason reason,
+  ) {
+    switch (reason) {
+      case LoginFailureReason.invalidCredentials:
+        return l10n.invalidCredentialsError;
+      case LoginFailureReason.unexpected:
+        return l10n.errorGeneric;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    return BlocListener<LoginBloc, LoginState>(
-      listenWhen: (LoginState prev, LoginState curr) =>
-          prev.status != curr.status &&
-          curr.status == LoginStatus.unimplementedNotice,
-      listener: (BuildContext context, LoginState state) {
-        _showNotice(context, l10n.loginNotImplementedNotice);
-        context.read<LoginBloc>().add(const LoginNoticeDismissed());
-      },
+    return MultiBlocListener(
+      listeners: <BlocListener<dynamic, dynamic>>[
+        BlocListener<LoginBloc, LoginState>(
+          listenWhen: (LoginState prev, LoginState curr) =>
+              prev.status != curr.status &&
+              curr.status == LoginStatus.success &&
+              curr.authenticatedUser != null,
+          listener: (BuildContext context, LoginState state) {
+            context.read<SessionBloc>().add(
+              SessionStarted(
+                userId: state.authenticatedUser!.id,
+                rememberMe: state.rememberMe,
+              ),
+            );
+          },
+        ),
+        BlocListener<SessionBloc, SessionState>(
+          listenWhen: (SessionState prev, SessionState curr) =>
+              !prev.isAuthenticated && curr.isAuthenticated,
+          listener: (BuildContext context, SessionState state) {
+            context.go(RoutePath.home);
+          },
+        ),
+      ],
       child: AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.dark,
         child: Scaffold(
@@ -122,10 +156,11 @@ class _LoginViewState extends State<_LoginView> {
                             padding: EdgeInsets.symmetric(horizontal: 28.w),
                             child: BlocBuilder<LoginBloc, LoginState>(
                               builder: (BuildContext context, LoginState state) {
-                                final emailErrorText = _resolveEmailError(
-                                  l10n,
-                                  state.emailError,
-                                );
+                                final identifierErrorText =
+                                    _resolveIdentifierError(
+                                      l10n,
+                                      state.identifierError,
+                                    );
                                 final passwordErrorText = _resolvePasswordError(
                                   l10n,
                                   state.passwordError,
@@ -191,19 +226,20 @@ class _LoginViewState extends State<_LoginView> {
                                     SizedBox(height: 32.h),
                                     _LoginTextField(
                                       fieldKey: const Key('login_email_field'),
-                                      controller: _emailController,
-                                      hintText: l10n.emailHint,
-                                      prefixIcon: Icons.mail_outline_rounded,
-                                      keyboardType: TextInputType.emailAddress,
+                                      controller: _identifierController,
+                                      hintText: l10n.emailOrMobileHint,
+                                      prefixIcon: Icons.person_outline_rounded,
+                                      keyboardType: TextInputType.text,
                                       textInputAction: TextInputAction.next,
                                       autofillHints: const <String>[
+                                        AutofillHints.username,
                                         AutofillHints.email,
                                       ],
-                                      errorText: emailErrorText,
+                                      errorText: identifierErrorText,
                                       enabled: !state.isSubmitting,
                                       onChanged: (String value) => context
                                           .read<LoginBloc>()
-                                          .add(LoginEmailChanged(value)),
+                                          .add(LoginIdentifierChanged(value)),
                                       onSubmitted: (_) =>
                                           _passwordFocusNode.requestFocus(),
                                     ),
@@ -248,35 +284,169 @@ class _LoginViewState extends State<_LoginView> {
                                       ),
                                     ),
                                     SizedBox(height: 6.h),
-                                    Align(
-                                      alignment: Alignment.centerRight,
-                                      child: TextButton(
-                                        key: const Key(
-                                          'login_forgot_password_button',
-                                        ),
-                                        onPressed: state.isSubmitting
-                                            ? null
-                                            : () => context.push(
-                                                RoutePath.forgotPassword,
+                                    SizedBox(
+                                      width: double.infinity,
+                                      child: Wrap(
+                                        alignment: WrapAlignment.spaceBetween,
+                                        crossAxisAlignment:
+                                            WrapCrossAlignment.center,
+                                        spacing: AppSpacing.sm,
+                                        children: <Widget>[
+                                          InkWell(
+                                            key: const Key(
+                                              'login_remember_me_row',
+                                            ),
+                                            onTap: state.isSubmitting
+                                                ? null
+                                                : () => context
+                                                      .read<LoginBloc>()
+                                                      .add(
+                                                        LoginRememberMeToggled(
+                                                          !state.rememberMe,
+                                                        ),
+                                                      ),
+                                            borderRadius: BorderRadius.circular(
+                                              8.r,
+                                            ),
+                                            child: Padding(
+                                              padding: EdgeInsets.symmetric(
+                                                vertical: AppSpacing.xs,
                                               ),
-                                        style: TextButton.styleFrom(
-                                          foregroundColor: AppColors.secondary,
-                                          minimumSize: Size(48.w, 36.h),
-                                          padding: EdgeInsets.symmetric(
-                                            horizontal: AppSpacing.xs,
-                                            vertical: AppSpacing.xs,
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: <Widget>[
+                                                  SizedBox(
+                                                    width: 22.w,
+                                                    height: 22.w,
+                                                    child: Checkbox(
+                                                      key: const Key(
+                                                        'login_remember_me_checkbox',
+                                                      ),
+                                                      value: state.rememberMe,
+                                                      onChanged:
+                                                          state.isSubmitting
+                                                          ? null
+                                                          : (
+                                                              bool? value,
+                                                            ) => context
+                                                                .read<
+                                                                  LoginBloc
+                                                                >()
+                                                                .add(
+                                                                  LoginRememberMeToggled(
+                                                                    value ??
+                                                                        false,
+                                                                  ),
+                                                                ),
+                                                      activeColor:
+                                                          AppColors.secondary,
+                                                      checkColor:
+                                                          AppColors.white,
+                                                      materialTapTargetSize:
+                                                          MaterialTapTargetSize
+                                                              .shrinkWrap,
+                                                      shape: RoundedRectangleBorder(
+                                                        borderRadius:
+                                                            BorderRadius.circular(
+                                                              5.r,
+                                                            ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  AppSpacing.horizontalSm,
+                                                  Text(
+                                                    l10n.rememberMeLabel,
+                                                    style: TextStyle(
+                                                      color: AppColors
+                                                          .onboardingHeadingNavy,
+                                                      fontSize: 14.sp,
+                                                      fontWeight:
+                                                          FontWeight.w500,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
                                           ),
-                                        ),
-                                        child: Text(
-                                          l10n.forgotPassword,
-                                          style: TextStyle(
-                                            color: AppColors.secondary,
-                                            fontSize: 14.sp,
-                                            fontWeight: FontWeight.w500,
+                                          TextButton(
+                                            key: const Key(
+                                              'login_forgot_password_button',
+                                            ),
+                                            onPressed: state.isSubmitting
+                                                ? null
+                                                : () => context.push(
+                                                    RoutePath.forgotPassword,
+                                                  ),
+                                            style: TextButton.styleFrom(
+                                              foregroundColor:
+                                                  AppColors.secondary,
+                                              minimumSize: Size(48.w, 36.h),
+                                              padding: EdgeInsets.symmetric(
+                                                horizontal: AppSpacing.xs,
+                                                vertical: AppSpacing.xs,
+                                              ),
+                                            ),
+                                            child: Text(
+                                              l10n.forgotPassword,
+                                              style: TextStyle(
+                                                color: AppColors.secondary,
+                                                fontSize: 14.sp,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
                                           ),
-                                        ),
+                                        ],
                                       ),
                                     ),
+                                    if (state.status == LoginStatus.failure &&
+                                        state.failureReason !=
+                                            null) ...<Widget>[
+                                      SizedBox(height: 10.h),
+                                      Container(
+                                        key: const Key('login_error_banner'),
+                                        width: double.infinity,
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: 14.w,
+                                          vertical: 10.h,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.error.withValues(
+                                            alpha: 0.08,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            12.r,
+                                          ),
+                                          border: Border.all(
+                                            color: AppColors.error.withValues(
+                                              alpha: 0.45,
+                                            ),
+                                          ),
+                                        ),
+                                        child: Row(
+                                          children: <Widget>[
+                                            Icon(
+                                              Icons.error_outline_rounded,
+                                              size: 18.sp,
+                                              color: AppColors.error,
+                                            ),
+                                            AppSpacing.horizontalSm,
+                                            Expanded(
+                                              child: Text(
+                                                _resolveFailureMessage(
+                                                  l10n,
+                                                  state.failureReason!,
+                                                ),
+                                                style: TextStyle(
+                                                  color: AppColors.error,
+                                                  fontSize: 13.sp,
+                                                  fontWeight: FontWeight.w500,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
                                     SizedBox(height: 14.h),
                                     SizedBox(
                                       width: double.infinity,
@@ -377,7 +547,7 @@ class _LoginViewState extends State<_LoginView> {
                                             ),
                                     ),
                                     const Spacer(),
-                                    SizedBox(height: 20.h),
+                                    SizedBox(height: 16.h),
                                     Wrap(
                                       alignment: WrapAlignment.center,
                                       crossAxisAlignment:
@@ -422,7 +592,33 @@ class _LoginViewState extends State<_LoginView> {
                                         ),
                                       ],
                                     ),
-                                    SizedBox(height: 36.h),
+                                    AppSpacing.verticalXs,
+                                    TextButton(
+                                      key: const Key('login_guest_button'),
+                                      onPressed: state.isSubmitting
+                                          ? null
+                                          : () =>
+                                                context.go(RoutePath.guestHome),
+                                      style: TextButton.styleFrom(
+                                        foregroundColor:
+                                            AppColors.onboardingHeadingNavy,
+                                        minimumSize: Size(48.w, 40.h),
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: AppSpacing.md,
+                                          vertical: AppSpacing.xs,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        l10n.continueAsGuest,
+                                        style: TextStyle(
+                                          color:
+                                              AppColors.onboardingHeadingNavy,
+                                          fontSize: 15.sp,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(height: 24.h),
                                   ],
                                 );
                               },

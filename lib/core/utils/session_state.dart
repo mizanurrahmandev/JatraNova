@@ -7,14 +7,16 @@ class SessionState extends Equatable {
     required this.status,
     this.userId,
     this.isPersistent = false,
+    this.showSessionExpiredNotice = false,
   });
 
   const SessionState.initial()
     : status = SessionStatus.initial,
       userId = null,
-      isPersistent = false;
+      isPersistent = false,
+      showSessionExpiredNotice = false;
 
-  const SessionState.guest()
+  const SessionState.guest({this.showSessionExpiredNotice = false})
     : status = SessionStatus.guest,
       userId = null,
       isPersistent = false;
@@ -22,14 +24,21 @@ class SessionState extends Equatable {
   const SessionState.authenticated({
     required String this.userId,
     required this.isPersistent,
-  }) : status = SessionStatus.authenticated;
+  }) : status = SessionStatus.authenticated,
+       showSessionExpiredNotice = false;
 
   final SessionStatus status;
   final String? userId;
   final bool isPersistent;
+  final bool showSessionExpiredNotice;
 
   bool get isAuthenticated => status == SessionStatus.authenticated;
 
   @override
-  List<Object?> get props => <Object?>[status, userId, isPersistent];
+  List<Object?> get props => <Object?>[
+    status,
+    userId,
+    isPersistent,
+    showSessionExpiredNotice,
+  ];
 }

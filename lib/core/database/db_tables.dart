@@ -49,6 +49,8 @@ abstract final class DbTables {
 
 abstract final class DbIndexes {
   static const String savedPassengersUser = 'idx_saved_passengers_user';
+  static const String savedPassengersUserMobile =
+      'uidx_saved_passengers_user_mobile';
   static const String tripsSearch = 'idx_trips_search';
   static const String tripSeatsTripStatus = 'idx_trip_seats_trip_status';
   static const String bookingsUserCreated = 'idx_bookings_user_created';
@@ -250,6 +252,8 @@ abstract final class TicketQrTokensCols {
   static const String id = 'id';
   static const String ticketId = 'ticket_id';
   static const String tokenHash = 'token_hash';
+  static const String encryptedToken = 'encrypted_token';
+  static const String keyVersion = 'key_version';
   static const String status = 'status';
   static const String createdAt = 'created_at';
   static const String revokedAt = 'revoked_at';

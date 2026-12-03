@@ -7,6 +7,8 @@ import 'package:jatra_nova/core/localization/locale_bloc.dart';
 import 'package:jatra_nova/core/localization/locale_state.dart';
 import 'package:jatra_nova/core/route/route_config.dart';
 import 'package:jatra_nova/core/theme/app_theme.dart';
+import 'package:jatra_nova/core/theme/theme_bloc.dart';
+import 'package:jatra_nova/core/theme/theme_state.dart';
 import 'package:jatra_nova/core/utils/session_bloc.dart';
 import 'package:jatra_nova/features/search/presentation/bloc/search_bloc.dart';
 import 'package:jatra_nova/features/search/presentation/bloc/search_event.dart';
@@ -21,6 +23,7 @@ class JatraNovaApp extends StatelessWidget {
     return MultiBlocProvider(
       providers: <BlocProvider<dynamic>>[
         BlocProvider<LocaleBloc>.value(value: getIt<LocaleBloc>()),
+        BlocProvider<ThemeBloc>.value(value: getIt<ThemeBloc>()),
         BlocProvider<SessionBloc>.value(value: getIt<SessionBloc>()),
         BlocProvider<SearchBloc>.value(value: getIt<SearchBloc>()),
       ],
@@ -45,17 +48,22 @@ class JatraNovaApp extends StatelessWidget {
           builder: (BuildContext context, Widget? child) {
             return BlocBuilder<LocaleBloc, LocaleState>(
               builder: (BuildContext context, LocaleState localeState) {
-                return MaterialApp.router(
-                  debugShowCheckedModeBanner: false,
-                  onGenerateTitle: (BuildContext ctx) =>
-                      AppLocalizations.of(ctx)?.appName ?? 'JatraNova',
-                  theme: AppTheme.light,
-                  themeMode: ThemeMode.light,
-                  locale: localeState.locale,
-                  supportedLocales: AppLocalizations.supportedLocales,
-                  localizationsDelegates:
-                      AppLocalizations.localizationsDelegates,
-                  routerConfig: getIt<AppRoute>().router,
+                return BlocBuilder<ThemeBloc, ThemeState>(
+                  builder: (BuildContext context, ThemeState themeState) {
+                    return MaterialApp.router(
+                      debugShowCheckedModeBanner: false,
+                      onGenerateTitle: (BuildContext ctx) =>
+                          AppLocalizations.of(ctx)?.appName ?? 'JatraNova',
+                      theme: AppTheme.light,
+                      darkTheme: AppTheme.dark,
+                      themeMode: themeState.themeMode,
+                      locale: localeState.locale,
+                      supportedLocales: AppLocalizations.supportedLocales,
+                      localizationsDelegates:
+                          AppLocalizations.localizationsDelegates,
+                      routerConfig: getIt<AppRoute>().router,
+                    );
+                  },
                 );
               },
             );

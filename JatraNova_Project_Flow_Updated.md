@@ -110,42 +110,47 @@ Navigation explains the next screen or return path.
 
 | --- \| --- \| --- \|
 
-| Search buses \| Allowed \| Allowed \|
+| Search buses (from Home) \| Allowed \| Allowed \|
 
 | View bus details \| Allowed \| Allowed \|
 
 | Browse seat layout \| Allowed \| Allowed \|
 
-| Create a booking \| Login required \| Allowed \|
+| Create a booking \| Allowed (manual passenger entry) \| Allowed \|
 
-| View My Tickets \| Login required \| Allowed \|
+| Access My Tickets \| Allowed (Ticket Lookup: Ticket Number + Mobile Number) \| Allowed (Full ticket list & history) \|
 
-| Ticket handover \| Login required \| Allowed \|
+| Ticket Exchange actions \| Login required \| Allowed \|
 
-| View personal profile \| Login required \| Allowed \|
+| Access Profile & App Preferences \| Allowed (Theme, Language, Notification Preferences, Help, About, Legal, Login/Register) \| Allowed (Full profile & account management) \|
+
+| Personal Info, Saved Passengers & Account Management \| Login required \| Allowed \|
 
 | Browse public app information \| Allowed \| Allowed \|
 
-When a guest opens a protected feature, show a Login Required dialog.
+When a guest opens an account-dependent feature or action (such as Personal Information, Saved Passengers, Ticket Exchange actions, or Account Management), show a Login Required dialog.
 Explain the reason in plain language, then provide Login and Create
-Account actions. Keep the guest's current search details when possible
+Account actions. Keep the guest's current search details and app preferences (Theme, Language, Notification Preferences) when possible
 so the user does not need to start again after signing in.
 
 ## 1.2 Main bottom navigation
+
+The Bottom Navigation contains exactly **three** items for both Guest and signed-in users:
 
 | Tab \| Purpose \| Guest behaviour \|
 
 | --- \| --- \| --- \|
 
-| Home \| Main dashboard and quick search \| Available \|
+| Home \| Main dashboard and integrated Bus Search \| Available \|
 
-| Search \| Search for direct and connecting buses \| Available \|
+| My Tickets \| Guest Ticket Lookup (guests) or Upcoming/Completed/Cancelled tickets (signed-in) \| Available (public route; shows Ticket Number + Mobile Number lookup) \|
 
-| My Tickets \| Upcoming, completed and cancelled tickets \| Show login
-  gate \|
+| Profile \| App preferences, public info, and account management \| Available (public route; preferences & public info open directly; account-dependent actions require login) \|
 
-| Profile \| Account details and app settings \| Show login/register
-  view \|
+Rules:
+- Search is integrated into the **Home Screen**; there is no separate Search Bottom Navigation tab.
+- Both Guest and signed-in users see the exact same three tabs (`Home`, `My Tickets`, `Profile`); do not replace `Profile` with `Login` for guests.
+- `My Tickets` and `Profile` are public routes at the navigation level; account-dependent actions inside them enforce authentication individually.
 
 ## 1.3 Shared interaction rules
 
@@ -491,24 +496,26 @@ Connecting Journey information card
 
 Ticket Handover information card
 
-Bottom navigation: Home, Search, My Tickets, Profile
+Bottom navigation: Home, My Tickets, Profile (3 items; no Search tab)
 
 User actions and expected behaviour:
 
-Tapping Search Bus opens Search Results using the selected search
+Tapping Search Bus opens Search Results (separate screen) using the selected search
 values.
 
-Tapping a popular route pre-fills origin and destination, then opens
-results or the Search screen for confirmation.
+Tapping a popular route pre-fills origin and destination on the Home Search form
+(or opens Search Results directly; there is no separate Search landing screen).
 
 Tapping a popular bus opens Bus Details.
 
 Notification icon opens Notifications.
 
-Guest users cannot access the signed-in My Tickets list. Instead,
-provide a separate Find My Ticket option where a guest enters the unique
-ticket number to view only that matching ticket. Do not expose ticket
-history or other account features.
+Guest users can open My Tickets directly via the Bottom Navigation (or a
+Find My Ticket entry point) to perform Guest Ticket Lookup using **both**
+Ticket Number (trimmed) and Mobile Number (normalized via `AuthInputNormalizer`),
+matching the same ticket record before displaying ticket details, E-Ticket, and QR Code.
+Do not expose ticket history, another passenger's ticket by Ticket Number alone,
+or reveal whether a ticket exists when lookup fails.
 
 Ticket Handover card opens the information view; starting handover
 requires login.
@@ -621,30 +628,38 @@ Edit Profile opens Edit Profile screen.
 
 My Tickets and Handover History open their respective screens.
 
-Language opens Language Settings.
+Language opens Language Settings (English, Bangla).
 
-Light & dark theme settings
+Theme settings allow choosing Light, Dark, or System theme.
 
 Logout opens a confirmation dialog; confirm clears the local session and
-returns to Welcome Choice or Guest Home.
+returns to Guest Home while preserving guest app preferences (Theme,
+Language, Notification Preferences).
 
-For guests, show Login/Register actions and explain that profile
-management, saved passengers, full ticket list/history, Ticket Exchange,
-notifications and other account-based features require login. Guest
-ticket lookup by unique ticket number remains available.
+For guests, Profile is directly accessible via the Bottom Navigation and
+provides Theme preference (Light, Dark, System), Language preference
+(English, Bangla), Notification Preferences, Help & Support, About
+JatraNova, Privacy Policy, Terms & Conditions, and Login / Register
+actions. Account-dependent features (Personal Information / Edit Profile,
+Saved Passengers, Ticket Exchange actions, Account Management, and
+signed-in ticket history) require login and prompt authentication
+individually.
 
 # 4. Search and Bus Discovery
 
-## 9. Search Screen
+## 9. Home-Integrated Bus Search (No Separate Search Tab)
 
-Purpose: Collect the route, travel date, and passenger count needed to
-find buses.
+Purpose: Collect the route, travel date, and passenger count directly on
+the Home Screen to find buses without a separate Search landing screen or
+Search Bottom Navigation tab. Location, date, and passenger selectors
+may open dedicated selection screens, modals, or bottom sheets, and
+**Search Results** remains a separate screen.
 
 Recommended layout:
 
 Show From and To selectors at the top with a swap button.
 
-Show date and passenger selector beneath them.
+Show date and passenger selector beneath them (displaying seat-occupying count `adults + children` separately from accompanying `infants` per `BK-01`).
 
 Place Search button as the main action.
 
@@ -660,7 +675,7 @@ Swap button
 
 Journey date picker
 
-Passenger selector
+Passenger selector (`Adults`, `Children`, `Infants`; max 4 seat-occupying passengers)
 
 Search button
 
@@ -949,13 +964,13 @@ passenger count.
 
 Business rules and validation:
 
-A demo hold timer may clear the selection when it expires.
+A five-minute (`300,000 ms`) seat hold applies to selected seats using lazy database expiry (`BK-04`).
 
-When the timer expires, clear the selected seats and show a message
-asking the user to select again.
+Returning to Seat Selection from Passenger Information, Booking Review, or Demo Payment preserves the remaining countdown without resetting it (`BK-04`).
 
-Re-check availability against the current local demo records before
-continuing.
+When a hold expires, the Booking Draft and entered Passenger Information are preserved, but confirmation is blocked until the user returns to Seat Selection to pick available seats and acquire fresh holds (`BK-05`).
+
+Re-check availability against the current local demo records before continuing and transactionally right before booking confirmation.
 
 ## 15. Passenger Information
 
@@ -964,18 +979,11 @@ selected seat.
 
 Recommended layout:
 
-For a signed-in user, show the account holder's saved profile details as
-the default first passenger and prefill the form automatically. For a
-guest, show an empty passenger form. The booking may include the account
-holder plus additional passengers selected from the signed-in user's
-Saved Passengers list.
+Only seat-occupying passengers (`adults + children`, max 4) receive Passenger Forms and seats; accompanying infants are shown separately in search/booking summaries without separate seats, Passenger Forms, or E-Tickets (`BK-01`).
 
-For each selected seat, show a separate passenger section. A signed-in
-user may book one ticket for themselves by default. To book additional
-tickets, they must add/select each friend or family member from Saved
-Passengers; each additional ticket must use that person's own saved
-passenger information. Do not duplicate the account holder as multiple
-passengers.
+For a signed-in user, prefill Passenger 1 automatically from the authenticated account profile (`Full Name`, `Mobile Number`, optional `Email`) as **read-only** fields (`saved_passenger_id = NULL`) without duplicating the user as a Saved Passenger (`BK-02`). For a guest, show empty manual passenger forms. To book additional seats (`2..N`), signed-in users must select distinct Friends or Family profiles from **Saved Passengers**.
+
+For each selected seat, show a separate passenger section. Show the accompanying infant count (when non-zero) separately in summary headers. A signed-in user books Passenger 1 as themselves by default; additional tickets must use distinct Saved Passengers (`SP-01`–`SP-07`). Do not duplicate the account holder as multiple passengers.
 
 Show the seat number beside each passenger section.
 
@@ -983,36 +991,33 @@ Place Continue at the bottom.
 
 UI components:
 
-Passenger name (prefilled from signed-in profile; editable subject to
-validation)
+Passenger full name (read-only profile autofill for signed-in Passenger 1; manual entry for guests)
 
-Mobile number
+Mobile number (read-only profile autofill for signed-in Passenger 1; manual entry for guests)
 
-Optional email
+Optional email (read-only profile autofill for signed-in Passenger 1; manual entry for guests)
 
 Passenger details
 
-Gender only if required by the demo data/rules
+Accompanying infant count display (separate from seat-occupying forms when `infants > 0`)
 
 Seat-to-passenger mapping
 
-Save Passenger to Profile / Saved Passengers (signed-in users)
+Select / Add Saved Passenger to Profile (signed-in users, seats `2..N` only)
 
 Continue button
 
 User actions and expected behaviour:
 
-Every passenger must have their own required name and valid mobile
-number. For signed-in users, prefill the account holder's own details
-and allow selection of saved friends/family for additional seats. Do not
-copy the account holder's details into another passenger's ticket.
+Every seat-occupying passenger must have a required Full Name and a valid canonical Bangladesh mobile number. For signed-in users, Passenger 1's prefilled profile fields are read-only at booking time and captured as an independent booking-time snapshot (later profile edits never alter past bookings/tickets). Additional seats require distinct Saved Passengers (`2..N`).
+
+For guest bookings, every passenger must have a separately entered Full Name and valid canonical Bangladesh mobile number; multiple passengers within the same guest booking may share the same canonical mobile number (`BK-03`), while still receiving separate seats, booking snapshots, and E-Tickets.
 
 Validate all required passenger fields.
 
-Passenger count must match selected seat count.
+Passenger form count must match selected seat count (`adults + children`, max 4).
 
-For a connecting journey, collect passenger information once and
-associate it with every journey leg.
+For a connecting journey, collect passenger information once (between Seat Selection and Booking Review/Demo Payment) and associate it with every journey leg.
 
 Continue opens Booking Review.
 
@@ -1099,30 +1104,33 @@ Total amount
 
 Demo Payment label
 
-Mobile banking option
+Mobile banking option (`mobile_banking`)
 
-Card option
+Card option (`card`)
 
-Cash/other demo option
+Demo Cash option (`cash_demo`)
+
+Demo Simulation Outcome selector (`Success` [default], `Failed`, `Cancelled`)
 
 Confirm Demo Payment button
+
+Cancel Payment button
 
 Payment status
 
 User actions and expected behaviour:
 
-Payment methods are selections for demonstration only; there is no
-payment gateway.
+Payment methods and simulation outcomes are strictly for local demonstration; there is no payment gateway (`Phase 2.4C Decision 3`).
 
-On confirmation, run one local payment simulation and save its result.
+Before executing payment, revalidate all active seat holds owned by the current checkout owner (`'held'` only; reject expired, `'available'`, or foreign-owned seats).
 
-Prevent duplicate booking creation if the user taps repeatedly or
-revisits payment for the same booking.
+On **Confirm Demo Payment** (`Success`), execute one atomic SQLite transaction (`Phase 2.4C Decision 4`): revalidate holds, persist booking/legs/passenger snapshots/payment (`success`), mark seats `'booked'`, create ticket records, create leg records (`ticket_legs`), create encrypted QR token records (`ticket_qr_tokens`), and create notifications for authenticated users; roll back completely if any step fails.
 
-Support Processing, Success, Failed, and Cancelled states.
+Prevent duplicate booking/payment creation or confirmation using `idempotency_key` + request fingerprint validation (reject mismatches with conflict).
 
-If payment fails or is cancelled, retain the booking attempt safely and
-provide a clear retry/back path without creating duplicate tickets.
+Support Processing, Success, Failed, and Cancelled states; selecting **Failed** or pressing **Cancel Payment** / **Cancelled** retains the failed/cancelled booking attempt safely for retry with a new `idempotency_key` without issuing any tickets or QR tokens.
+
+*(Boundary: Ticket DB records and encrypted QR token records are created on successful payment; E-Ticket viewer UI, QR display UI, and PDF download belong to a subsequent UI phase. Passenger-side QR scanning is not required.)*
 
 ## 18. Booking Confirmation
 
@@ -1161,18 +1169,17 @@ Back to Home button
 
 User actions and expected behaviour:
 
-Save the booking in the local database.
+Display the committed booking reference, unique ticket number(s) (plus Guest Lookup guidance for guest checkouts), journey date, and assigned seat numbers created inside the atomic `Demo Payment` confirmation transaction (`Decision 4`), while full E-Ticket viewer UI, QR display rendering, and local PDF export are handled in the subsequent Ticket UI phase.
 
-Create ticket record(s), generate a unique local QR token, and create a
-local notification.
+Clear the persisted checkout Booking Draft once confirmation succeeds.
 
-Only show a confirmed status after the local demo payment result is
-successful.
+Only show a confirmed status after the local demo payment result is successful (`demo_payments.status == 'success'`).
 
 ## 19. My Tickets
 
 Purpose: Let signed-in passengers access their upcoming, completed, and
-cancelled tickets.
+cancelled tickets, and let guest passengers perform Guest Ticket Lookup
+using **both** Ticket Number and Mobile Number without logging in.
 
 Recommended layout:
 
@@ -1209,9 +1216,13 @@ View Details button
 
 User actions and expected behaviour:
 
-View Details opens E-Ticket or Ticket Details. Guests can reach only the
-single ticket returned by Find My Ticket using its unique ticket number;
-they cannot browse My Tickets or ticket history.
+View Details opens E-Ticket or Ticket Details. Guests can access My Tickets
+via the Bottom Navigation to perform Guest Ticket Lookup using **both**
+Ticket Number (trimmed) and Mobile Number (normalized via `AuthInputNormalizer`),
+matching the same ticket record before viewing that ticket's details, E-Ticket,
+and QR Code. Guests cannot browse a ticket list, view ticket history, or
+look up another passenger's ticket by Ticket Number alone; failed lookups
+must show a neutral message without revealing whether a ticket exists.
 
 After a completed handover, the new owner's ticket appears in Upcoming
 and the previous owner's ticket is removed from their active ticket
@@ -1388,9 +1399,9 @@ Handover History shortcut
 
 User actions and expected behaviour:
 
-Guests may look up a ticket only through Find My Ticket using its unique
-ticket number. All ticket list/history and Ticket Exchange actions
-require login.
+Guests may look up a ticket only through Guest Ticket Lookup in My Tickets
+using **both** Ticket Number and Mobile Number. All ticket list/history and
+Ticket Exchange actions require login.
 
 Show the revenue split: Operator 30%, Handoverer 50%, JatraNova 20%.
 
@@ -1894,8 +1905,7 @@ A passenger should have one selected seat on Leg 1 and one on Leg 2.
 
 If either leg lacks enough available seats, block the combined booking.
 
-Keep the seat selection for one leg when the user switches tabs, unless
-it becomes invalid.
+Keep the seat selection for one leg when the user switches tabs, unless it becomes invalid. Hold selected seats across **both** Leg 1 and Leg 2 under one 5-minute (`300,000 ms`) window, preserving the remaining countdown on backward navigation (`BK-04`) and preserving the Booking Draft across hold expiry (`BK-05`).
 
 ## 35. Connecting Journey Checkout
 
@@ -2573,9 +2583,7 @@ as real integrations.
 | Cancellation policy \| Define demo policy values and calculation
   examples in the dataset before showing refund estimates. \|
 
-| Booking failure \| Define whether a failed demo payment leaves a draft
-  booking or a failed booking attempt. In either case, do not create a
-  confirmed ticket. \|
+| Booking failure \| Resolved (`R-01`, `BK-05`, `Phase 2.4C Decision 1`): pre-payment drafts persist in `SharedPreferences`; a failed or cancelled Demo Payment leaves `bookings.booking_status` as `'payment_failed'` or `'payment_cancelled'` with `'pending'` payment status and **zero** issued tickets. \|
 
 | Ticket handover price/payment \| The original source mentions a
   separate receiver amount but does not define how it is calculated or
@@ -2633,111 +2641,157 @@ Login must not be forced merely because a guest wants to buy a ticket.
 
 ### Guest users can
 
--   Open Home and search buses.
+-   Open Home (with integrated Bus Search), search buses, and view Search Results.
 -   View bus results and bus details.
 -   Select seats.
 -   Enter passenger details manually.
 -   Review the booking and complete the local Demo Payment flow.
 -   See the purchase confirmation and the ticket generated for that
     purchase.
--   Later use **Find My Ticket** by entering the unique Ticket Number to
-    open only the matching ticket.
+-   Open **My Tickets** via the Bottom Navigation and use **Guest Ticket Lookup**
+    by entering **both** Ticket Number and Mobile Number to open only the
+    matching ticket (E-Ticket, QR Code, and Download Ticket).
+-   Open **Profile** via the Bottom Navigation and use Theme preference
+    (Light, Dark, System), Language preference (English, Bangla), Notification
+    Preferences, Help & Support, About JatraNova, Privacy Policy, Terms &
+    Conditions, and Login / Register.
 
 ### Guest users cannot
 
--   Open a full My Tickets list or browse ticket history.
--   Use Ticket Exchange or Ticket Exchange history.
--   Access account profile editing, Saved Passengers, account
-    notifications, or other account-only features.
--   View any ticket merely by browsing or guessing another user's
-    account history.
+-   Open a signed-in My Tickets list or browse ticket history.
+-   Use Ticket Exchange actions or Ticket Exchange history.
+-   Access account-dependent Profile features (Personal Information, Saved
+    Passengers, Account Management, account notifications, or other
+    account-specific features).
+-   View any ticket merely by browsing, guessing, or entering Ticket Number
+    alone without the matching Mobile Number.
 
 ### Guest ticket lookup
 
--   Add a clearly visible **Find My Ticket** entry point on Home and/or
-    the guest account area.
--   Ask for the unique Ticket Number.
--   Search the local ticket records for an exact match.
--   If found, show only that ticket's details and its E-Ticket view,
-    including its QR code and Download Ticket action.
--   If no match exists, show a neutral "Ticket not found. Check the
-    ticket number and try again." message.
+-   Provide **My Tickets** directly in the 3-item Bottom Navigation for both
+    guests and signed-in users (and/or a Find My Ticket shortcut).
+-   Require **both** Ticket Number and Mobile Number.
+-   Trim the Ticket Number before lookup and normalize the Bangladesh mobile
+    number using the approved `AuthInputNormalizer` rules.
+-   Search local ticket records for an exact match where **both** values match
+    the same ticket record.
+-   If found and valid, show only that ticket's details, E-Ticket view, QR Code,
+    and Download Ticket action.
+-   If no match exists, show a neutral message (without revealing whether a
+    ticket exists or exposing another passenger's ticket).
 -   Do not show a list of tickets, passenger history, or other bookings
     to a guest.
 -   Ticket Numbers must be unique and difficult to guess; do not use
     simple sequential numbers.
 
-## 3. Signed-in User Booking and Passenger Autofill
+## 3. Signed-in User Booking and Passenger Autofill (`BK-01`, `BK-02`, `BK-04`, `BK-05`)
 
--   When a signed-in user starts booking, automatically prefill the
-    first passenger form with the signed-in user's profile information
-    (name, mobile number, and email where available).
--   The user may review or edit the booking passenger details without
-    changing the stored profile unless they explicitly choose to update
-    their profile.
--   By default, one signed-in user books one ticket for themselves.
--   If the user wants multiple tickets in the same booking, they must
-    add/select the additional passengers as Friends or Family from
-    **Saved Passengers**.
--   Each additional passenger must have their own saved passenger
-    profile and their own details (at minimum name and valid mobile
-    number; optional fields follow the existing passenger form rules).
--   Map each passenger to a separate selected seat. Do not copy the
-    signed-in user's personal details into additional passenger records.
--   The account holder may manage saved Friends/Family profiles from the
-    profile area: add, view, edit, and delete, with confirmation before
-    deletion.
--   A saved passenger is a passenger profile, not a separate login
-    account.
--   Apply the same passenger mapping rule to Direct and Connecting
-    Journey bookings. For a connecting journey, collect passenger
-    information once and associate it with both legs.
+-   When a signed-in user reaches Passenger Information (after Seat Selection and before Booking Review/Demo Payment), automatically prefill Passenger 1 with the signed-in user's profile information (`fullName`, `mobile`, optional `email`) as **read-only** fields (`saved_passenger_id = NULL`).
+-   Later Edit Profile updates never modify previously created bookings or tickets; booking-time passenger data is stored as an independent snapshot (`BK-02`).
+-   By default, one signed-in user books one ticket for themselves. Only seat-occupying passengers (`adults + children`, max `4`) receive Passenger Forms, seats, and E-Tickets; infant count is displayed separately (`BK-01`).
+-   If the user wants multiple seats (`2..4`) in the same booking, they must add/select distinct Friends or Family profiles from **Saved Passengers** (`saved_passengers`).
+-   Each additional passenger must have their own saved passenger profile and their own details (`full_name`, `display_name`, canonical BD `mobile`, optional `email`).
+-   Map each passenger to a separate selected seat (or leg seat pair on a Connecting Journey). Do not copy the signed-in user's personal details into additional passenger records or Saved Passengers, and do not allow selecting the same saved passenger for multiple seats in one booking.
+-   The account holder may manage saved Friends/Family profiles from the profile area: add, view, edit, and delete, with confirmation before deletion.
+-   A saved passenger is a passenger profile, not a separate login account.
+-   Editing or deleting a saved passenger later must never alter existing booking passenger snapshots (`booking_passengers` preserves original details with `ON DELETE SET NULL`).
+-   Selected seats receive a 5-minute (`300,000 ms`) hold whose remaining countdown is preserved on back-navigation (`BK-04`). In **Step 2D (Implemented)**, persistent Booking Drafts (`IBookingDraftRepository` / JSON in `SharedPreferences`) and persistent CSPRNG Guest Session IDs (`IGuestSessionStore` / `BookingHoldOwnerProviderImpl` in `SharedPreferences`) survive app restarts without any `booking_drafts` SQLite table (**accepted demo limitation:** passenger PII in `SharedPreferences` drafts is unencrypted; encryption keys and QR raw tokens are never stored there). On app restore, `IRestoreBookingDraftUsecase` validates owner and every leg atomically against SQLite (the authoritative source of truth); if holds expired or are invalid, entered passenger info and journey details are preserved while all seat selections are cleared for fresh seat selection (`BK-05`). Drafts clear on future booking confirmation or explicit abandonment.
+-   **Mid-Checkout Session Expiry / Logout (`Phase 2.4C Decision 2 — Switch to Guest`, Step 2D Transition Foundation Implemented):** If an authenticated user logs out or their session expires during checkout, `IHandleBookingAuthToGuestTransitionUsecase` never converts authenticated holds (`hold_user_id`) directly into guest holds: it attempts to release authenticated holds cleanly via `IReleaseSeatHoldsUsecase` (continuing safely via 5-minute SQLite lazy expiry if release fails), strips `savedPassengerId`s while preserving journey details and entered passenger draft info, clears all previous seat selections, resolves/creates the persistent Guest Session ID, switches draft ownership to guest, and requires fresh seat selection and new guest-owned holds before future confirmation (`bookings.user_id = NULL`). *(Booking confirmation, Demo Payment, and ticket issuance remain pending implementation.)*
+-   Apply the same passenger mapping and seat-hold rules to Direct and Connecting Journey bookings. For a connecting journey, collect passenger information once and associate it with both legs.
 
 ## 4. Updated Passenger Information Screen
 
 ### Signed-in flow
 
-1.  Show the signed-in account holder as Passenger 1 and prefill their
-    profile information.
-2.  If more than one seat is selected, require the user to add/select a
-    saved Friend or Family profile for each additional seat.
-3.  Display a separate passenger card/form for every selected seat.
-4.  Show the assigned seat beside each passenger.
-5.  Validate each passenger's own required details.
-6.  Continue to Booking Review only when every selected seat has exactly
-    one valid passenger.
+1.  Show the signed-in account holder as Passenger 1 with their profile information (`fullName`, `mobile`, optional `email`) prefilled and **read-only**.
+2.  Generate Passenger Forms only for seat-occupying passengers (`adults + children`, max `4`); show any accompanying infant count separately without creating extra forms/tickets (`BK-01`).
+3.  If more than one seat is selected, require the user to add/select a distinct saved Friend or Family profile for each additional seat (`2..N`).
+4.  Display a separate passenger card/section for every selected seat, showing the assigned seat(s) beside each passenger.
+5.  Continue to Booking Review and Demo Payment only when every selected seat has one valid passenger and seat holds remain active (preserving draft data if holds expire so seats can be re-selected cleanly).
 
 ### Guest flow
 
-1.  Show an empty passenger form for each selected seat.
-2.  Require the guest to enter each passenger's details manually.
-3.  Do not require login to continue to Booking Review or Demo Payment.
-4.  After successful demo purchase, show the ticket and its unique
-    Ticket Number, and provide Find My Ticket guidance for later
-    retrieval.
+1.  Show an empty manual passenger form for each seat-occupying passenger (`adults + children`, max `4`); display accompanying infant count separately without separate forms/seats/E-Tickets (`BK-01`).
+2.  Require each passenger to have a separately entered Full Name and valid canonical Bangladesh mobile number; repeated mobile numbers across passengers within the same Guest Booking are allowed (`BK-03`).
+3.  Do not require login or expose Saved Passengers; continue to Booking Review and Demo Payment with active guest holds (`hold_session_id`, 5-minute countdown preserved on back navigation, draft preserved on expiry).
+4.  After successful demo purchase, show each passenger's ticket and unique Ticket Number, and provide Guest Ticket Lookup guidance (Ticket Number + Mobile Number) for later retrieval in My Tickets.
 
 ## 5. Updated Profile and Saved Passengers
 
 For signed-in users, the Profile area must include: - Account holder's
-own profile details and Edit Profile. - **Saved Passengers** section for
-Friends and Family. - Add Friend/Family passenger. - Edit saved
-passenger details. - Delete saved passenger with confirmation. - My
-Tickets and Ticket History (signed-in only). - Existing settings and
-other approved account features.
+own profile details (Personal Information) and Edit Profile. - **Saved
+Passengers** section for Friends and Family (add, edit, delete with
+confirmation). - My Tickets and Ticket History (signed-in only). - Ticket
+Exchange actions. - Account Management. - App preferences (Theme: Light,
+Dark, System; Language: English, Bangla; Notification Preferences), Help &
+Support, About JatraNova, Privacy Policy, Terms & Conditions, and Logout.
 
-For Guest users, show Login and Create Account entry points. Do not
-expose Saved Passengers or the signed-in ticket list.
+### Saved Passengers Behaviour & Approved Rules (`SP-01`–`SP-07`)
+
+-   **Authenticated Ownership:** Only signed-in users can access Saved
+    Passengers (`RoutePath.savedPassengers`); all reads, updates, and
+    deletes are scoped strictly to the logged-in account (`user_id`).
+-   **Guest Restriction:** Guests cannot view or save passenger
+    profiles. Tapping Saved Passengers in Guest Profile opens
+    `LoginRequiredDialog`, and direct route access redirects to Login.
+-   **Empty Initial State (`SP-07`):** Demo accounts (`user_rahim`,
+    `user_karim`, etc.) do not pre-seed saved passengers; fresh
+    installations display the genuine empty state until the user adds a
+    passenger.
+-   **No Account Limit (`SP-06`):** Do not impose an arbitrary maximum
+    count on how many Friends/Family profiles an account may save.
+-   **Add / Edit Fields (`SP-01`, `SP-05`):**
+    -   **Full Name:** Required (trimmed).
+    -   **Display Name:** Optional in the UI; if left empty, derive it
+        from the trimmed Full Name (stored `NOT NULL` in SQLite). If a
+        custom Display Name is provided (e.g., Full Name:
+        `Md Rahim Uddin`, Display Name: `Rahim Bhai`), preserve it
+        separately.
+    -   **Mobile Number:** Required Bangladesh mobile number, normalized
+        to canonical format via `AuthInputNormalizer`.
+    -   **Email:** Optional; validated if provided.
+    -   **Relationship:** Optional localized selectable options mapped
+        to stable keys (`parent`, `spouse`, `friend`, `child`,
+        `sibling`, `other`) displayed in English/Bangla. Selecting
+        `other` does not require extra free-text input.
+-   **Duplicate & Own-Mobile Prevention (`SP-02`, `SP-03`):** Reject
+    saving two passengers with the same canonical mobile number under
+    the same account (friendly localized conflict error), and prevent a
+    signed-in user from saving their own account's canonical mobile
+    number as a Saved Passenger.
+-   **Delete & Snapshot Safety:** Deleting requires user confirmation
+    via `ConfirmationDialog` and removes only the saved profile;
+    existing `booking_passengers` snapshots and tickets remain intact.
+
+For Guest users, Profile is directly accessible via the Bottom Navigation
+and includes: - Theme preference (Light, Dark, System). - Language
+preference (English, Bangla). - Notification Preferences. - Help & Support.
+- About JatraNova. - Privacy Policy. - Terms & Conditions. - Login /
+Register entry points. Account-dependent features (Personal Information,
+Saved Passengers, Ticket Exchange actions, Account Management) require
+login and prompt authentication individually. Guest preferences must be
+preserved across login and logout.
 
 ## 6. Updated Home and Navigation Behaviour
 
--   Home must be available in both Guest and signed-in modes.
--   Guest Home must include bus search and a **Find My Ticket** action.
--   Signed-in Home may show the user's account shortcuts and existing
-    approved features.
--   Guest taps on account-only features should show a Login Required
-    prompt with Login and Create Account actions.
--   Preserve the guest's current search and booking progress when the
-    app prompts for login for an account-only feature.
+-   Bottom Navigation has exactly **three** items for both Guest and
+    signed-in users: **Home**, **My Tickets**, **Profile**.
+-   There is **no** separate Search Bottom Navigation tab and **no**
+    separate Search landing screen; Bus Search (Origin, Destination,
+    Journey Date, Passenger Count, Search Buses) is integrated into the
+    Home Screen, while **Search Results** remains a separate screen.
+-   Location selection may use an existing dedicated selection screen,
+    modal, or bottom sheet.
+-   Home must be available in both Guest and signed-in modes and retain
+    Popular Routes, Popular Buses, Available Seats, Connecting Journey,
+    and Ticket Exchange content.
+-   **My Tickets** and **Profile** are public routes at the navigation
+    level; do not replace Profile with Login for guests.
+-   Guest taps on account-dependent actions inside My Tickets or Profile
+    show a Login Required prompt with Login and Create Account actions.
+-   Preserve the guest's current search, booking progress, and app
+    preferences when the app prompts for login or transitions between
+    guest and authenticated sessions.
 -   Do not interrupt an allowed guest booking with a forced login
     prompt.
 
@@ -2790,15 +2844,15 @@ Bus Results --> Bus Details --> Seat Selection
                             |
                    E-Ticket / Download Ticket
                             |
-                   Later: Find My Ticket
+                   Later: My Tickets (Guest Ticket Lookup)
                             |
-                   Enter unique Ticket Number
+                   Enter Ticket Number + Mobile Number
                             |
-                   Exact ticket match?
+                   Both match same ticket?
                        /          \
                      YES           NO
                       |             |
-                Show that ticket  Not Found message
+                Show that ticket  Neutral Not Found message
 ```
 
 ### 7.3 Signed-in booking with additional passengers
@@ -2839,9 +2893,19 @@ Review       Add/Select saved Friend or Family
 -   A returning user without a signed-in session enters Guest Home, not
     Welcome Choice.
 -   Guest users can complete a ticket purchase without login.
--   Guest users can retrieve only one matching ticket by entering its
-    unique Ticket Number.
--   Guest users cannot browse My Tickets or ticket history.
+-   Bottom Navigation has three items (Home, My Tickets, Profile) for both
+    Guest and signed-in users, with Bus Search integrated into Home and
+    Search Results on a separate screen.
+-   Guest users can access My Tickets directly and retrieve only a
+    matching ticket by entering **both** its Ticket Number (trimmed) and
+    Mobile Number (normalized via `AuthInputNormalizer`).
+-   Guest users cannot browse signed-in My Tickets history or view
+    another passenger's ticket by Ticket Number alone.
+-   Guest users can access Profile directly for Theme (Light/Dark/System),
+    Language (English/Bangla), Notification Preferences, Help & Support,
+    About JatraNova, Privacy Policy, Terms & Conditions, and
+    Login/Register, while account-dependent features require login and
+    guest preferences are preserved across login and logout.
 -   Signed-in booking automatically prefills the account holder's own
     passenger details.
 -   One signed-in account holder is represented as one passenger by

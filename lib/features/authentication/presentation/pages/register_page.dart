@@ -8,6 +8,9 @@ import 'package:jatra_nova/core/constants/app_spacing.dart';
 import 'package:jatra_nova/core/di/injection.dart';
 import 'package:jatra_nova/core/route/route_config.dart';
 import 'package:jatra_nova/core/theme/app_colors.dart';
+import 'package:jatra_nova/core/utils/session_bloc.dart';
+import 'package:jatra_nova/core/utils/session_event.dart';
+import 'package:jatra_nova/core/utils/session_state.dart';
 import 'package:jatra_nova/features/authentication/presentation/bloc/register_bloc.dart';
 import 'package:jatra_nova/features/authentication/presentation/bloc/register_event.dart';
 import 'package:jatra_nova/features/authentication/presentation/bloc/register_state.dart';
@@ -16,8 +19,9 @@ import 'package:jatra_nova/l10n/app_localizations.dart';
 /// Registration screen recreated from
 /// `references/authentication/create_account.png`.
 ///
-/// Manages local form input, validation, password visibility, and Terms &
-/// Conditions agreement. Real account creation remains unimplemented.
+/// Manages local form input, validation, Confirm Password, password
+/// visibility, Terms & Conditions agreement, and local SQLite registration
+/// with memory-only auto-login via [RegisterBloc] and [SessionBloc].
 class RegisterPage extends StatelessWidget {
   const RegisterPage({super.key});
 
@@ -44,10 +48,13 @@ class _RegisterViewState extends State<_RegisterView> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _confirmPasswordController =
+      TextEditingController();
 
   final FocusNode _emailFocusNode = FocusNode();
   final FocusNode _phoneFocusNode = FocusNode();
   final FocusNode _passwordFocusNode = FocusNode();
+  final FocusNode _confirmPasswordFocusNode = FocusNode();
 
   @override
   void dispose() {
@@ -55,18 +62,12 @@ class _RegisterViewState extends State<_RegisterView> {
     _emailController.dispose();
     _phoneController.dispose();
     _passwordController.dispose();
+    _confirmPasswordController.dispose();
     _emailFocusNode.dispose();
     _phoneFocusNode.dispose();
     _passwordFocusNode.dispose();
+    _confirmPasswordFocusNode.dispose();
     super.dispose();
-  }
-
-  void _showNotice(BuildContext context, String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
-      );
   }
 
   String? _resolveFullNameError(
@@ -117,6 +118,20 @@ class _RegisterViewState extends State<_RegisterView> {
     }
   }
 
+  String? _resolveConfirmPasswordError(
+    AppLocalizations l10n,
+    RegisterConfirmPasswordError? error,
+  ) {
+    switch (error) {
+      case RegisterConfirmPasswordError.required:
+        return l10n.confirmPasswordRequiredError;
+      case RegisterConfirmPasswordError.mismatch:
+        return l10n.passwordMismatchError;
+      case null:
+        return null;
+    }
+  }
+
   String? _resolveTermsError(AppLocalizations l10n, RegisterTermsError? error) {
     switch (error) {
       case RegisterTermsError.required:
@@ -126,18 +141,50 @@ class _RegisterViewState extends State<_RegisterView> {
     }
   }
 
+  String _resolveFailureMessage(
+    AppLocalizations l10n,
+    RegisterFailureReason reason,
+  ) {
+    switch (reason) {
+      case RegisterFailureReason.emailAlreadyExists:
+        return l10n.emailAlreadyExistsError;
+      case RegisterFailureReason.mobileAlreadyExists:
+        return l10n.mobileAlreadyExistsError;
+      case RegisterFailureReason.accountAlreadyExists:
+        return l10n.accountAlreadyExistsError;
+      case RegisterFailureReason.unexpected:
+        return l10n.errorGeneric;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    return BlocListener<RegisterBloc, RegisterState>(
-      listenWhen: (RegisterState prev, RegisterState curr) =>
-          prev.status != curr.status &&
-          curr.status == RegisterStatus.unimplementedNotice,
-      listener: (BuildContext context, RegisterState state) {
-        _showNotice(context, l10n.registerNotImplementedNotice);
-        context.read<RegisterBloc>().add(const RegisterNoticeDismissed());
-      },
+    return MultiBlocListener(
+      listeners: <BlocListener<dynamic, dynamic>>[
+        BlocListener<RegisterBloc, RegisterState>(
+          listenWhen: (RegisterState prev, RegisterState curr) =>
+              prev.status != curr.status &&
+              curr.status == RegisterStatus.success &&
+              curr.registeredUser != null,
+          listener: (BuildContext context, RegisterState state) {
+            context.read<SessionBloc>().add(
+              SessionStarted(
+                userId: state.registeredUser!.id,
+                rememberMe: false,
+              ),
+            );
+          },
+        ),
+        BlocListener<SessionBloc, SessionState>(
+          listenWhen: (SessionState prev, SessionState curr) =>
+              !prev.isAuthenticated && curr.isAuthenticated,
+          listener: (BuildContext context, SessionState state) {
+            context.go(RoutePath.home);
+          },
+        ),
+      ],
       child: AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.dark,
         child: Scaffold(
@@ -182,6 +229,11 @@ class _RegisterViewState extends State<_RegisterView> {
                                   l10n,
                                   state.passwordError,
                                 );
+                                final confirmPasswordError =
+                                    _resolveConfirmPasswordError(
+                                      l10n,
+                                      state.confirmPasswordError,
+                                    );
                                 final termsError = _resolveTermsError(
                                   l10n,
                                   state.termsError,
@@ -244,7 +296,7 @@ class _RegisterViewState extends State<_RegisterView> {
                                         height: 1.3,
                                       ),
                                     ),
-                                    SizedBox(height: 28.h),
+                                    SizedBox(height: 24.h),
                                     _RegisterTextField(
                                       fieldKey: const Key(
                                         'register_full_name_field',
@@ -319,7 +371,7 @@ class _RegisterViewState extends State<_RegisterView> {
                                       hintText: l10n.passwordHint,
                                       prefixIcon: Icons.lock_rounded,
                                       obscureText: state.obscurePassword,
-                                      textInputAction: TextInputAction.done,
+                                      textInputAction: TextInputAction.next,
                                       autofillHints: const <String>[
                                         AutofillHints.newPassword,
                                       ],
@@ -328,9 +380,9 @@ class _RegisterViewState extends State<_RegisterView> {
                                       onChanged: (String value) => context
                                           .read<RegisterBloc>()
                                           .add(RegisterPasswordChanged(value)),
-                                      onSubmitted: (_) => context
-                                          .read<RegisterBloc>()
-                                          .add(const RegisterSubmitted()),
+                                      onSubmitted: (_) =>
+                                          _confirmPasswordFocusNode
+                                              .requestFocus(),
                                       suffixIcon: IconButton(
                                         key: const Key(
                                           'register_password_visibility_button',
@@ -344,6 +396,51 @@ class _RegisterViewState extends State<_RegisterView> {
                                                   ),
                                         icon: Icon(
                                           state.obscurePassword
+                                              ? Icons.visibility_outlined
+                                              : Icons.visibility_off_outlined,
+                                          size: 20.sp,
+                                          color: AppColors.loginInputIcon,
+                                        ),
+                                      ),
+                                    ),
+                                    AppSpacing.verticalMd,
+                                    _RegisterTextField(
+                                      fieldKey: const Key(
+                                        'register_confirm_password_field',
+                                      ),
+                                      controller: _confirmPasswordController,
+                                      focusNode: _confirmPasswordFocusNode,
+                                      hintText: l10n.confirmPasswordHint,
+                                      prefixIcon: Icons.lock_outline_rounded,
+                                      obscureText: state.obscureConfirmPassword,
+                                      textInputAction: TextInputAction.done,
+                                      autofillHints: const <String>[
+                                        AutofillHints.newPassword,
+                                      ],
+                                      errorText: confirmPasswordError,
+                                      enabled: !state.isSubmitting,
+                                      onChanged: (String value) =>
+                                          context.read<RegisterBloc>().add(
+                                            RegisterConfirmPasswordChanged(
+                                              value,
+                                            ),
+                                          ),
+                                      onSubmitted: (_) => context
+                                          .read<RegisterBloc>()
+                                          .add(const RegisterSubmitted()),
+                                      suffixIcon: IconButton(
+                                        key: const Key(
+                                          'register_confirm_password_visibility_button',
+                                        ),
+                                        onPressed: state.isSubmitting
+                                            ? null
+                                            : () => context
+                                                  .read<RegisterBloc>()
+                                                  .add(
+                                                    const RegisterConfirmPasswordVisibilityToggled(),
+                                                  ),
+                                        icon: Icon(
+                                          state.obscureConfirmPassword
                                               ? Icons.visibility_outlined
                                               : Icons.visibility_off_outlined,
                                           size: 20.sp,
@@ -455,7 +552,57 @@ class _RegisterViewState extends State<_RegisterView> {
                                         ),
                                       ),
                                     ],
-                                    SizedBox(height: 22.h),
+                                    if (state.status ==
+                                            RegisterStatus.failure &&
+                                        state.failureReason !=
+                                            null) ...<Widget>[
+                                      SizedBox(height: 12.h),
+                                      Container(
+                                        key: const Key('register_error_banner'),
+                                        width: double.infinity,
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: 14.w,
+                                          vertical: 10.h,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.error.withValues(
+                                            alpha: 0.08,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            12.r,
+                                          ),
+                                          border: Border.all(
+                                            color: AppColors.error.withValues(
+                                              alpha: 0.45,
+                                            ),
+                                          ),
+                                        ),
+                                        child: Row(
+                                          children: <Widget>[
+                                            Icon(
+                                              Icons.error_outline_rounded,
+                                              size: 18.sp,
+                                              color: AppColors.error,
+                                            ),
+                                            AppSpacing.horizontalSm,
+                                            Expanded(
+                                              child: Text(
+                                                _resolveFailureMessage(
+                                                  l10n,
+                                                  state.failureReason!,
+                                                ),
+                                                style: TextStyle(
+                                                  color: AppColors.error,
+                                                  fontSize: 13.sp,
+                                                  fontWeight: FontWeight.w500,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                    SizedBox(height: 20.h),
                                     SizedBox(
                                       width: double.infinity,
                                       height: 54.h,

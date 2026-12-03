@@ -12,6 +12,7 @@ import 'package:jatra_nova/core/localization/locale_bloc.dart';
 import 'package:jatra_nova/core/localization/locale_state.dart';
 import 'package:jatra_nova/core/route/route_config.dart';
 import 'package:jatra_nova/core/theme/app_colors.dart';
+import 'package:jatra_nova/features/booking/domain/entities/booking_route_args.dart';
 import 'package:jatra_nova/features/search/domain/entities/search_criteria.dart';
 import 'package:jatra_nova/features/search/domain/entities/search_filter_options.dart';
 import 'package:jatra_nova/features/search/domain/entities/search_result_item.dart';
@@ -268,6 +269,7 @@ class _SearchResultsView extends StatelessWidget {
                           child: _buildBody(
                             context: context,
                             state: state,
+                            activeCriteria: activeCriteria,
                             l10n: l10n,
                             theme: theme,
                             colorScheme: colorScheme,
@@ -292,6 +294,7 @@ class _SearchResultsView extends StatelessWidget {
   Widget _buildBody({
     required BuildContext context,
     required SearchResultsState state,
+    required SearchCriteria activeCriteria,
     required AppLocalizations l10n,
     required ThemeData theme,
     required ColorScheme colorScheme,
@@ -445,14 +448,24 @@ class _SearchResultsView extends StatelessWidget {
                   _formatDuration(l10n, d, localeCode),
               localeCode: localeCode,
               onTap: () {
-                ScaffoldMessenger.of(context)
-                  ..hideCurrentSnackBar()
-                  ..showSnackBar(
-                    SnackBar(
-                      content: Text(l10n.busDetailsPendingNotice),
-                      behavior: SnackBarBehavior.floating,
+                if (item.isConnecting && item.legs.length >= 2) {
+                  context.push(
+                    RoutePath.connectionDetails,
+                    extra: ConnectionDetailsArgs(
+                      leg1TripId: item.legs[0].tripId,
+                      leg2TripId: item.legs[1].tripId,
+                      criteria: activeCriteria,
                     ),
                   );
+                } else {
+                  context.push(
+                    RoutePath.busDetails,
+                    extra: BusDetailsArgs(
+                      tripId: item.legs.first.tripId,
+                      criteria: activeCriteria,
+                    ),
+                  );
+                }
               },
             );
           },
@@ -667,6 +680,7 @@ class _SearchResultCard extends StatelessWidget {
     };
 
     return Material(
+      key: Key('search_result_card_${item.id}'),
       color: isDark ? colorScheme.surfaceContainerHigh : AppColors.white,
       borderRadius: BorderRadius.circular(18.r),
       elevation: isDark ? 0 : 2,

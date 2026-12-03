@@ -19,9 +19,47 @@ void main() {
       expect(service.onboardingCompleted, isFalse);
       expect(service.selectedLanguage, AppConstants.defaultLanguageCode);
       expect(service.banglaNumeralsEnabled, isFalse);
+      expect(service.themeMode, 'light');
+      expect(service.notifBookingUpdatesEnabled, isTrue);
+      expect(service.notifJourneyAlertsEnabled, isTrue);
+      expect(service.notifTicketExchangeUpdatesEnabled, isTrue);
       expect(service.sessionUserId, isNull);
       expect(service.rememberMe, isFalse);
     });
+
+    test(
+      'persists notification preferences and preserves them on clearSession',
+      () async {
+        await service.setOnboardingCompleted(true);
+        await service.setSelectedLanguage('bn');
+        await service.setThemeMode('dark');
+        await service.setNotifBookingUpdatesEnabled(false);
+        await service.setNotifJourneyAlertsEnabled(false);
+        await service.setNotifTicketExchangeUpdatesEnabled(false);
+        await service.savePersistentSession(userId: 'user-123');
+
+        expect(prefs.getBool(PreferenceKeys.notifBookingUpdates), isFalse);
+        expect(prefs.getBool(PreferenceKeys.notifJourneyAlerts), isFalse);
+        expect(
+          prefs.getBool(PreferenceKeys.notifTicketExchangeUpdates),
+          isFalse,
+        );
+        expect(service.notifBookingUpdatesEnabled, isFalse);
+        expect(service.notifJourneyAlertsEnabled, isFalse);
+        expect(service.notifTicketExchangeUpdatesEnabled, isFalse);
+
+        await service.clearSession();
+
+        expect(service.sessionUserId, isNull);
+        expect(service.rememberMe, isFalse);
+        expect(service.onboardingCompleted, isTrue);
+        expect(service.selectedLanguage, 'bn');
+        expect(service.themeMode, 'dark');
+        expect(service.notifBookingUpdatesEnabled, isFalse);
+        expect(service.notifJourneyAlertsEnabled, isFalse);
+        expect(service.notifTicketExchangeUpdatesEnabled, isFalse);
+      },
+    );
 
     test('persists onboarding, language, and bangla numerals keys', () async {
       await service.setOnboardingCompleted(true);

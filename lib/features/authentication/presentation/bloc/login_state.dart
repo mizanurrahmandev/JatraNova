@@ -1,62 +1,86 @@
 import 'package:equatable/equatable.dart';
+import 'package:jatra_nova/features/authentication/domain/entities/user_entity.dart';
 
-enum LoginEmailError { required, invalid }
+enum LoginIdentifierError { required, invalid }
 
 enum LoginPasswordError { required }
 
-enum LoginStatus { idle, submitting, unimplementedNotice }
+enum LoginFailureReason { invalidCredentials, unexpected }
+
+enum LoginStatus { idle, submitting, success, failure }
 
 class LoginState extends Equatable {
   const LoginState({
-    this.email = '',
-    this.password = '',
+    this.identifier = '',
+    this.hasPassword = false,
     this.obscurePassword = true,
+    this.rememberMe = false,
     this.showValidationErrors = false,
-    this.emailError,
+    this.identifierError,
     this.passwordError,
+    this.failureReason,
+    this.authenticatedUser,
     this.status = LoginStatus.idle,
   });
 
-  final String email;
-  final String password;
+  final String identifier;
+  final bool hasPassword;
   final bool obscurePassword;
+  final bool rememberMe;
   final bool showValidationErrors;
-  final LoginEmailError? emailError;
+  final LoginIdentifierError? identifierError;
   final LoginPasswordError? passwordError;
+  final LoginFailureReason? failureReason;
+  final UserEntity? authenticatedUser;
   final LoginStatus status;
 
   bool get isSubmitting => status == LoginStatus.submitting;
 
   LoginState copyWith({
-    String? email,
-    String? password,
+    String? identifier,
+    bool? hasPassword,
     bool? obscurePassword,
+    bool? rememberMe,
     bool? showValidationErrors,
-    LoginEmailError? Function()? emailError,
+    LoginIdentifierError? Function()? identifierError,
     LoginPasswordError? Function()? passwordError,
+    LoginFailureReason? Function()? failureReason,
+    UserEntity? Function()? authenticatedUser,
     LoginStatus? status,
   }) {
     return LoginState(
-      email: email ?? this.email,
-      password: password ?? this.password,
+      identifier: identifier ?? this.identifier,
+      hasPassword: hasPassword ?? this.hasPassword,
       obscurePassword: obscurePassword ?? this.obscurePassword,
+      rememberMe: rememberMe ?? this.rememberMe,
       showValidationErrors: showValidationErrors ?? this.showValidationErrors,
-      emailError: emailError != null ? emailError() : this.emailError,
+      identifierError: identifierError != null
+          ? identifierError()
+          : this.identifierError,
       passwordError: passwordError != null
           ? passwordError()
           : this.passwordError,
+      failureReason: failureReason != null
+          ? failureReason()
+          : this.failureReason,
+      authenticatedUser: authenticatedUser != null
+          ? authenticatedUser()
+          : this.authenticatedUser,
       status: status ?? this.status,
     );
   }
 
   @override
   List<Object?> get props => <Object?>[
-    email,
-    password,
+    identifier,
+    hasPassword,
     obscurePassword,
+    rememberMe,
     showValidationErrors,
-    emailError,
+    identifierError,
     passwordError,
+    failureReason,
+    authenticatedUser,
     status,
   ];
 }

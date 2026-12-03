@@ -21,12 +21,12 @@ of this document.
 * BLoC only; feature-first Clean Architecture.
 * English and Bangla localization; English default on first launch.
 * Guest and signed-in flows.
-* Bus search, direct booking, same-operator two-leg connecting
+* Home-integrated Bus Search (with separate Search Results screen), direct booking, same-operator two-leg connecting
 booking.
 * Local demo payment, E-Ticket QR and Download Ticket.
-* Guest exact Ticket Number lookup; signed-in My Tickets.
+* Guest Ticket Lookup (Ticket Number + Mobile Number); signed-in My Tickets.
 * Saved Friends/Family profiles for signed-in multi-passenger booking.
-* Ticket Exchange demo, local notifications, profile/settings.
+* Ticket Exchange demo, local notifications, Profile & app preferences (Light/Dark/System theme, English/Bangla language).
 * Simulated journey progress from local data.
 
 ### Excluded
@@ -71,12 +71,13 @@ Localization                        `flutter\_localizations` + `intl`
 
 Responsive UI                       `flutter\_screenutil`
 
-QR                                  `qr\_flutter`
+QR                                  `qr\_flutter` *(deferred to E-Ticket UI phase; not yet in `pubspec.yaml`)*
 
 IDs                                 `uuid`
 
-Preferences                         `shared\_preferences` for
-non-sensitive preferences only
+Preferences & Checkout Draft        `shared\_preferences` for non-sensitive preferences, session pointers, AND persistent Booking Draft JSON + Guest Session ID (`Phase 2.4C Decision 1`, unencrypted demo limitation for draft PII; never store passwords/hashes or encryption keys)
+
+Security & Encrypted QR Tokens      `crypto` (`3.0.8`, `SHA-256` verification digest); **`cryptography`** (`^2.9.0`, `AES-256-GCM`) and **`flutter\_secure\_storage`** (`^11.2.0`, secure key storage with `AndroidOptions(resetOnError: false, migrateWithBackup: false)`) installed in `pubspec.yaml` (`Phase 2.4C Decision 6`, Step 2A; `android:allowBackup="false"` in `AndroidManifest.xml` per `Decision 7`; `AGENTS.md` aligned); SQLite **Schema `v3`** (`migration_v3.dart`, nullable `encrypted_token` and `key_version` on `ticket_qr_tokens`) **implemented** in Step 2B; Step 2C QR security services (`IQrTokenGenerator`, `IQrMasterKeyStore`, `IQrTokenCipher`, `IQrTokenService`) **implemented** in `lib/features/tickets/` and verified via unit + in-memory SQLite + mock secure-storage tests. **Booking confirmation, ticket issuance (`ticket_qr_tokens` row persistence), QR display UI, PDF export, and physical-device Android Keystore restart verification remain pending.**
 
 Tests                               `flutter\_test`, `bloc\_test`,
 `mocktail`, `sqflite\_common\_ffi`
@@ -178,49 +179,101 @@ account-only feature.
 * Do not force login during an otherwise permitted guest ticket
 purchase.
 
-## 7\. Permission Matrix
+## 7\. Permission Matrix and Navigation Architecture
+
+### Bottom Navigation & Home-Integrated Search
+
+* Bottom Navigation contains exactly **three** items for both Guest and signed-in users: **Home**, **My Tickets**, and **Profile**.
+* **Search** is removed from Bottom Navigation and there is no separate Search landing screen; the Bus Search form (Origin, Destination, Journey Date, Passenger Count, Search Buses action) is integrated into the **Home Screen** using the existing `SearchBloc` and data sources without duplication.
+* Location selection may use an existing dedicated selection screen, modal, or bottom sheet; **Search Results** remains a separate screen.
+* Home retains Popular Routes, Popular Buses, Available Seats, Connecting Journey, and Ticket Exchange content.
+* **My Tickets** and **Profile** are **public routes** at the navigation level (never replace `Profile` with `Login` for guests). Account-dependent actions inside them enforce authentication individually and preserve guest app preferences across login and logout.
 
 Capability                                         Guest   Signed-in
 
 \---
 
-Home, search, results and bus details                Yes         Yes
+Home-integrated search, results and bus details      Yes         Yes
 Seat selection                                       Yes         Yes
 Buy ticket with demo payment                         Yes         Yes
 Enter passenger details manually                     Yes         Yes
 Purchase confirmation                                Yes         Yes
-Exact Ticket Number lookup                           Yes         Yes
-My Tickets list/history                               No         Yes
-Profile management                                    No         Yes
-Saved Friends/Family                                  No         Yes
-Ticket Exchange                                       No         Yes
+My Tickets navigation & Guest Ticket Lookup (Ticket Number + Mobile Number) Yes Yes
+Signed-in My Tickets list/history                     No         Yes
+Profile navigation & app preferences (Theme, Language, Notification Preferences, Help, About, Legal, Login/Register) Yes Yes
+Personal Information, Saved Passengers & Account Management No   Yes
+Ticket Exchange actions                               No         Yes
 Account notification inbox                            No         Yes
-Other account-only features               Login required         Yes
+Other account-only actions                Login required         Yes
 
-Guest lookup must return only the exact matching ticket, never a
-browsable ticket list or complete history.
+Guest Ticket Lookup must require **both** trimmed Ticket Number and normalized Bangladesh Mobile Number (`AuthInputNormalizer`) matching the same ticket record, must return only that valid matching ticket's details, E-Ticket, and QR Code, must never expose another passenger's ticket by Ticket Number alone, must never reveal whether a ticket exists when lookup fails, and must never expose a browsable ticket list or history.
 
-## 8\. Booking and Passenger Rules
+## 8\. Booking and Passenger Rules (`BK-01`–`BK-05`)
 
-### Signed-in
+* **Implementation Status (`Phase 2.4`):** Booking decisions `BK-01`–`BK-05` and Phase 2.4C Checkout/Payment/QR decisions (**Decisions 1–8**) are **approved**; Phase 2.4A Step 1 (Trip Details, Connection Details, and Transactional Seat Hold Domain & Data layers), Phase 2.4B Step 1 (Bus Details, Connection Details, Hybrid Seat Layout Engine, Seat Selection BLoC/UI, and Home/Search/Route integration), Phase 2.4C Step 2A (security dependencies + `android:allowBackup="false"` + `AGENTS.md` alignment), Phase 2.4C Step 2B (SQLite Schema `v3` adding nullable `encrypted_token` and `key_version` to `ticket_qr_tokens`, leaving `tickets` unmodified), Phase 2.4C Step 2C (QR token security services under `lib/features/tickets/`), and Phase 2.4C Step 2D (persistent Guest Session ID via `IGuestSessionStore` + `BookingHoldOwnerProviderImpl`, JSON `SharedPreferences` Booking Draft persistence via `IBookingDraftRepository`, atomic SQLite hold-validated draft restoration via `IRestoreBookingDraftUsecase`, and Auth-to-Guest transition foundation via `IHandleBookingAuthToGuestTransitionUsecase`) are **implemented**. Passenger Information UI, Booking Review UI, Demo Payment UI/transaction, booking confirmation & atomic ticket issuance, E-Ticket Viewer/QR/PDF UI, and physical-device Keystore restart verification remain **pending**.
 
-* Prefill Passenger 1 with the signed-in user's profile.
-* Editing booking-time passenger details must not silently update the
-saved profile.
+### Seat Count & Infants (`BK-01`)
+
+* `PassengerBreakdown.seatCount` includes **adults + children only** (range `1..4`, max `4` seat-occupying passengers).
+* Infants (`infantsRequireSeat = false`) remain separately represented in Search (`PassengerBreakdown.infants`) and Booking summaries, do not occupy seats, do not receive Passenger Forms or E-Tickets, and do not create `booking_passengers` rows.
+* Home Search displays seat-occupying passenger count separately from accompanying infant count; Booking passenger form count and selected seat count must always remain consistent.
+
+### Signed-in (`BK-02`)
+
+* Prefill Passenger 1 (`passenger_group_index = 1`) from the signed-in user's profile (`IGetUserByIdUsecase` + `UserEntity`: `fullName`, `mobile`, optional `email`) with **all three fields read-only** during booking (`saved_passenger_id = NULL`).
+* Do not duplicate account-holder information as a Saved Passenger (`SP-03`).
 * One account holder is one passenger by default.
-* Each additional seat requires a separate saved Friend/Family
-passenger profile.
-* Each seat maps to exactly one passenger and that passenger's own
-details.
-* Never duplicate the account holder's profile into additional
-passenger records.
+* Each additional seat (`2..seatCount`) requires a separate saved Friend/Family passenger profile (`saved_passengers` via `IGetSavedPassengersUsecase`); never select the same saved passenger for multiple seats in one booking.
+* Each seat maps to exactly one passenger and that passenger's own details.
+* `booking_passengers` stores independent booking-time snapshots (`passenger_name`, `passenger_mobile`, `passenger_email`) with `saved_passenger_id` (`ON DELETE SET NULL`), so later Edit Profile updates or Saved Passenger edits/deletions never modify previously created bookings or tickets.
 
-### Guest
+### Saved Passengers (`features/saved_passengers/`, `SP-01`–`SP-07`)
 
-* Guest can purchase without login or account creation.
-* Guest enters details manually for each selected seat.
-* After successful demo payment, show ticket and unique Ticket Number;
-explain Find My Ticket.
+* **Implementation Status (`Phase 2.3`):** Database `v2` migration (`migration_v2.dart`), Saved Passengers Domain & Data layers (`features/saved_passengers/{domain,data}` + DI), Saved Passengers BLoC (`SavedPassengersBloc`), Saved Passengers UI (`SavedPassengersPage`, `AddSavedPassengerPage`, `EditSavedPassengerPage`), English/Bangla localization keys, and Profile navigation integration are **implemented**; Booking integration remains **planned** for a subsequent phase.
+* Saved Passengers are Friends/Family profiles owned by an
+authenticated account; they are never login accounts.
+* Only authenticated users can create, view, edit, or delete their own
+saved passengers. Every `SELECT`, `UPDATE`, and `DELETE` must enforce
+`user_id` ownership; guests receive `LoginRequiredDialog` or login
+redirect.
+* **Name rules (`SP-01`):** `full_name` is required (trimmed).
+`display_name` is optional in the UI; when left blank, derive it from
+the trimmed `full_name` while keeping SQLite `display_name` `NOT NULL`.
+Custom `display_name` values are preserved separately from `full_name`.
+* **Mobile & email validation (`SP-02`, `SP-03`):** Normalize
+Bangladesh mobile numbers and optional emails via `AuthInputNormalizer`
+before checking or persisting. Enforce in domain/repository (not UI-only)
+that: (a) a user cannot save two passengers with the same canonical
+mobile number (`FailureType.conflict` with localized message), and
+(b) a signed-in user cannot save their own account `users.mobile`
+canonical number as a Saved Passenger (validation/conflict failure).
+* **Relationship (`SP-05`):** Optional relationship field uses localized
+selectable options backed by stable keys (`parent`, `spouse`, `friend`,
+`child`, `sibling`, `other`)—never store localized labels in SQLite.
+`other` does not require an additional free-text input unless approved by
+a future decision.
+* **No cap (`SP-06`):** Do not impose an arbitrary limit on the number of
+saved passengers per user in UI, BLoC, repository, or SQLite.
+* **Seed policy (`SP-07`):** Do not pre-seed `saved_passengers` records
+for `user_rahim`, `user_karim`, or other demo accounts; fresh installs
+must show the genuine empty state.
+
+### Guest, Mid-Checkout Session Expiry & Booking Drafts (`BK-03`–`BK-05`, `Phase 2.4C Decisions 1–4`)
+
+* Guest can purchase without login or account creation and must never see or access Saved Passengers.
+* Guest enters details manually for each seat-occupying passenger (`adults + children`, max `4`); every passenger requires a separate Full Name and valid canonical Bangladesh mobile number (`AuthInputNormalizer`), plus optional Email.
+* Multiple passengers within the same Guest Booking **may share** the same canonical Bangladesh mobile number (`BK-03`); do not enforce cross-passenger mobile uniqueness or database uniqueness constraints on guest passenger mobiles.
+* Every guest passenger still receives a separate seat, independent `booking_passengers` snapshot, Master E-Ticket (`holder_mobile`), and opaque encrypted QR token.
+* After successful demo payment, show ticket(s) and unique Ticket Number(s); explain Guest Ticket Lookup in My Tickets (Ticket Number + Mobile Number).
+* **Mid-Checkout Session Expiry / Logout (Decision 2 — Switch to Guest):** If an authenticated user logs out or their session expires during checkout, do **not** convert `hold_user_id` holds directly into `hold_session_id` holds. Attempt to release the authenticated holds (falling back safely if release fails, since SQLite lazy expiry reclaims stale holds after 5 minutes); create or restore the persistent Guest Session ID; preserve journey and entered passenger draft info; clear previous seat selections; and require fresh seat selection and new guest-owned holds before confirmation (`bookings.user_id = NULL`).
+
+### Seat Holds, Persistent Booking Drafts & Demo Payment (`BK-04`, `BK-05`, `Phase 2.4C Decisions 1, 3, 4`)
+
+* Selected seats receive a 5-minute (`300,000 ms`) hold persisted in `trip_seats` (`hold_user_id` for signed-in OR `hold_session_id` for guests, never both) using lazy expiry (`hold_expiry < nowUtcMs`). SQLite is the authoritative source of truth for availability, ownership, and expiry.
+* Navigating backward within Booking steps preserves the remaining countdown from `hold_expiry` without resetting the 5-minute timer (`BK-04`); Connecting Journey holds cover both legs consistently.
+* **Persistent Booking Draft (`Decision 1` — `SharedPreferences` JSON):** Persist the Booking Draft as JSON (journey type, trip IDs, passenger breakdown, selected seats, passenger info) and persist the Guest Session ID in `shared_preferences` so active guest holds remain recognizable after app restart. On restoration, validate owner and every hold against SQLite; expired/invalid holds preserve passenger info while blocking reuse and requiring new seat selection. Clear draft data after successful confirmation or explicit checkout abandonment. **Demo Limitation:** `shared_preferences` is unencrypted storage (passenger PII at rest is a demo limitation; never store encryption keys or cryptographic secrets in `shared_preferences`).
+* **Demo Payment UI (`Decision 3`):** Support `Mobile Banking`, `Card`, and `Demo Cash`, an explicit `Demo Simulation Outcome` selector (`Success` [default], `Failed`, `Cancelled`), and `Confirm Demo Payment` + `Cancel Payment` actions. Enforce `idempotency_key` + fingerprint validation (`booking_id`, `amount_minor`, `method`, `booking_type`, `user_id`); prevent duplicate `success` payments; never issue tickets on `failed` or `cancelled`.
+* **Atomic 10-Step Confirmation Transaction (`Decision 4`):** Never create a confirmed `bookings` or `demo_payments` record merely because a draft exists. On `Success`, execute one atomic `db.transaction`: (1) revalidate active seat holds & caller ownership (only currently `'held'` seats owned by this caller; never `'available'`, expired, or foreign seats), (2) create `bookings`, (3) create `booking_legs`, (4) create `booking_passengers` snapshots, (5) persist `demo_payments` (`success`), (6) mark `trip_seats` `'booked'`, (7) create `tickets`, (8) create `ticket_legs` (2 legs for connecting), (9) create encrypted `ticket_qr_tokens`, and (10) create `notifications` (authenticated users only). Roll back entirely if any step fails. DB ticket/QR records are created at confirmation; E-Ticket Viewer, QR display UI, and PDF download belong to a subsequent UI phase (passenger-side QR scanning is not required).
 
 ### Connecting journey
 
@@ -234,20 +287,18 @@ explain Find My Ticket.
 * One combined review and one demo payment.
 * Keep each leg's trip, seat, departure and arrival details distinct.
 
-## 9\. Ticket, QR and Download
+## 9\. Ticket, QR and Download (`Phase 2.4C Decisions 5 & 8`)
 
 * Generate a unique Ticket Number per passenger ticket.
-* QR contains an opaque collision-resistant token only; never
-passenger PII.
-* Display relevant passenger, route, leg, seat, schedule, booking
-reference and ticket status.
-* Provide a visible **Download Ticket** action.
-* Downloaded file must contain both QR code and ticket details; no
-QR-only download as the sole option.
+* **Encrypted QR Raw Token Architecture (`Decision 5`):** Generate a cryptographically secure random opaque token; persist its `SHA-256` digest in `token_hash` for verification; encrypt the raw token using authenticated encryption (`AES-256-GCM`) with encryption keys kept strictly in secure key storage (never in SQLite or `shared_preferences`). Recover the exact same raw token after app restart without silently generating replacement tokens if key lookup or decryption fails.
+* **SQLite Schema `v3` & Step 2C Security Services (`Decisions 5 & 8`, Implemented):** Nullable `encrypted_token TEXT NULL` and `key_version INTEGER NULL` columns are active on `ticket_qr_tokens` via `migration_v3.dart` (`token_hash` remains on `ticket_qr_tokens`; `tickets` was not modified), keeping legacy hash-only rows `NULL` without placeholder tokens. `IQrTokenGenerator` (32-byte `Random.secure()`, 43-char unpadded URL-safe Base64, lowercase 64-hex `SHA-256`), `IQrTokenCipher` (`AesGcm.with256bits()`, 12-byte nonce, 16-byte MAC, AAD `jatranova.qr.v1|ticket:<ticketId>|key:<keyVersion>`), `IQrMasterKeyStore` (`flutter_secure_storage` with `AndroidOptions(resetOnError: false, migrateWithBackup: false)`, fail-closed missing-key/dependency checks), and `IQrTokenService` (`generateAndEncrypt`, `recoverAndVerify`) are implemented in `lib/features/tickets/`. Booking confirmation, atomic ticket/QR DB persistence, QR display UI, PDF export, and physical-device restart verification remain **pending**.
+* QR payload encodes only the opaque raw token — **never** passenger name, mobile number, ticket number, database UUID, or `token_hash`. Local encryption does not provide cross-device or backend verification.
+* Display relevant passenger, route, leg, seat, schedule, booking reference and ticket status.
+* Provide a visible **Download Ticket** action *(future UI phase)*.
+* Downloaded file must contain both QR code and ticket details; no QR-only download as the sole option.
 * Keep download local to the device.
 * Obtain approval before adding an unapproved PDF/export package.
-* Ticket Exchange must revoke the old QR and issue a new token
-atomically.
+* Ticket Exchange must revoke the old QR and issue a new encrypted token atomically.
 
 ## 10\. Ticket Exchange
 
@@ -274,12 +325,12 @@ relevant.
 ## 12\. Persistence and Database
 
 * SQLite (`sqflite`, not Drift) is the source of truth for local business records, following the approved 20-table schema in `JatraNova_Database_Design.md` and `JatraNova_Decision_Log.md`.
-* Use versioned schema and sequential migrations; enable `PRAGMA foreign_keys = ON` on every connection.
+* Use versioned schema and sequential migrations; enable `PRAGMA foreign_keys = ON` on every connection. `databaseVersion = 3` is currently **active** (`migration_v1.dart`, `migration_v2.dart` adding `uidx_saved_passengers_user_mobile`, and **implemented** `migration_v3.dart` adding nullable `encrypted_token` and `key_version` to `ticket_qr_tokens` while leaving `tickets` and existing `token_hash` data untouched), and Step 2C QR token security services are **implemented** (`IQrTokenService` does not insert DB rows directly). Booking confirmation, atomic ticket/QR persistence, E-Ticket QR UI, PDF export, and physical-device Keystore restart verification remain **pending**.
 * Store all monetary values as integer poisha (`*_minor INTEGER`, 100 poisha = ৳1) and all SQLite timestamps as UTC epoch milliseconds (`INTEGER`); the Domain Layer uses Dart `DateTime`.
 * Use parameterized queries and `db.transaction` for seat holds, booking confirmation, demo payment, per-leg validation, cancellation, and Ticket Exchange.
 * `bookings.booking_status` (`pending_payment`, `payment_failed`, `payment_cancelled`, `confirmed`, `cancelled`, `partially_cancelled`) and `bookings.payment_status` (`pending`, `paid`, `partially_refunded_demo`, `refunded_demo`) remain separate from `demo_payments.status` (`pending`, `success`, `failed`, `cancelled`) and `ticket_cancellations.refund_status` (`refund_pending_demo`, `refund_completed_demo`, `no_refund_applicable`).
 * Never reseed over user-created bookings, tickets, saved passengers or preferences.
-* `shared_preferences` is the sole store for preferences (`onboarding_completed`, `selected_language`, `bangla_numerals_enabled`) and demo session pointers (`session_user_id`, `remember_me`), never passwords/credential hashes; do not create an `app_preferences` SQLite table.
+* `shared_preferences` stores preferences (`onboarding_completed`, `selected_language`, `bangla_numerals_enabled`), demo session pointers (`session_user_id`, `remember_me`), and persistent Booking Draft JSON + Guest Session ID (`Phase 2.4C Decision 1`, unencrypted demo limitation); **never** store passwords, credential hashes, encryption keys, or cryptographic secrets in `shared_preferences` or SQLite; do not create an `app_preferences` SQLite table. `android:allowBackup="false"` (`Decision 7`) is configured in `AndroidManifest.xml`, and the app must not rely on OS backup or cross-device recovery for local drafts/DB/QR keys.
 
 ## 13\. Localization and UI
 
@@ -287,7 +338,8 @@ relevant.
 * Confirm the design reference dimensions from the approved UI design; if they are not specified, ask for approval instead of assuming a design size.
 * Use Flutter adaptive layout tools such as `LayoutBuilder`, `MediaQuery` and `SafeArea` where needed; ScreenUtil does not replace adaptive layout decisions. Verify layouts on compact, standard and large screens, with English and Bangla text, larger system text settings and keyboard visibility. Fix overflow, clipping and inaccessible controls.
 * English default on first launch; Bangla selectable and persisted.
-* All UI strings use localization resources.
+* Support **Light**, **Dark**, and **System** theme preferences in Profile, persisted across guest and authenticated sessions.
+* All UI strings use localization resources (both English and Bangla).
 * Format BDT consistently.
 * Bus cards show available seats, never ratings.
 * Show only facilities present in demo data.
@@ -300,13 +352,14 @@ and navigation.
 
 * Validate inputs at presentation and domain boundaries.
 * Convert database exceptions into user-friendly failures.
-* Prevent duplicate booking/payment confirmation.
-* Revalidate seats transactionally to prevent double allocation.
-* Enforce ownership checks for saved passengers, profile, tickets and
-notifications.
-* Guest ticket lookup is exact-match only.
-* Never log or encode passenger PII in QR payloads.
-* Do not present local demo authentication as production security.
+* Prevent duplicate booking/payment confirmation; reject idempotency fingerprint mismatches (`FailureType.conflict`).
+* Revalidate seats transactionally to prevent double allocation: only actively `'held'` seats owned by the current checkout owner are eligible for confirmation (reject expired, `'available'`, `'booked'`, `'blocked'`, or foreign-owned seats).
+* Fail safely (never crash or silently regenerate a replacement token/key) when QR encryption keys are missing on read, authentication tags/ciphertexts are corrupted, `key_version` is unsupported, or decrypted token/`token_hash` disagrees; exclude `revoked` tokens from active retrieval.
+* Never log raw QR tokens, encryption keys, plaintext QR payloads, or sensitive cryptographic material.
+* Enforce ownership checks for saved passengers, profile, tickets and notifications.
+* Guest ticket lookup requires both trimmed Ticket Number and normalized BD Mobile Number matching the same ticket record, and must not reveal ticket existence on failure.
+* Never log or encode passenger PII, ticket number, DB UUID, or `token_hash` in QR payloads.
+* Do not present local demo authentication, offline QR encryption, or disabled OS backup as production/cross-device security.
 
 ## 15\. Performance and Reliability
 
@@ -325,6 +378,7 @@ migrations.
 * Use-case validation and business rules.
 * Guest/signed-in access.
 * Profile autofill and multi-passenger mapping.
+* Saved Passenger validation (`full_name` required, `display_name` derivation, stable relationship keys, duplicate canonical mobile conflict, own-mobile rejection, no user cap).
 * Connecting journey invariants.
 * Ticket Number generation and exact lookup.
 * Ticket Exchange transitions and revenue split.
@@ -334,24 +388,24 @@ migrations.
 * Loading/success/empty/error transitions.
 * Session restore and Guest Home routing.
 * Booking and demo payment outcomes.
-* Guest ticket lookup.
+* Guest ticket lookup (Ticket Number + Mobile Number).
 * Saved passenger selection.
 * Ticket Exchange flow.
 
 ### Database
 
-* Schema and migrations; foreign keys and unique indexes.
+* Schema and migrations (`v1` and implemented `v2` `uidx_saved_passengers_user_mobile` pre-check failure + uniqueness enforcement); foreign keys and unique indexes.
 * Seat collision and transaction rollback.
 * Ticket/QR creation and old-token revocation.
-* Exact Ticket Number lookup.
+* Guest ticket lookup (Ticket Number + Mobile Number).
 * Guest cannot browse ticket history.
-* Saved passenger ownership constraints.
+* Saved passenger ownership constraints, empty seed verification, and `ON DELETE SET NULL` snapshot preservation on `booking_passengers`.
 
 ### Widget/integration
 
 * First launch versus returning launch.
 * Guest purchase without login.
-* Guest can retrieve only the matching ticket.
+* Guest can retrieve only the matching ticket using Ticket Number + Mobile Number.
 * Signed-in passenger autofill.
 * Additional seats require distinct Friend/Family records.
 * Downloaded ticket includes QR and ticket details.
@@ -379,6 +433,6 @@ invent policy values.
 ## 18\. Remaining Unresolved Decisions --- Do Not Guess
 
 * Credential-storage hashing implementation details (`PD-T06`, e.g., salted SHA-256 confirmation for Phase 3 Auth).
-* Abandoned `pending_payment` / `payment_failed` / `payment_cancelled` draft expiry handling (`R-01`), multi-seat cancellation UX & demo refund completion trigger (`R-02`), `bookings.payment_status` behavior on `0%` (`no_refund_applicable`) cancellation, back-navigation hold timer (`R-03`), `Find My Ticket` display for `revoked_exchanged` (`R-04`), guest cancellation (`R-06`), and post-exchange receiver ticket cancellation eligibility.
+* Multi-seat cancellation UX & demo refund completion trigger (`R-02`), `bookings.payment_status` behavior on `0%` (`no_refund_applicable`) cancellation, `Find My Ticket` display for `revoked_exchanged` (`R-04`), guest cancellation (`R-06`), and post-exchange receiver ticket cancellation eligibility. *(Seat hold duration & back-nav timer [`BK-04` / `R-03`] and expired hold draft handling [`BK-05` / `R-01`] are resolved and approved.)*
 * PDF/export package deferral (`pdf`, `path_provider`, `share_plus`) until Phase 7.
 

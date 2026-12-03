@@ -1,27 +1,34 @@
 import 'package:jatra_nova/core/database/db_tables.dart';
+import 'package:jatra_nova/features/authentication/data/models/user_model.dart';
+import 'package:jatra_nova/features/authentication/data/services/salted_sha256_password_hasher.dart';
+import 'package:jatra_nova/features/authentication/domain/services/i_password_hasher.dart';
 import 'package:sqflite/sqflite.dart';
 
 /// Idempotent database seed helper for deterministic local reference data.
 ///
 /// Essential reference data (`stops`, `routes`, `connection_rules`) is kept
 /// strictly separated from optional demo catalog data (`bus_operators`, `trips`,
-/// `trip_seats`). User accounts (`users`, pending Phase 3 `PD-T06` credential
-/// hashing), bookings, payments, tickets, QR tokens, and exchange records are
-/// intentionally omitted in Phase 2.
+/// `trip_seats`, and demo `users`). Bookings, payments, tickets, QR tokens, and
+/// exchange records are not seeded here.
 abstract final class SeedData {
-  /// Seeds essential reference data and optional demo catalog data on an active
-  /// [DatabaseExecutor] (for example inside `onCreate` or an explicit
-  /// transaction).
+  /// Seeds essential reference data and optional demo catalog data (including
+  /// demo passenger accounts) on an active [DatabaseExecutor] (for example
+  /// inside `onCreate` or an explicit transaction).
   static Future<void> seed(
     DatabaseExecutor executor, {
     int? nowUtcMs,
     bool includeDemoCatalog = true,
+    IPasswordHasher? passwordHasher,
   }) async {
     final anchorUtcMs =
         nowUtcMs ?? DateTime.now().toUtc().millisecondsSinceEpoch;
     await seedReferenceData(executor);
     if (includeDemoCatalog) {
-      await seedDemoCatalog(executor, nowUtcMs: anchorUtcMs);
+      await seedDemoCatalog(
+        executor,
+        nowUtcMs: anchorUtcMs,
+        passwordHasher: passwordHasher,
+      );
     }
   }
 
@@ -31,10 +38,15 @@ abstract final class SeedData {
     Database db, {
     int? nowUtcMs,
     bool includeDemoCatalog = true,
+    IPasswordHasher? passwordHasher,
   }) {
     return db.transaction(
-      (txn) =>
-          seed(txn, nowUtcMs: nowUtcMs, includeDemoCatalog: includeDemoCatalog),
+      (txn) => seed(
+        txn,
+        nowUtcMs: nowUtcMs,
+        includeDemoCatalog: includeDemoCatalog,
+        passwordHasher: passwordHasher,
+      ),
     );
   }
 
@@ -66,12 +78,68 @@ abstract final class SeedData {
     }
   }
 
-  /// Optional clearly labelled demo catalog data (`bus_operators`, 7-day
-  /// relative `trips`, and matching `trip_seats` inventory).
+  /// Idempotently seeds the two approved offline-demo passenger accounts
+  /// (Rahim Ahmed and Karim Hossain) using [IPasswordHasher] (`PD-T06`).
+  ///
+  /// Uses `ConflictAlgorithm.ignore` so existing demo or user-created accounts
+  /// and their credential hashes are never overwritten.
+  static Future<void> seedDemoUsers(
+    DatabaseExecutor db, {
+    required int nowUtcMs,
+    IPasswordHasher? passwordHasher,
+  }) async {
+    final hasher = passwordHasher ?? SaltedSha256PasswordHasher();
+    const demoPassword = String.fromEnvironment(
+      'JATRANOVA_DEMO_PASS',
+      defaultValue: 'Demo@1234',
+    );
+
+    final demoUsers = <({UserModel model, String rawPassword})>[
+      (
+        model: UserModel(
+          id: 'user_rahim',
+          fullName: 'Rahim Ahmed',
+          mobile: '01711000001',
+          email: 'rahim@jatranova.demo',
+          avatarKey: 'initials',
+          createdAtUtcMs: nowUtcMs,
+          updatedAtUtcMs: nowUtcMs,
+        ),
+        rawPassword: demoPassword,
+      ),
+      (
+        model: UserModel(
+          id: 'user_karim',
+          fullName: 'Karim Hossain',
+          mobile: '01811000002',
+          email: 'karim@jatranova.demo',
+          avatarKey: 'initials',
+          createdAtUtcMs: nowUtcMs,
+          updatedAtUtcMs: nowUtcMs,
+        ),
+        rawPassword: demoPassword,
+      ),
+    ];
+
+    for (final entry in demoUsers) {
+      final hash = hasher.hashPassword(entry.rawPassword);
+      await db.insert(
+        DbTables.users,
+        entry.model.toMap(credentialHash: hash),
+        conflictAlgorithm: ConflictAlgorithm.ignore,
+      );
+    }
+  }
+
+  /// Optional clearly labelled demo catalog data (`bus_operators`, demo
+  /// `users`, 7-day relative `trips`, and matching `trip_seats` inventory).
   static Future<void> seedDemoCatalog(
     DatabaseExecutor db, {
     required int nowUtcMs,
+    IPasswordHasher? passwordHasher,
   }) async {
+    await seedDemoUsers(db, nowUtcMs: nowUtcMs, passwordHasher: passwordHasher);
+
     for (final op in _demoOperators(nowUtcMs)) {
       await db.insert(
         DbTables.busOperators,

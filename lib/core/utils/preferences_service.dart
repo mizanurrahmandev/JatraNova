@@ -15,6 +15,19 @@ abstract class IPreferencesService {
   bool get banglaNumeralsEnabled;
   Future<bool> setBanglaNumeralsEnabled(bool value);
 
+  String get themeMode;
+  Future<bool> setThemeMode(String mode);
+
+  /// Local demo notification preference flags (authenticated UI only).
+  bool get notifBookingUpdatesEnabled;
+  Future<bool> setNotifBookingUpdatesEnabled(bool value);
+
+  bool get notifJourneyAlertsEnabled;
+  Future<bool> setNotifJourneyAlertsEnabled(bool value);
+
+  bool get notifTicketExchangeUpdatesEnabled;
+  Future<bool> setNotifTicketExchangeUpdatesEnabled(bool value);
+
   String? get sessionUserId;
   bool get rememberMe;
 
@@ -65,6 +78,51 @@ class PreferencesServiceImpl implements IPreferencesService {
   @override
   Future<bool> setBanglaNumeralsEnabled(bool value) =>
       _preferences.setBool(PreferenceKeys.banglaNumeralsEnabled, value);
+
+  static const List<String> _supportedThemeModes = <String>[
+    'light',
+    'dark',
+    'system',
+  ];
+
+  @override
+  String get themeMode {
+    final stored = _preferences.getString(PreferenceKeys.themeMode);
+    if (stored != null && _supportedThemeModes.contains(stored)) {
+      return stored;
+    }
+    return 'light';
+  }
+
+  @override
+  Future<bool> setThemeMode(String mode) {
+    final normalized = _supportedThemeModes.contains(mode) ? mode : 'light';
+    return _preferences.setString(PreferenceKeys.themeMode, normalized);
+  }
+
+  @override
+  bool get notifBookingUpdatesEnabled =>
+      _preferences.getBool(PreferenceKeys.notifBookingUpdates) ?? true;
+
+  @override
+  Future<bool> setNotifBookingUpdatesEnabled(bool value) =>
+      _preferences.setBool(PreferenceKeys.notifBookingUpdates, value);
+
+  @override
+  bool get notifJourneyAlertsEnabled =>
+      _preferences.getBool(PreferenceKeys.notifJourneyAlerts) ?? true;
+
+  @override
+  Future<bool> setNotifJourneyAlertsEnabled(bool value) =>
+      _preferences.setBool(PreferenceKeys.notifJourneyAlerts, value);
+
+  @override
+  bool get notifTicketExchangeUpdatesEnabled =>
+      _preferences.getBool(PreferenceKeys.notifTicketExchangeUpdates) ?? true;
+
+  @override
+  Future<bool> setNotifTicketExchangeUpdatesEnabled(bool value) =>
+      _preferences.setBool(PreferenceKeys.notifTicketExchangeUpdates, value);
 
   @override
   String? get sessionUserId =>

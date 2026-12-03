@@ -18,6 +18,9 @@ abstract final class AppAssets {
   static const String searchResultBackground =
       'assets/backgrounds/search_result_bg.png';
   static const String generalBackground = 'assets/backgrounds/background.png';
+  static const String homeBackground = 'assets/backgrounds/home_bg.png';
+  static const String profileBackground =
+      'assets/backgrounds/profile_backgroung.png';
 
   // ── Illustrations ────────────────────────────────────────────────────
 

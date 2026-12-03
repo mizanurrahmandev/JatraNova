@@ -1111,6 +1111,1254 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Apply Filters'**
   String get applyFilters;
+
+  /// No description provided for @sessionExpiredNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your previous session is no longer valid. Continuing as guest.'**
+  String get sessionExpiredNotice;
+
+  /// No description provided for @emailOrMobileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Email or Mobile Number'**
+  String get emailOrMobileHint;
+
+  /// No description provided for @identifierRequiredError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your email or mobile number.'**
+  String get identifierRequiredError;
+
+  /// No description provided for @identifierInvalidError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid email or Bangladesh mobile number.'**
+  String get identifierInvalidError;
+
+  /// No description provided for @confirmPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Password'**
+  String get confirmPasswordHint;
+
+  /// No description provided for @confirmPasswordRequiredError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please confirm your password.'**
+  String get confirmPasswordRequiredError;
+
+  /// No description provided for @passwordMismatchError.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match.'**
+  String get passwordMismatchError;
+
+  /// No description provided for @rememberMeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember Me'**
+  String get rememberMeLabel;
+
+  /// No description provided for @invalidCredentialsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid email/mobile number or password.'**
+  String get invalidCredentialsError;
+
+  /// No description provided for @emailAlreadyExistsError.
+  ///
+  /// In en, this message translates to:
+  /// **'An account with this email already exists.'**
+  String get emailAlreadyExistsError;
+
+  /// No description provided for @mobileAlreadyExistsError.
+  ///
+  /// In en, this message translates to:
+  /// **'An account with this mobile number already exists.'**
+  String get mobileAlreadyExistsError;
+
+  /// No description provided for @accountAlreadyExistsError.
+  ///
+  /// In en, this message translates to:
+  /// **'An account with these details already exists.'**
+  String get accountAlreadyExistsError;
+
+  /// No description provided for @registrationSuccessMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Account created successfully.'**
+  String get registrationSuccessMessage;
+
+  /// No description provided for @logout.
+  ///
+  /// In en, this message translates to:
+  /// **'Logout'**
+  String get logout;
+
+  /// No description provided for @guestUserLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest User'**
+  String get guestUserLabel;
+
+  /// No description provided for @guestProfileSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in to unlock personal details, saved passengers, ticket exchange, and notifications.'**
+  String get guestProfileSubtitle;
+
+  /// No description provided for @appPreferencesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App Preferences'**
+  String get appPreferencesTitle;
+
+  /// No description provided for @appearanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearanceTitle;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeSystem;
+
+  /// No description provided for @languageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get languageTitle;
+
+  /// No description provided for @accountOnlyFeaturesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account Features'**
+  String get accountOnlyFeaturesTitle;
+
+  /// No description provided for @loginRequiredBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Login Required'**
+  String get loginRequiredBadge;
+
+  /// No description provided for @personalInformationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal Information'**
+  String get personalInformationTitle;
+
+  /// No description provided for @savedPassengersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved Passengers'**
+  String get savedPassengersTitle;
+
+  /// No description provided for @accountNotificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account Notifications'**
+  String get accountNotificationsTitle;
+
+  /// No description provided for @accountManagementTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account Management'**
+  String get accountManagementTitle;
+
+  /// No description provided for @guestTicketLookupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find Your Ticket'**
+  String get guestTicketLookupTitle;
+
+  /// No description provided for @guestTicketLookupSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your Ticket Number and the Mobile Number used for that ticket.'**
+  String get guestTicketLookupSubtitle;
+
+  /// No description provided for @ticketNumberLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket Number'**
+  String get ticketNumberLabel;
+
+  /// No description provided for @ticketNumberHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. JTN-2026-0001'**
+  String get ticketNumberHint;
+
+  /// No description provided for @ticketNumberRequiredError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your Ticket Number.'**
+  String get ticketNumberRequiredError;
+
+  /// No description provided for @lookupTicketButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Find Ticket'**
+  String get lookupTicketButton;
+
+  /// No description provided for @lookupTicketLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking up your ticket...'**
+  String get lookupTicketLoading;
+
+  /// No description provided for @clearLookupButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clearLookupButton;
+
+  /// No description provided for @ticketNotFoundError.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket not found. Please check your Ticket Number and Mobile Number.'**
+  String get ticketNotFoundError;
+
+  /// No description provided for @ticketRevokedExchangedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This ticket was exchanged and is no longer valid.'**
+  String get ticketRevokedExchangedNotice;
+
+  /// No description provided for @ticketSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket Summary'**
+  String get ticketSummaryTitle;
+
+  /// No description provided for @bookingNumberLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking Reference'**
+  String get bookingNumberLabel;
+
+  /// No description provided for @journeyTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Journey Type'**
+  String get journeyTypeLabel;
+
+  /// No description provided for @ticketStatusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket Status'**
+  String get ticketStatusLabel;
+
+  /// No description provided for @passengerNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Passenger'**
+  String get passengerNameLabel;
+
+  /// No description provided for @ticketPriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Original Fare'**
+  String get ticketPriceLabel;
+
+  /// No description provided for @issuedAtLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Issued On'**
+  String get issuedAtLabel;
+
+  /// No description provided for @journeyLegLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Leg {order}'**
+  String journeyLegLabel(int order);
+
+  /// No description provided for @seatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Seat'**
+  String get seatLabel;
+
+  /// No description provided for @boardingPointLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Boarding Point'**
+  String get boardingPointLabel;
+
+  /// No description provided for @dropOffPointLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop-off Point'**
+  String get dropOffPointLabel;
+
+  /// No description provided for @departureLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Departure'**
+  String get departureLabel;
+
+  /// No description provided for @arrivalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrival'**
+  String get arrivalLabel;
+
+  /// No description provided for @transferPointLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer Hub'**
+  String get transferPointLabel;
+
+  /// No description provided for @ticketStatusIssued.
+  ///
+  /// In en, this message translates to:
+  /// **'Issued'**
+  String get ticketStatusIssued;
+
+  /// No description provided for @ticketStatusUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Used'**
+  String get ticketStatusUsed;
+
+  /// No description provided for @ticketStatusPartiallyUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Partially Used'**
+  String get ticketStatusPartiallyUsed;
+
+  /// No description provided for @ticketStatusExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get ticketStatusExpired;
+
+  /// No description provided for @ticketStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get ticketStatusCancelled;
+
+  /// No description provided for @ticketStatusInvalidated.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalidated'**
+  String get ticketStatusInvalidated;
+
+  /// No description provided for @ticketStatusRevokedExchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Exchanged'**
+  String get ticketStatusRevokedExchanged;
+
+  /// No description provided for @legStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get legStatusPending;
+
+  /// No description provided for @legStatusBoarded.
+  ///
+  /// In en, this message translates to:
+  /// **'Boarded'**
+  String get legStatusBoarded;
+
+  /// No description provided for @legStatusMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get legStatusMissed;
+
+  /// No description provided for @legStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get legStatusCancelled;
+
+  /// No description provided for @legStatusInvalidated.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalidated'**
+  String get legStatusInvalidated;
+
+  /// No description provided for @authenticatedMyTicketsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Tickets'**
+  String get authenticatedMyTicketsTitle;
+
+  /// No description provided for @authenticatedMyTicketsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your signed-in ticket history will appear here once booking history is connected in a future phase.'**
+  String get authenticatedMyTicketsSubtitle;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @loginRequiredDialogMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Please log in or create an account to access this feature.'**
+  String get loginRequiredDialogMessage;
+
+  /// No description provided for @emptyStateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet'**
+  String get emptyStateTitle;
+
+  /// No description provided for @errorDatabase.
+  ///
+  /// In en, this message translates to:
+  /// **'A local storage error occurred. Please try again.'**
+  String get errorDatabase;
+
+  /// No description provided for @errorNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'The requested item could not be found.'**
+  String get errorNotFound;
+
+  /// No description provided for @errorValidation.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check your input and try again.'**
+  String get errorValidation;
+
+  /// No description provided for @errorConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This action conflicts with existing data. Please refresh and try again.'**
+  String get errorConflict;
+
+  /// No description provided for @errorHoldExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your seat hold has expired. Please select your seats again.'**
+  String get errorHoldExpired;
+
+  /// No description provided for @errorNotEligible.
+  ///
+  /// In en, this message translates to:
+  /// **'This item is not eligible for the requested action.'**
+  String get errorNotEligible;
+
+  /// No description provided for @errorUnauthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'Please log in to continue.'**
+  String get errorUnauthorized;
+
+  /// No description provided for @guestBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest'**
+  String get guestBadge;
+
+  /// No description provided for @guestHeroExploreSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore JatraNova for a better journey'**
+  String get guestHeroExploreSubtitle;
+
+  /// No description provided for @accountAccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account Access'**
+  String get accountAccessTitle;
+
+  /// No description provided for @accountAccessSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to unlock more features'**
+  String get accountAccessSubtitle;
+
+  /// No description provided for @appPreferencesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Customize your app experience'**
+  String get appPreferencesSubtitle;
+
+  /// No description provided for @supportAndInfoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Support & Information'**
+  String get supportAndInfoTitle;
+
+  /// No description provided for @supportAndInfoSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Get help and learn more'**
+  String get supportAndInfoSubtitle;
+
+  /// No description provided for @demoAccountBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo Account'**
+  String get demoAccountBadge;
+
+  /// No description provided for @editProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Profile'**
+  String get editProfileTitle;
+
+  /// No description provided for @editProfileSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update your name, phone, and avatar'**
+  String get editProfileSubtitle;
+
+  /// No description provided for @personalInformationSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'View your passenger details'**
+  String get personalInformationSubtitle;
+
+  /// No description provided for @savedPassengersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage friends & family profiles'**
+  String get savedPassengersSubtitle;
+
+  /// No description provided for @myBookingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My Bookings'**
+  String get myBookingsTitle;
+
+  /// No description provided for @myBookingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review your booking history'**
+  String get myBookingsSubtitle;
+
+  /// No description provided for @notificationPreferencesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification Preferences'**
+  String get notificationPreferencesTitle;
+
+  /// No description provided for @notificationPreferencesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage local demo alerts'**
+  String get notificationPreferencesSubtitle;
+
+  /// No description provided for @accountManagementSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage account and session options'**
+  String get accountManagementSubtitle;
+
+  /// No description provided for @helpAndSupportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help & Support'**
+  String get helpAndSupportTitle;
+
+  /// No description provided for @aboutJatraNovaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About JatraNova'**
+  String get aboutJatraNovaTitle;
+
+  /// No description provided for @privacyPolicyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get privacyPolicyTitle;
+
+  /// No description provided for @logoutConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to logout?'**
+  String get logoutConfirmTitle;
+
+  /// No description provided for @logoutConfirmDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'You will need to log in again to access your account. Your theme and language preferences will be kept.'**
+  String get logoutConfirmDescription;
+
+  /// No description provided for @selectThemeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Theme'**
+  String get selectThemeTitle;
+
+  /// No description provided for @selectLanguageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Language'**
+  String get selectLanguageTitle;
+
+  /// No description provided for @englishSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'English Language'**
+  String get englishSubtitle;
+
+  /// No description provided for @banglaSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bangla Language'**
+  String get banglaSubtitle;
+
+  /// No description provided for @comingSoonBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Soon'**
+  String get comingSoonBadge;
+
+  /// No description provided for @chooseAvatarLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Avatar'**
+  String get chooseAvatarLabel;
+
+  /// No description provided for @avatarInitialsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Initials'**
+  String get avatarInitialsLabel;
+
+  /// No description provided for @avatarPresetTravelerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Traveler'**
+  String get avatarPresetTravelerLabel;
+
+  /// No description provided for @avatarPresetCommuterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Commuter'**
+  String get avatarPresetCommuterLabel;
+
+  /// No description provided for @avatarPresetExplorerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Explorer'**
+  String get avatarPresetExplorerLabel;
+
+  /// No description provided for @avatarPresetClassicLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic'**
+  String get avatarPresetClassicLabel;
+
+  /// No description provided for @emailOptionalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email Address (Optional)'**
+  String get emailOptionalLabel;
+
+  /// No description provided for @mobileNumberReadOnlyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile number cannot be changed here.'**
+  String get mobileNumberReadOnlyHint;
+
+  /// No description provided for @saveChangesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Changes'**
+  String get saveChangesLabel;
+
+  /// No description provided for @fullNameTooShortError.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name must be at least 2 characters.'**
+  String get fullNameTooShortError;
+
+  /// No description provided for @fullNameTooLongError.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name cannot exceed 80 characters.'**
+  String get fullNameTooLongError;
+
+  /// No description provided for @profileUpdateSuccessMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile updated successfully.'**
+  String get profileUpdateSuccessMessage;
+
+  /// No description provided for @profileUpdateFailedError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update profile. Please try again.'**
+  String get profileUpdateFailedError;
+
+  /// No description provided for @notProvidedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Not provided'**
+  String get notProvidedLabel;
+
+  /// No description provided for @accountTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Account Type'**
+  String get accountTypeLabel;
+
+  /// No description provided for @addPassengerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Passenger'**
+  String get addPassengerTitle;
+
+  /// No description provided for @editPassengerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Passenger'**
+  String get editPassengerTitle;
+
+  /// No description provided for @deletePassengerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Passenger'**
+  String get deletePassengerTitle;
+
+  /// No description provided for @editActionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get editActionLabel;
+
+  /// No description provided for @deleteActionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteActionLabel;
+
+  /// No description provided for @savePassengerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Passenger'**
+  String get savePassengerLabel;
+
+  /// No description provided for @updatePassengerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Passenger'**
+  String get updatePassengerLabel;
+
+  /// No description provided for @displayNameOptionalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Display Name (Optional)'**
+  String get displayNameOptionalLabel;
+
+  /// No description provided for @displayNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Rahim Bhai (defaults to Full Name)'**
+  String get displayNameHint;
+
+  /// No description provided for @displayNameTooLongError.
+  ///
+  /// In en, this message translates to:
+  /// **'Display name cannot exceed 80 characters.'**
+  String get displayNameTooLongError;
+
+  /// No description provided for @mobileNumberLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile Number'**
+  String get mobileNumberLabel;
+
+  /// No description provided for @mobileBdHint.
+  ///
+  /// In en, this message translates to:
+  /// **'01XXXXXXXXX'**
+  String get mobileBdHint;
+
+  /// No description provided for @relationshipOptionalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Relationship (Optional)'**
+  String get relationshipOptionalLabel;
+
+  /// No description provided for @relationshipParentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Parent'**
+  String get relationshipParentLabel;
+
+  /// No description provided for @relationshipSpouseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Spouse'**
+  String get relationshipSpouseLabel;
+
+  /// No description provided for @relationshipFriendLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend'**
+  String get relationshipFriendLabel;
+
+  /// No description provided for @relationshipChildLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Child'**
+  String get relationshipChildLabel;
+
+  /// No description provided for @relationshipSiblingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sibling'**
+  String get relationshipSiblingLabel;
+
+  /// No description provided for @relationshipOtherLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get relationshipOtherLabel;
+
+  /// No description provided for @relationshipInvalidError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a valid relationship option.'**
+  String get relationshipInvalidError;
+
+  /// No description provided for @savedPassengersEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved passengers yet'**
+  String get savedPassengersEmptyTitle;
+
+  /// No description provided for @savedPassengersEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save friends or family passenger profiles here for faster multi-seat booking.'**
+  String get savedPassengersEmptySubtitle;
+
+  /// No description provided for @savedPassengerAddedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved passenger added successfully.'**
+  String get savedPassengerAddedMessage;
+
+  /// No description provided for @savedPassengerUpdatedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved passenger updated successfully.'**
+  String get savedPassengerUpdatedMessage;
+
+  /// No description provided for @savedPassengerDeletedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved passenger removed successfully.'**
+  String get savedPassengerDeletedMessage;
+
+  /// No description provided for @savedPassengerDuplicateMobileError.
+  ///
+  /// In en, this message translates to:
+  /// **'A saved passenger with this mobile number already exists.'**
+  String get savedPassengerDuplicateMobileError;
+
+  /// No description provided for @savedPassengerOwnMobileError.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot save your own account mobile number as a Friend or Family passenger.'**
+  String get savedPassengerOwnMobileError;
+
+  /// No description provided for @savedPassengerNotFoundError.
+  ///
+  /// In en, this message translates to:
+  /// **'This saved passenger could not be found.'**
+  String get savedPassengerNotFoundError;
+
+  /// No description provided for @deletePassengerConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String deletePassengerConfirmTitle(String name);
+
+  /// No description provided for @deletePassengerConfirmDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes {name} from your Saved Passengers list. Previously created bookings and tickets keep their original passenger details.'**
+  String deletePassengerConfirmDescription(String name);
+
+  /// No description provided for @seatsWithInfantsSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{seatsLabel} • {infantsLabel}'**
+  String seatsWithInfantsSummary(String seatsLabel, String infantsLabel);
+
+  /// No description provided for @busDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bus Details'**
+  String get busDetailsTitle;
+
+  /// No description provided for @connectionDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection Details'**
+  String get connectionDetailsTitle;
+
+  /// No description provided for @selectSeatsButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Seats'**
+  String get selectSeatsButton;
+
+  /// No description provided for @operatorVerifiedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get operatorVerifiedBadge;
+
+  /// No description provided for @journeyDurationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Journey Duration'**
+  String get journeyDurationLabel;
+
+  /// No description provided for @farePerSeatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Fare per Seat'**
+  String get farePerSeatLabel;
+
+  /// No description provided for @facilitiesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Facilities'**
+  String get facilitiesTitle;
+
+  /// No description provided for @facilityAc.
+  ///
+  /// In en, this message translates to:
+  /// **'AC'**
+  String get facilityAc;
+
+  /// No description provided for @facilityWifi.
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi'**
+  String get facilityWifi;
+
+  /// No description provided for @facilityChargingPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Charging Point'**
+  String get facilityChargingPoint;
+
+  /// No description provided for @facilityWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Drinking Water'**
+  String get facilityWater;
+
+  /// No description provided for @facilityRecliningSeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Reclining Seat'**
+  String get facilityRecliningSeat;
+
+  /// No description provided for @noFacilitiesListed.
+  ///
+  /// In en, this message translates to:
+  /// **'No facilities listed in demo data.'**
+  String get noFacilitiesListed;
+
+  /// No description provided for @cancellationPolicyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancellation Policy (Demo)'**
+  String get cancellationPolicyTitle;
+
+  /// No description provided for @cancellationTier24h.
+  ///
+  /// In en, this message translates to:
+  /// **'24+ hours before departure'**
+  String get cancellationTier24h;
+
+  /// No description provided for @cancellationTier6h.
+  ///
+  /// In en, this message translates to:
+  /// **'6–24 hours before departure'**
+  String get cancellationTier6h;
+
+  /// No description provided for @cancellationTierUnder6h.
+  ///
+  /// In en, this message translates to:
+  /// **'Under 6 hours before departure'**
+  String get cancellationTierUnder6h;
+
+  /// No description provided for @refundPercentageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% Demo Refund'**
+  String refundPercentageLabel(int percent);
+
+  /// No description provided for @ticketExchangePolicyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket Exchange Policy'**
+  String get ticketExchangePolicyTitle;
+
+  /// No description provided for @exchangeEligibleNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Eligible up to {minutes} minutes before departure (direct tickets only). Split on Original Price: 30% Operator, 50% Exchanger, 20% JatraNova.'**
+  String exchangeEligibleNotice(int minutes);
+
+  /// No description provided for @exchangeNotSupportedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This operator does not allow Ticket Exchange.'**
+  String get exchangeNotSupportedNotice;
+
+  /// No description provided for @connectingNonExchangeableNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting Journey tickets cannot be exchanged in this demo.'**
+  String get connectingNonExchangeableNotice;
+
+  /// No description provided for @legLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Leg {order}'**
+  String legLabel(int order);
+
+  /// No description provided for @transferPointTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer Hub & Rules'**
+  String get transferPointTitle;
+
+  /// No description provided for @transferHubLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer Hub: {hub}'**
+  String transferHubLabel(String hub);
+
+  /// No description provided for @layoverWaitLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting time: {duration} (allowed {min}–{max} min)'**
+  String layoverWaitLabel(String duration, int min, int max);
+
+  /// No description provided for @sameOperatorNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Both legs are operated by {operator}. Separate seats are selected per leg under one Master Booking.'**
+  String sameOperatorNotice(String operator);
+
+  /// No description provided for @totalCombinedFareLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Combined Fare (per passenger)'**
+  String get totalCombinedFareLabel;
+
+  /// No description provided for @demoScheduleDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo schedule & fares stored locally for demonstration.'**
+  String get demoScheduleDisclaimer;
+
+  /// No description provided for @seatSelectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Seat Selection'**
+  String get seatSelectionTitle;
+
+  /// No description provided for @selectSeatsPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Select 1 Seat} other{Select {count} Seats}}'**
+  String selectSeatsPrompt(int count);
+
+  /// No description provided for @selectedSeatsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected Seats'**
+  String get selectedSeatsLabel;
+
+  /// No description provided for @noSeatsSelectedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'None selected yet'**
+  String get noSeatsSelectedYet;
+
+  /// No description provided for @legendAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get legendAvailable;
+
+  /// No description provided for @legendSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get legendSelected;
+
+  /// No description provided for @legendBooked.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked'**
+  String get legendBooked;
+
+  /// No description provided for @legendBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked'**
+  String get legendBlocked;
+
+  /// No description provided for @legendHeldByOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Held'**
+  String get legendHeldByOther;
+
+  /// No description provided for @legendHeldBySelf.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Hold'**
+  String get legendHeldBySelf;
+
+  /// No description provided for @layoutDeckMain.
+  ///
+  /// In en, this message translates to:
+  /// **'Main Deck'**
+  String get layoutDeckMain;
+
+  /// No description provided for @layoutDeckLower.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower Deck'**
+  String get layoutDeckLower;
+
+  /// No description provided for @layoutDeckUpper.
+  ///
+  /// In en, this message translates to:
+  /// **'Upper Deck'**
+  String get layoutDeckUpper;
+
+  /// No description provided for @layoutDriverLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver'**
+  String get layoutDriverLabel;
+
+  /// No description provided for @layoutDoorLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Door'**
+  String get layoutDoorLabel;
+
+  /// No description provided for @layoutStairsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Stairs'**
+  String get layoutStairsLabel;
+
+  /// No description provided for @layoutToiletLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'WC'**
+  String get layoutToiletLabel;
+
+  /// No description provided for @layoutAisleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Aisle'**
+  String get layoutAisleLabel;
+
+  /// No description provided for @holdTimerActiveLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'5-min seat hold active: {time} remaining'**
+  String holdTimerActiveLabel(String time);
+
+  /// No description provided for @confirmSeatsHoldButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Seats & Hold'**
+  String get confirmSeatsHoldButton;
+
+  /// No description provided for @releaseHoldButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Release Hold'**
+  String get releaseHoldButton;
+
+  /// No description provided for @refreshSeatsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh seat availability'**
+  String get refreshSeatsTooltip;
+
+  /// No description provided for @holdAcquiredPassengerPendingNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Seat hold secured for 5 minutes. Passenger Information & Demo Checkout will be available in the next phase.'**
+  String get holdAcquiredPassengerPendingNotice;
+
+  /// No description provided for @seatSelectionCountExceededError.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{You can select at most 1 seat.} other{You can select at most {count} seats.}}'**
+  String seatSelectionCountExceededError(int count);
+
+  /// No description provided for @seatSelectionIncompleteError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select all required seats before continuing.'**
+  String get seatSelectionIncompleteError;
+
+  /// No description provided for @seatSelectionConflictError.
+  ///
+  /// In en, this message translates to:
+  /// **'One or more selected seats are no longer available. Availability has been refreshed.'**
+  String get seatSelectionConflictError;
+
+  /// No description provided for @seatHoldReleasedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your active seat hold has been released.'**
+  String get seatHoldReleasedMessage;
+
+  /// No description provided for @totalFareLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Fare'**
+  String get totalFareLabel;
+
+  /// No description provided for @acSleeperLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'AC Sleeper'**
+  String get acSleeperLabel;
+
+  /// No description provided for @acBusinessLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'AC Business'**
+  String get acBusinessLabel;
 }
 
 class _AppLocalizationsDelegate

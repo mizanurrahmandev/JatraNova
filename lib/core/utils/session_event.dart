@@ -29,3 +29,9 @@ class SessionStarted extends SessionEvent {
 class SessionCleared extends SessionEvent {
   const SessionCleared();
 }
+
+/// Dismisses the one-time notice shown when an invalid persisted session was
+/// cleared on startup.
+class SessionExpiredNoticeDismissed extends SessionEvent {
+  const SessionExpiredNoticeDismissed();
+}

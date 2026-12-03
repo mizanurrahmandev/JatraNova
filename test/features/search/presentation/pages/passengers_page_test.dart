@@ -8,6 +8,7 @@ import 'package:jatra_nova/core/database/app_database.dart';
 import 'package:jatra_nova/core/di/injection.dart';
 import 'package:jatra_nova/core/localization/locale_bloc.dart';
 import 'package:jatra_nova/core/localization/locale_event.dart';
+import 'package:jatra_nova/core/route/route_config.dart';
 import 'package:jatra_nova/core/theme/app_theme.dart';
 import 'package:jatra_nova/core/utils/preferences_service.dart';
 import 'package:jatra_nova/core/utils/session_bloc.dart';
@@ -64,7 +65,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Search'));
+    getIt<AppRoute>().router.push(RoutePath.search);
     await tester.pump();
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 200)),
@@ -154,12 +155,13 @@ void main() {
       await tester.tap(find.byKey(const Key('passengers_apply_button')));
       await tester.pumpAndSettle();
       expect(find.byType(SearchBusesPage), findsOneWidget);
-      expect(find.text('6 Passengers'), findsOneWidget);
+      expect(find.text('4 Seats • 2 Infants'), findsOneWidget);
+      expect(find.text('6 Passengers'), findsNothing);
       expect(find.text('Dhaka'), findsOneWidget);
       expect(find.text('Chattogram'), findsOneWidget);
       expect(find.text(initialDateText!), findsOneWidget);
 
-      // Reopen -> shows 2, 2, 2; change and tap Back without Apply -> preserves 6 Passengers.
+      // Reopen -> shows 2, 2, 2; change and tap Back without Apply -> preserves 4 Seats • 2 Infants.
       await tester.tap(find.byKey(const Key('search_passengers_field')));
       await tester.pumpAndSettle();
       expect(
@@ -171,7 +173,7 @@ void main() {
       await tester.tap(find.byKey(const Key('passengers_back_button')));
       await tester.pumpAndSettle();
       expect(find.byType(SearchBusesPage), findsOneWidget);
-      expect(find.text('6 Passengers'), findsOneWidget);
+      expect(find.text('4 Seats • 2 Infants'), findsOneWidget);
     },
   );
 

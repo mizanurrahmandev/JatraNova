@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jatra_nova/app.dart';
 import 'package:jatra_nova/core/database/app_database.dart';
-import 'package:jatra_nova/core/database/db_tables.dart';
 import 'package:jatra_nova/core/di/injection.dart';
 import 'package:jatra_nova/core/localization/locale_bloc.dart';
 import 'package:jatra_nova/core/localization/locale_event.dart';
@@ -120,12 +119,17 @@ void main() {
       );
 
       expect(find.byKey(const Key('home_profile_avatar_button')), findsNothing);
-      expect(find.byKey(const Key('home_bottom_nav')), findsOneWidget);
+      final bottomNavFinder = find.byKey(const Key('home_bottom_nav'));
+      expect(bottomNavFinder, findsOneWidget);
+      expect(
+        tester.widget<NavigationBar>(bottomNavFinder).destinations.length,
+        3,
+      );
       expect(find.text('Home'), findsOneWidget);
-      expect(find.text('Search'), findsOneWidget);
       expect(find.text('My Tickets'), findsOneWidget);
-      expect(find.text('Login'), findsOneWidget);
-      expect(find.text('Profile'), findsNothing);
+      expect(find.text('Profile'), findsOneWidget);
+      expect(find.text('Search'), findsNothing);
+      expect(find.text('Login'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );
@@ -144,10 +148,10 @@ void main() {
     expect(find.text('জনপ্রিয় বাস'), findsOneWidget);
     expect(find.text('ডেমো'), findsOneWidget);
     expect(find.text('হোম'), findsOneWidget);
-    expect(find.text('খুঁজুন'), findsOneWidget);
     expect(find.text('আমার টিকিট'), findsOneWidget);
-    expect(find.text('লগইন'), findsOneWidget);
-    expect(find.text('প্রোফাইল'), findsNothing);
+    expect(find.text('প্রোফাইল'), findsOneWidget);
+    expect(find.text('খুঁজুন'), findsNothing);
+    expect(find.text('লগইন'), findsNothing);
     expect(find.byKey(const Key('home_profile_avatar_button')), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -155,19 +159,6 @@ void main() {
   testWidgets('HomePage displays authenticated passenger name when signed in', (
     WidgetTester tester,
   ) async {
-    final db = getIt<Database>();
-    await tester.runAsync(() async {
-      await db.insert(DbTables.users, <String, Object?>{
-        UsersCols.id: 'user_rahim',
-        UsersCols.fullName: 'Rahim Uddin',
-        UsersCols.mobile: '01712345678',
-        UsersCols.email: 'rahim@example.com',
-        UsersCols.credentialHash: 'demo_hash',
-        UsersCols.avatarKey: 'initials',
-        UsersCols.createdAt: 1000,
-        UsersCols.updatedAt: 1000,
-      });
-    });
     getIt<SessionBloc>().add(
       const SessionStarted(userId: 'user_rahim', rememberMe: false),
     );
@@ -188,9 +179,19 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(HomePage), findsOneWidget);
-    expect(find.textContaining('Rahim Uddin!'), findsOneWidget);
+    expect(find.textContaining('Rahim Ahmed!'), findsOneWidget);
     expect(find.byKey(const Key('home_profile_avatar_button')), findsNothing);
+    expect(
+      tester
+          .widget<NavigationBar>(find.byKey(const Key('home_bottom_nav')))
+          .destinations
+          .length,
+      3,
+    );
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('My Tickets'), findsOneWidget);
     expect(find.text('Profile'), findsOneWidget);
+    expect(find.text('Search'), findsNothing);
     expect(find.text('Login'), findsNothing);
   });
 
@@ -230,13 +231,17 @@ void main() {
   );
 
   testWidgets(
-    'guest tapping My Tickets or Login navigates to LoginPage; Search and feature cards navigate cleanly',
+    'guest tapping My Tickets or Profile opens public destinations and Search Buses opens SearchResults',
     (WidgetTester tester) async {
       await pumpToHomePage(tester);
 
       await tester.tap(find.text('My Tickets'));
       await tester.pumpAndSettle();
-      expect(find.byType(LoginPage), findsOneWidget);
+      expect(
+        getIt<AppRoute>().router.routeInformationProvider.value.uri.path,
+        RoutePath.myTickets,
+      );
+      expect(find.byType(LoginPage), findsNothing);
 
       getIt<AppRoute>().router.go(RoutePath.guestHome);
       await tester.pump();
@@ -244,26 +249,14 @@ void main() {
         () => Future<void>.delayed(const Duration(milliseconds: 100)),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Login'));
-      await tester.pumpAndSettle();
-      expect(find.byType(LoginPage), findsOneWidget);
-
-      getIt<AppRoute>().router.go(RoutePath.guestHome);
-      await tester.pump();
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Search'));
-      await tester.pump();
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 200)),
-      );
+      await tester.tap(find.text('Profile'));
       await tester.pumpAndSettle();
       expect(
         getIt<AppRoute>().router.routeInformationProvider.value.uri.path,
-        RoutePath.search,
+        RoutePath.profile,
       );
+      expect(find.byKey(const Key('profile_login_button')), findsOneWidget);
+      expect(find.byType(LoginPage), findsNothing);
 
       getIt<AppRoute>().router.go(RoutePath.guestHome);
       await tester.pump();

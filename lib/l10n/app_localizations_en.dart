@@ -595,4 +595,704 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get applyFilters => 'Apply Filters';
+
+  @override
+  String get sessionExpiredNotice =>
+      'Your previous session is no longer valid. Continuing as guest.';
+
+  @override
+  String get emailOrMobileHint => 'Email or Mobile Number';
+
+  @override
+  String get identifierRequiredError =>
+      'Please enter your email or mobile number.';
+
+  @override
+  String get identifierInvalidError =>
+      'Please enter a valid email or Bangladesh mobile number.';
+
+  @override
+  String get confirmPasswordHint => 'Confirm Password';
+
+  @override
+  String get confirmPasswordRequiredError => 'Please confirm your password.';
+
+  @override
+  String get passwordMismatchError => 'Passwords do not match.';
+
+  @override
+  String get rememberMeLabel => 'Remember Me';
+
+  @override
+  String get invalidCredentialsError =>
+      'Invalid email/mobile number or password.';
+
+  @override
+  String get emailAlreadyExistsError =>
+      'An account with this email already exists.';
+
+  @override
+  String get mobileAlreadyExistsError =>
+      'An account with this mobile number already exists.';
+
+  @override
+  String get accountAlreadyExistsError =>
+      'An account with these details already exists.';
+
+  @override
+  String get registrationSuccessMessage => 'Account created successfully.';
+
+  @override
+  String get logout => 'Logout';
+
+  @override
+  String get guestUserLabel => 'Guest User';
+
+  @override
+  String get guestProfileSubtitle =>
+      'Log in to unlock personal details, saved passengers, ticket exchange, and notifications.';
+
+  @override
+  String get appPreferencesTitle => 'App Preferences';
+
+  @override
+  String get appearanceTitle => 'Appearance';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get languageTitle => 'Language';
+
+  @override
+  String get accountOnlyFeaturesTitle => 'Account Features';
+
+  @override
+  String get loginRequiredBadge => 'Login Required';
+
+  @override
+  String get personalInformationTitle => 'Personal Information';
+
+  @override
+  String get savedPassengersTitle => 'Saved Passengers';
+
+  @override
+  String get accountNotificationsTitle => 'Account Notifications';
+
+  @override
+  String get accountManagementTitle => 'Account Management';
+
+  @override
+  String get guestTicketLookupTitle => 'Find Your Ticket';
+
+  @override
+  String get guestTicketLookupSubtitle =>
+      'Enter your Ticket Number and the Mobile Number used for that ticket.';
+
+  @override
+  String get ticketNumberLabel => 'Ticket Number';
+
+  @override
+  String get ticketNumberHint => 'e.g. JTN-2026-0001';
+
+  @override
+  String get ticketNumberRequiredError => 'Please enter your Ticket Number.';
+
+  @override
+  String get lookupTicketButton => 'Find Ticket';
+
+  @override
+  String get lookupTicketLoading => 'Looking up your ticket...';
+
+  @override
+  String get clearLookupButton => 'Clear';
+
+  @override
+  String get ticketNotFoundError =>
+      'Ticket not found. Please check your Ticket Number and Mobile Number.';
+
+  @override
+  String get ticketRevokedExchangedNotice =>
+      'This ticket was exchanged and is no longer valid.';
+
+  @override
+  String get ticketSummaryTitle => 'Ticket Summary';
+
+  @override
+  String get bookingNumberLabel => 'Booking Reference';
+
+  @override
+  String get journeyTypeLabel => 'Journey Type';
+
+  @override
+  String get ticketStatusLabel => 'Ticket Status';
+
+  @override
+  String get passengerNameLabel => 'Passenger';
+
+  @override
+  String get ticketPriceLabel => 'Original Fare';
+
+  @override
+  String get issuedAtLabel => 'Issued On';
+
+  @override
+  String journeyLegLabel(int order) {
+    return 'Leg $order';
+  }
+
+  @override
+  String get seatLabel => 'Seat';
+
+  @override
+  String get boardingPointLabel => 'Boarding Point';
+
+  @override
+  String get dropOffPointLabel => 'Drop-off Point';
+
+  @override
+  String get departureLabel => 'Departure';
+
+  @override
+  String get arrivalLabel => 'Arrival';
+
+  @override
+  String get transferPointLabel => 'Transfer Hub';
+
+  @override
+  String get ticketStatusIssued => 'Issued';
+
+  @override
+  String get ticketStatusUsed => 'Used';
+
+  @override
+  String get ticketStatusPartiallyUsed => 'Partially Used';
+
+  @override
+  String get ticketStatusExpired => 'Expired';
+
+  @override
+  String get ticketStatusCancelled => 'Cancelled';
+
+  @override
+  String get ticketStatusInvalidated => 'Invalidated';
+
+  @override
+  String get ticketStatusRevokedExchanged => 'Exchanged';
+
+  @override
+  String get legStatusPending => 'Pending';
+
+  @override
+  String get legStatusBoarded => 'Boarded';
+
+  @override
+  String get legStatusMissed => 'Missed';
+
+  @override
+  String get legStatusCancelled => 'Cancelled';
+
+  @override
+  String get legStatusInvalidated => 'Invalidated';
+
+  @override
+  String get authenticatedMyTicketsTitle => 'Your Tickets';
+
+  @override
+  String get authenticatedMyTicketsSubtitle =>
+      'Your signed-in ticket history will appear here once booking history is connected in a future phase.';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get loginRequiredDialogMessage =>
+      'Please log in or create an account to access this feature.';
+
+  @override
+  String get emptyStateTitle => 'Nothing here yet';
+
+  @override
+  String get errorDatabase =>
+      'A local storage error occurred. Please try again.';
+
+  @override
+  String get errorNotFound => 'The requested item could not be found.';
+
+  @override
+  String get errorValidation => 'Please check your input and try again.';
+
+  @override
+  String get errorConflict =>
+      'This action conflicts with existing data. Please refresh and try again.';
+
+  @override
+  String get errorHoldExpired =>
+      'Your seat hold has expired. Please select your seats again.';
+
+  @override
+  String get errorNotEligible =>
+      'This item is not eligible for the requested action.';
+
+  @override
+  String get errorUnauthorized => 'Please log in to continue.';
+
+  @override
+  String get guestBadge => 'Guest';
+
+  @override
+  String get guestHeroExploreSubtitle =>
+      'Explore JatraNova for a better journey';
+
+  @override
+  String get accountAccessTitle => 'Account Access';
+
+  @override
+  String get accountAccessSubtitle => 'Sign in to unlock more features';
+
+  @override
+  String get appPreferencesSubtitle => 'Customize your app experience';
+
+  @override
+  String get supportAndInfoTitle => 'Support & Information';
+
+  @override
+  String get supportAndInfoSubtitle => 'Get help and learn more';
+
+  @override
+  String get demoAccountBadge => 'Demo Account';
+
+  @override
+  String get editProfileTitle => 'Edit Profile';
+
+  @override
+  String get editProfileSubtitle => 'Update your name, phone, and avatar';
+
+  @override
+  String get personalInformationSubtitle => 'View your passenger details';
+
+  @override
+  String get savedPassengersSubtitle => 'Manage friends & family profiles';
+
+  @override
+  String get myBookingsTitle => 'My Bookings';
+
+  @override
+  String get myBookingsSubtitle => 'Review your booking history';
+
+  @override
+  String get notificationPreferencesTitle => 'Notification Preferences';
+
+  @override
+  String get notificationPreferencesSubtitle => 'Manage local demo alerts';
+
+  @override
+  String get accountManagementSubtitle => 'Manage account and session options';
+
+  @override
+  String get helpAndSupportTitle => 'Help & Support';
+
+  @override
+  String get aboutJatraNovaTitle => 'About JatraNova';
+
+  @override
+  String get privacyPolicyTitle => 'Privacy Policy';
+
+  @override
+  String get logoutConfirmTitle => 'Are you sure you want to logout?';
+
+  @override
+  String get logoutConfirmDescription =>
+      'You will need to log in again to access your account. Your theme and language preferences will be kept.';
+
+  @override
+  String get selectThemeTitle => 'Choose Theme';
+
+  @override
+  String get selectLanguageTitle => 'Select Language';
+
+  @override
+  String get englishSubtitle => 'English Language';
+
+  @override
+  String get banglaSubtitle => 'Bangla Language';
+
+  @override
+  String get comingSoonBadge => 'Soon';
+
+  @override
+  String get chooseAvatarLabel => 'Choose Avatar';
+
+  @override
+  String get avatarInitialsLabel => 'Initials';
+
+  @override
+  String get avatarPresetTravelerLabel => 'Traveler';
+
+  @override
+  String get avatarPresetCommuterLabel => 'Commuter';
+
+  @override
+  String get avatarPresetExplorerLabel => 'Explorer';
+
+  @override
+  String get avatarPresetClassicLabel => 'Classic';
+
+  @override
+  String get emailOptionalLabel => 'Email Address (Optional)';
+
+  @override
+  String get mobileNumberReadOnlyHint =>
+      'Mobile number cannot be changed here.';
+
+  @override
+  String get saveChangesLabel => 'Save Changes';
+
+  @override
+  String get fullNameTooShortError =>
+      'Full name must be at least 2 characters.';
+
+  @override
+  String get fullNameTooLongError => 'Full name cannot exceed 80 characters.';
+
+  @override
+  String get profileUpdateSuccessMessage => 'Profile updated successfully.';
+
+  @override
+  String get profileUpdateFailedError =>
+      'Could not update profile. Please try again.';
+
+  @override
+  String get notProvidedLabel => 'Not provided';
+
+  @override
+  String get accountTypeLabel => 'Account Type';
+
+  @override
+  String get addPassengerTitle => 'Add Passenger';
+
+  @override
+  String get editPassengerTitle => 'Edit Passenger';
+
+  @override
+  String get deletePassengerTitle => 'Delete Passenger';
+
+  @override
+  String get editActionLabel => 'Edit';
+
+  @override
+  String get deleteActionLabel => 'Delete';
+
+  @override
+  String get savePassengerLabel => 'Save Passenger';
+
+  @override
+  String get updatePassengerLabel => 'Update Passenger';
+
+  @override
+  String get displayNameOptionalLabel => 'Display Name (Optional)';
+
+  @override
+  String get displayNameHint => 'e.g. Rahim Bhai (defaults to Full Name)';
+
+  @override
+  String get displayNameTooLongError =>
+      'Display name cannot exceed 80 characters.';
+
+  @override
+  String get mobileNumberLabel => 'Mobile Number';
+
+  @override
+  String get mobileBdHint => '01XXXXXXXXX';
+
+  @override
+  String get relationshipOptionalLabel => 'Relationship (Optional)';
+
+  @override
+  String get relationshipParentLabel => 'Parent';
+
+  @override
+  String get relationshipSpouseLabel => 'Spouse';
+
+  @override
+  String get relationshipFriendLabel => 'Friend';
+
+  @override
+  String get relationshipChildLabel => 'Child';
+
+  @override
+  String get relationshipSiblingLabel => 'Sibling';
+
+  @override
+  String get relationshipOtherLabel => 'Other';
+
+  @override
+  String get relationshipInvalidError =>
+      'Please select a valid relationship option.';
+
+  @override
+  String get savedPassengersEmptyTitle => 'No saved passengers yet';
+
+  @override
+  String get savedPassengersEmptySubtitle =>
+      'Save friends or family passenger profiles here for faster multi-seat booking.';
+
+  @override
+  String get savedPassengerAddedMessage =>
+      'Saved passenger added successfully.';
+
+  @override
+  String get savedPassengerUpdatedMessage =>
+      'Saved passenger updated successfully.';
+
+  @override
+  String get savedPassengerDeletedMessage =>
+      'Saved passenger removed successfully.';
+
+  @override
+  String get savedPassengerDuplicateMobileError =>
+      'A saved passenger with this mobile number already exists.';
+
+  @override
+  String get savedPassengerOwnMobileError =>
+      'You cannot save your own account mobile number as a Friend or Family passenger.';
+
+  @override
+  String get savedPassengerNotFoundError =>
+      'This saved passenger could not be found.';
+
+  @override
+  String deletePassengerConfirmTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String deletePassengerConfirmDescription(String name) {
+    return 'This removes $name from your Saved Passengers list. Previously created bookings and tickets keep their original passenger details.';
+  }
+
+  @override
+  String seatsWithInfantsSummary(String seatsLabel, String infantsLabel) {
+    return '$seatsLabel • $infantsLabel';
+  }
+
+  @override
+  String get busDetailsTitle => 'Bus Details';
+
+  @override
+  String get connectionDetailsTitle => 'Connection Details';
+
+  @override
+  String get selectSeatsButton => 'Select Seats';
+
+  @override
+  String get operatorVerifiedBadge => 'Verified';
+
+  @override
+  String get journeyDurationLabel => 'Journey Duration';
+
+  @override
+  String get farePerSeatLabel => 'Fare per Seat';
+
+  @override
+  String get facilitiesTitle => 'Facilities';
+
+  @override
+  String get facilityAc => 'AC';
+
+  @override
+  String get facilityWifi => 'Wi-Fi';
+
+  @override
+  String get facilityChargingPoint => 'Charging Point';
+
+  @override
+  String get facilityWater => 'Drinking Water';
+
+  @override
+  String get facilityRecliningSeat => 'Reclining Seat';
+
+  @override
+  String get noFacilitiesListed => 'No facilities listed in demo data.';
+
+  @override
+  String get cancellationPolicyTitle => 'Cancellation Policy (Demo)';
+
+  @override
+  String get cancellationTier24h => '24+ hours before departure';
+
+  @override
+  String get cancellationTier6h => '6–24 hours before departure';
+
+  @override
+  String get cancellationTierUnder6h => 'Under 6 hours before departure';
+
+  @override
+  String refundPercentageLabel(int percent) {
+    return '$percent% Demo Refund';
+  }
+
+  @override
+  String get ticketExchangePolicyTitle => 'Ticket Exchange Policy';
+
+  @override
+  String exchangeEligibleNotice(int minutes) {
+    return 'Eligible up to $minutes minutes before departure (direct tickets only). Split on Original Price: 30% Operator, 50% Exchanger, 20% JatraNova.';
+  }
+
+  @override
+  String get exchangeNotSupportedNotice =>
+      'This operator does not allow Ticket Exchange.';
+
+  @override
+  String get connectingNonExchangeableNotice =>
+      'Connecting Journey tickets cannot be exchanged in this demo.';
+
+  @override
+  String legLabel(int order) {
+    return 'Leg $order';
+  }
+
+  @override
+  String get transferPointTitle => 'Transfer Hub & Rules';
+
+  @override
+  String transferHubLabel(String hub) {
+    return 'Transfer Hub: $hub';
+  }
+
+  @override
+  String layoverWaitLabel(String duration, int min, int max) {
+    return 'Waiting time: $duration (allowed $min–$max min)';
+  }
+
+  @override
+  String sameOperatorNotice(String operator) {
+    return 'Both legs are operated by $operator. Separate seats are selected per leg under one Master Booking.';
+  }
+
+  @override
+  String get totalCombinedFareLabel => 'Combined Fare (per passenger)';
+
+  @override
+  String get demoScheduleDisclaimer =>
+      'Demo schedule & fares stored locally for demonstration.';
+
+  @override
+  String get seatSelectionTitle => 'Seat Selection';
+
+  @override
+  String selectSeatsPrompt(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Select $count Seats',
+      one: 'Select 1 Seat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get selectedSeatsLabel => 'Selected Seats';
+
+  @override
+  String get noSeatsSelectedYet => 'None selected yet';
+
+  @override
+  String get legendAvailable => 'Available';
+
+  @override
+  String get legendSelected => 'Selected';
+
+  @override
+  String get legendBooked => 'Booked';
+
+  @override
+  String get legendBlocked => 'Blocked';
+
+  @override
+  String get legendHeldByOther => 'Held';
+
+  @override
+  String get legendHeldBySelf => 'Your Hold';
+
+  @override
+  String get layoutDeckMain => 'Main Deck';
+
+  @override
+  String get layoutDeckLower => 'Lower Deck';
+
+  @override
+  String get layoutDeckUpper => 'Upper Deck';
+
+  @override
+  String get layoutDriverLabel => 'Driver';
+
+  @override
+  String get layoutDoorLabel => 'Door';
+
+  @override
+  String get layoutStairsLabel => 'Stairs';
+
+  @override
+  String get layoutToiletLabel => 'WC';
+
+  @override
+  String get layoutAisleLabel => 'Aisle';
+
+  @override
+  String holdTimerActiveLabel(String time) {
+    return '5-min seat hold active: $time remaining';
+  }
+
+  @override
+  String get confirmSeatsHoldButton => 'Confirm Seats & Hold';
+
+  @override
+  String get releaseHoldButton => 'Release Hold';
+
+  @override
+  String get refreshSeatsTooltip => 'Refresh seat availability';
+
+  @override
+  String get holdAcquiredPassengerPendingNotice =>
+      'Seat hold secured for 5 minutes. Passenger Information & Demo Checkout will be available in the next phase.';
+
+  @override
+  String seatSelectionCountExceededError(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You can select at most $count seats.',
+      one: 'You can select at most 1 seat.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seatSelectionIncompleteError =>
+      'Please select all required seats before continuing.';
+
+  @override
+  String get seatSelectionConflictError =>
+      'One or more selected seats are no longer available. Availability has been refreshed.';
+
+  @override
+  String get seatHoldReleasedMessage =>
+      'Your active seat hold has been released.';
+
+  @override
+  String get totalFareLabel => 'Total Fare';
+
+  @override
+  String get acSleeperLabel => 'AC Sleeper';
+
+  @override
+  String get acBusinessLabel => 'AC Business';
 }

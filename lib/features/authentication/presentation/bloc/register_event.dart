@@ -43,8 +43,21 @@ class RegisterPasswordChanged extends RegisterEvent {
   List<Object?> get props => <Object?>[password];
 }
 
+class RegisterConfirmPasswordChanged extends RegisterEvent {
+  const RegisterConfirmPasswordChanged(this.confirmPassword);
+
+  final String confirmPassword;
+
+  @override
+  List<Object?> get props => <Object?>[confirmPassword];
+}
+
 class RegisterPasswordVisibilityToggled extends RegisterEvent {
   const RegisterPasswordVisibilityToggled();
+}
+
+class RegisterConfirmPasswordVisibilityToggled extends RegisterEvent {
+  const RegisterConfirmPasswordVisibilityToggled();
 }
 
 class RegisterTermsToggled extends RegisterEvent {
@@ -58,8 +71,4 @@ class RegisterTermsToggled extends RegisterEvent {
 
 class RegisterSubmitted extends RegisterEvent {
   const RegisterSubmitted();
-}
-
-class RegisterNoticeDismissed extends RegisterEvent {
-  const RegisterNoticeDismissed();
 }

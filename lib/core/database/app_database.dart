@@ -1,5 +1,7 @@
 import 'package:injectable/injectable.dart';
 import 'package:jatra_nova/core/database/migrations/migration_v1.dart';
+import 'package:jatra_nova/core/database/migrations/migration_v2.dart';
+import 'package:jatra_nova/core/database/migrations/migration_v3.dart';
 import 'package:jatra_nova/core/database/seed/seed_data.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
@@ -7,14 +9,15 @@ import 'package:sqflite/sqflite.dart';
 /// Singleton SQLite database manager for JatraNova.
 ///
 /// Enforces `PRAGMA foreign_keys = ON` on every connection via [onConfigure],
-/// separates DDL creation (`MigrationV1`) from deterministic seeding
-/// (`SeedData`), and guards against repeated initialization.
+/// separates sequential DDL migrations (`MigrationV1`, `MigrationV2`,
+/// `MigrationV3`) from deterministic seeding (`SeedData`), and guards against
+/// repeated initialization.
 class AppDatabase {
   AppDatabase._();
 
   static final AppDatabase instance = AppDatabase._();
 
-  static const int databaseVersion = 1;
+  static const int databaseVersion = 3;
   static const String databaseName = 'jatranova.db';
 
   Database? _database;
@@ -92,6 +95,8 @@ class AppDatabase {
 
   Future<void> _onCreate(Database db, int version) async {
     await MigrationV1.up(db);
+    await MigrationV2.up(db);
+    await MigrationV3.up(db);
     if (_seedOnCreate) {
       await SeedData.seed(db);
     }
@@ -103,7 +108,11 @@ class AppDatabase {
       targetVersion <= newVersion;
       targetVersion++
     ) {
-      // Sequential v2+ migrations will be dispatched here without modifying v1.
+      if (targetVersion == 2) {
+        await MigrationV2.up(db);
+      } else if (targetVersion == 3) {
+        await MigrationV3.up(db);
+      }
     }
   }
 

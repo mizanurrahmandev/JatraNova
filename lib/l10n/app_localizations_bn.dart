@@ -557,4 +557,707 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get applyFilters => 'ফিল্টার প্রয়োগ করুন';
+
+  @override
+  String get sessionExpiredNotice =>
+      'আপনার পূর্বের সেশনটি আর কার্যকর নেই। অতিথি হিসেবে চালিয়ে যাওয়া হচ্ছে।';
+
+  @override
+  String get emailOrMobileHint => 'ইমেইল বা মোবাইল নম্বর';
+
+  @override
+  String get identifierRequiredError =>
+      'অনুগ্রহ করে আপনার ইমেইল বা মোবাইল নম্বর দিন।';
+
+  @override
+  String get identifierInvalidError =>
+      'অনুগ্রহ করে একটি বৈধ ইমেইল বা বাংলাদেশি মোবাইল নম্বর দিন।';
+
+  @override
+  String get confirmPasswordHint => 'পাসওয়ার্ড নিশ্চিত করুন';
+
+  @override
+  String get confirmPasswordRequiredError =>
+      'অনুগ্রহ করে আপনার পাসওয়ার্ড নিশ্চিত করুন।';
+
+  @override
+  String get passwordMismatchError => 'পাসওয়ার্ড দুটি মিলছে না।';
+
+  @override
+  String get rememberMeLabel => 'মনে রাখুন';
+
+  @override
+  String get invalidCredentialsError =>
+      'ইমেইল/মোবাইল নম্বর বা পাসওয়ার্ড সঠিক নয়।';
+
+  @override
+  String get emailAlreadyExistsError =>
+      'এই ইমেইল দিয়ে ইতিমধ্যে একটি অ্যাকাউন্ট রয়েছে।';
+
+  @override
+  String get mobileAlreadyExistsError =>
+      'এই মোবাইল নম্বর দিয়ে ইতিমধ্যে একটি অ্যাকাউন্ট রয়েছে।';
+
+  @override
+  String get accountAlreadyExistsError =>
+      'এই তথ্য দিয়ে ইতিমধ্যে একটি অ্যাকাউন্ট রয়েছে।';
+
+  @override
+  String get registrationSuccessMessage => 'অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে।';
+
+  @override
+  String get logout => 'লগআউট';
+
+  @override
+  String get guestUserLabel => 'অতিথি ব্যবহারকারী';
+
+  @override
+  String get guestProfileSubtitle =>
+      'ব্যক্তিগত তথ্য, সংরক্ষিত যাত্রী, টিকিট বিনিময় এবং নোটিফিকেশন ব্যবহার করতে লগইন করুন।';
+
+  @override
+  String get appPreferencesTitle => 'অ্যাপ পছন্দসমূহ';
+
+  @override
+  String get appearanceTitle => 'থিম';
+
+  @override
+  String get themeLight => 'হালকা';
+
+  @override
+  String get themeDark => 'অন্ধকার';
+
+  @override
+  String get themeSystem => 'সিস্টেম';
+
+  @override
+  String get languageTitle => 'ভাষা';
+
+  @override
+  String get accountOnlyFeaturesTitle => 'অ্যাকাউন্ট সুবিধাসমূহ';
+
+  @override
+  String get loginRequiredBadge => 'লগইন প্রয়োজন';
+
+  @override
+  String get personalInformationTitle => 'ব্যক্তিগত তথ্য';
+
+  @override
+  String get savedPassengersTitle => 'সংরক্ষিত যাত্রী';
+
+  @override
+  String get accountNotificationsTitle => 'অ্যাকাউন্ট নোটিফিকেশন';
+
+  @override
+  String get accountManagementTitle => 'অ্যাকাউন্ট পরিচালনা';
+
+  @override
+  String get guestTicketLookupTitle => 'আপনার টিকিট খুঁজুন';
+
+  @override
+  String get guestTicketLookupSubtitle =>
+      'আপনার টিকিট নম্বর এবং ওই টিকিটে ব্যবহৃত মোবাইল নম্বর দিন।';
+
+  @override
+  String get ticketNumberLabel => 'টিকিট নম্বর';
+
+  @override
+  String get ticketNumberHint => 'যেমন: JTN-2026-0001';
+
+  @override
+  String get ticketNumberRequiredError => 'অনুগ্রহ করে আপনার টিকিট নম্বর দিন।';
+
+  @override
+  String get lookupTicketButton => 'টিকিট খুঁজুন';
+
+  @override
+  String get lookupTicketLoading => 'আপনার টিকিট খোঁজা হচ্ছে...';
+
+  @override
+  String get clearLookupButton => 'মুছুন';
+
+  @override
+  String get ticketNotFoundError =>
+      'টিকিট পাওয়া যায়নি। অনুগ্রহ করে আপনার টিকিট নম্বর এবং মোবাইল নম্বর যাচাই করুন।';
+
+  @override
+  String get ticketRevokedExchangedNotice =>
+      'এই টিকিটটি বিনিময় করা হয়েছে এবং এটি আর বৈধ নয়।';
+
+  @override
+  String get ticketSummaryTitle => 'টিকিটের সারসংক্ষেপ';
+
+  @override
+  String get bookingNumberLabel => 'বুকিং রেফারেন্স';
+
+  @override
+  String get journeyTypeLabel => 'যাত্রার ধরন';
+
+  @override
+  String get ticketStatusLabel => 'টিকিটের অবস্থা';
+
+  @override
+  String get passengerNameLabel => 'যাত্রী';
+
+  @override
+  String get ticketPriceLabel => 'মূল ভাড়া';
+
+  @override
+  String get issuedAtLabel => 'ইস্যুর তারিখ';
+
+  @override
+  String journeyLegLabel(int order) {
+    return 'ধাপ $order';
+  }
+
+  @override
+  String get seatLabel => 'আসন';
+
+  @override
+  String get boardingPointLabel => 'উঠার স্থান';
+
+  @override
+  String get dropOffPointLabel => 'নামার স্থান';
+
+  @override
+  String get departureLabel => 'যাত্রা শুরু';
+
+  @override
+  String get arrivalLabel => 'পৌঁছানো';
+
+  @override
+  String get transferPointLabel => 'ট্রান্সফার হাব';
+
+  @override
+  String get ticketStatusIssued => 'ইস্যু করা হয়েছে';
+
+  @override
+  String get ticketStatusUsed => 'ব্যবহৃত';
+
+  @override
+  String get ticketStatusPartiallyUsed => 'আংশিক ব্যবহৃত';
+
+  @override
+  String get ticketStatusExpired => 'মেয়াদোত্তীর্ণ';
+
+  @override
+  String get ticketStatusCancelled => 'বাতিল';
+
+  @override
+  String get ticketStatusInvalidated => 'অকার্যকর';
+
+  @override
+  String get ticketStatusRevokedExchanged => 'বিনিময়কৃত';
+
+  @override
+  String get legStatusPending => 'অপেক্ষমাণ';
+
+  @override
+  String get legStatusBoarded => 'বোর্ড সম্পন্ন';
+
+  @override
+  String get legStatusMissed => 'মিস হয়েছে';
+
+  @override
+  String get legStatusCancelled => 'বাতিল';
+
+  @override
+  String get legStatusInvalidated => 'অকার্যকর';
+
+  @override
+  String get authenticatedMyTicketsTitle => 'আপনার টিকিটসমূহ';
+
+  @override
+  String get authenticatedMyTicketsSubtitle =>
+      'ভবিষ্যতের ধাপে বুকিং ইতিহাস যুক্ত হলে আপনার অ্যাকাউন্টের টিকিটসমূহ এখানে দেখা যাবে।';
+
+  @override
+  String get cancel => 'বাতিল';
+
+  @override
+  String get loginRequiredDialogMessage =>
+      'এই সুবিধাটি ব্যবহার করতে অনুগ্রহ করে লগইন করুন অথবা নতুন অ্যাকাউন্ট তৈরি করুন।';
+
+  @override
+  String get emptyStateTitle => 'এখনো কিছু নেই';
+
+  @override
+  String get errorDatabase =>
+      'স্থানীয় ডেটা সংরক্ষণে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।';
+
+  @override
+  String get errorNotFound => 'অনুরোধকৃত তথ্যটি পাওয়া যায়নি।';
+
+  @override
+  String get errorValidation =>
+      'অনুগ্রহ করে আপনার দেওয়া তথ্য যাচাই করে আবার চেষ্টা করুন।';
+
+  @override
+  String get errorConflict =>
+      'এই কাজটি বিদ্যমান তথ্যের সাথে সাংঘর্ষিক। অনুগ্রহ করে রিফ্রেশ করে আবার চেষ্টা করুন।';
+
+  @override
+  String get errorHoldExpired =>
+      'আপনার আসন সংরক্ষণের সময় শেষ হয়েছে। অনুগ্রহ করে আবার আসন নির্বাচন করুন।';
+
+  @override
+  String get errorNotEligible => 'এই আইটেমটি অনুরোধকৃত কাজের জন্য উপযুক্ত নয়।';
+
+  @override
+  String get errorUnauthorized => 'চালিয়ে যেতে অনুগ্রহ করে লগইন করুন।';
+
+  @override
+  String get guestBadge => 'অতিথি';
+
+  @override
+  String get guestHeroExploreSubtitle =>
+      'আরও সুন্দর যাত্রার জন্য যাত্রানোভা ব্যবহার করুন';
+
+  @override
+  String get accountAccessTitle => 'অ্যাকাউন্ট অ্যাক্সেস';
+
+  @override
+  String get accountAccessSubtitle => 'আরও সুবিধা পেতে সাইন ইন করুন';
+
+  @override
+  String get appPreferencesSubtitle => 'আপনার অ্যাপ অভিজ্ঞতা কাস্টমাইজ করুন';
+
+  @override
+  String get supportAndInfoTitle => 'সহায়তা ও তথ্য';
+
+  @override
+  String get supportAndInfoSubtitle => 'সহায়তা নিন এবং আরও জানুন';
+
+  @override
+  String get demoAccountBadge => 'ডেমো অ্যাকাউন্ট';
+
+  @override
+  String get editProfileTitle => 'প্রোফাইল সম্পাদনা';
+
+  @override
+  String get editProfileSubtitle => 'আপনার নাম, ফোন এবং অবতার পরিবর্তন করুন';
+
+  @override
+  String get personalInformationSubtitle => 'আপনার যাত্রীর তথ্য দেখুন';
+
+  @override
+  String get savedPassengersSubtitle =>
+      'পরিবার ও বন্ধুদের প্রোফাইল পরিচালনা করুন';
+
+  @override
+  String get myBookingsTitle => 'আমার বুকিং';
+
+  @override
+  String get myBookingsSubtitle => 'আপনার বুকিং ইতিহাস দেখুন';
+
+  @override
+  String get notificationPreferencesTitle => 'নোটিফিকেশন পছন্দসমূহ';
+
+  @override
+  String get notificationPreferencesSubtitle =>
+      'স্থানীয় ডেমো সতর্কতা নিয়ন্ত্রণ করুন';
+
+  @override
+  String get accountManagementSubtitle =>
+      'অ্যাকাউন্ট ও সেশন বিকল্প পরিচালনা করুন';
+
+  @override
+  String get helpAndSupportTitle => 'সহায়তা ও সাপোর্ট';
+
+  @override
+  String get aboutJatraNovaTitle => 'যাত্রানোভা সম্পর্কে';
+
+  @override
+  String get privacyPolicyTitle => 'গোপনীয়তা নীতি';
+
+  @override
+  String get logoutConfirmTitle => 'আপনি কি নিশ্চিতভাবে লগআউট করতে চান?';
+
+  @override
+  String get logoutConfirmDescription =>
+      'আপনার অ্যাকাউন্টে প্রবেশ করতে পুনরায় লগইন করতে হবে। আপনার থিম এবং ভাষার পছন্দ সংরক্ষিত থাকবে।';
+
+  @override
+  String get selectThemeTitle => 'থিম নির্বাচন করুন';
+
+  @override
+  String get selectLanguageTitle => 'ভাষা নির্বাচন করুন';
+
+  @override
+  String get englishSubtitle => 'English Language';
+
+  @override
+  String get banglaSubtitle => 'বাংলা ভাষা';
+
+  @override
+  String get comingSoonBadge => 'শীঘ্রই';
+
+  @override
+  String get chooseAvatarLabel => 'অবতার নির্বাচন করুন';
+
+  @override
+  String get avatarInitialsLabel => 'আদ্যক্ষর';
+
+  @override
+  String get avatarPresetTravelerLabel => 'ভ্রমণকারী';
+
+  @override
+  String get avatarPresetCommuterLabel => 'যাত্রী';
+
+  @override
+  String get avatarPresetExplorerLabel => 'অভিযাত্রী';
+
+  @override
+  String get avatarPresetClassicLabel => 'ক্লাসিক';
+
+  @override
+  String get emailOptionalLabel => 'ইমেইল ঠিকানা (ঐচ্ছিক)';
+
+  @override
+  String get mobileNumberReadOnlyHint =>
+      'মোবাইল নম্বর এখান থেকে পরিবর্তন করা যাবে না।';
+
+  @override
+  String get saveChangesLabel => 'পরিবর্তন সংরক্ষণ করুন';
+
+  @override
+  String get fullNameTooShortError => 'পূর্ণ নাম কমপক্ষে ২ অক্ষরের হতে হবে।';
+
+  @override
+  String get fullNameTooLongError => 'পূর্ণ নাম ৮০ অক্ষরের বেশি হতে পারবে না।';
+
+  @override
+  String get profileUpdateSuccessMessage => 'প্রোফাইল সফলভাবে হালনাগাদ হয়েছে।';
+
+  @override
+  String get profileUpdateFailedError =>
+      'প্রোফাইল হালনাগাদ করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।';
+
+  @override
+  String get notProvidedLabel => 'দেওয়া হয়নি';
+
+  @override
+  String get accountTypeLabel => 'অ্যাকাউন্টের ধরন';
+
+  @override
+  String get addPassengerTitle => 'যাত্রী যোগ করুন';
+
+  @override
+  String get editPassengerTitle => 'যাত্রী সম্পাদনা করুন';
+
+  @override
+  String get deletePassengerTitle => 'যাত্রী মুছুন';
+
+  @override
+  String get editActionLabel => 'সম্পাদনা';
+
+  @override
+  String get deleteActionLabel => 'মুছুন';
+
+  @override
+  String get savePassengerLabel => 'যাত্রী সংরক্ষণ করুন';
+
+  @override
+  String get updatePassengerLabel => 'যাত্রী হালনাগাদ করুন';
+
+  @override
+  String get displayNameOptionalLabel => 'প্রদর্শন নাম (ঐচ্ছিক)';
+
+  @override
+  String get displayNameHint =>
+      'যেমন: রহিম ভাই (খালি রাখলে পূর্ণ নাম ব্যবহৃত হবে)';
+
+  @override
+  String get displayNameTooLongError =>
+      'প্রদর্শন নাম ৮০ অক্ষরের বেশি হতে পারবে না।';
+
+  @override
+  String get mobileNumberLabel => 'মোবাইল নম্বর';
+
+  @override
+  String get mobileBdHint => '01XXXXXXXXX';
+
+  @override
+  String get relationshipOptionalLabel => 'সম্পর্ক (ঐচ্ছিক)';
+
+  @override
+  String get relationshipParentLabel => 'বাবা-মা';
+
+  @override
+  String get relationshipSpouseLabel => 'স্বামী/স্ত্রী';
+
+  @override
+  String get relationshipFriendLabel => 'বন্ধু';
+
+  @override
+  String get relationshipChildLabel => 'সন্তান';
+
+  @override
+  String get relationshipSiblingLabel => 'ভাই/বোন';
+
+  @override
+  String get relationshipOtherLabel => 'অন্যান্য';
+
+  @override
+  String get relationshipInvalidError =>
+      'অনুগ্রহ করে একটি বৈধ সম্পর্ক নির্বাচন করুন।';
+
+  @override
+  String get savedPassengersEmptyTitle => 'এখনো কোনো যাত্রী সংরক্ষিত নেই';
+
+  @override
+  String get savedPassengersEmptySubtitle =>
+      'দ্রুত একাধিক আসন বুকিংয়ের জন্য এখানে পরিবার ও বন্ধুদের তথ্য সংরক্ষণ করুন।';
+
+  @override
+  String get savedPassengerAddedMessage => 'যাত্রী সফলভাবে সংরক্ষণ করা হয়েছে।';
+
+  @override
+  String get savedPassengerUpdatedMessage =>
+      'যাত্রীর তথ্য সফলভাবে হালনাগাদ হয়েছে।';
+
+  @override
+  String get savedPassengerDeletedMessage =>
+      'সংরক্ষিত যাত্রী সফলভাবে মুছে ফেলা হয়েছে।';
+
+  @override
+  String get savedPassengerDuplicateMobileError =>
+      'এই মোবাইল নম্বর দিয়ে ইতিমধ্যে একটি সংরক্ষিত যাত্রী রয়েছে।';
+
+  @override
+  String get savedPassengerOwnMobileError =>
+      'আপনার নিজের অ্যাকাউন্টের মোবাইল নম্বর বন্ধু বা পরিবারের যাত্রী হিসেবে সংরক্ষণ করা যাবে না।';
+
+  @override
+  String get savedPassengerNotFoundError =>
+      'সংরক্ষিত যাত্রীর তথ্য পাওয়া যায়নি।';
+
+  @override
+  String deletePassengerConfirmTitle(String name) {
+    return '$name মুছে ফেলবেন?';
+  }
+
+  @override
+  String deletePassengerConfirmDescription(String name) {
+    return 'এটি আপনার সংরক্ষিত যাত্রীর তালিকা থেকে $name-কে মুছে ফেলবে। পূর্বের বুকিং ও টিকিটের যাত্রীর তথ্য অপরিবর্তিত থাকবে।';
+  }
+
+  @override
+  String seatsWithInfantsSummary(String seatsLabel, String infantsLabel) {
+    return '$seatsLabel • $infantsLabel';
+  }
+
+  @override
+  String get busDetailsTitle => 'বাসের বিবরণ';
+
+  @override
+  String get connectionDetailsTitle => 'সংযুক্ত যাত্রার বিবরণ';
+
+  @override
+  String get selectSeatsButton => 'আসন নির্বাচন করুন';
+
+  @override
+  String get operatorVerifiedBadge => 'যাচাইকৃত';
+
+  @override
+  String get journeyDurationLabel => 'যাত্রার সময়কাল';
+
+  @override
+  String get farePerSeatLabel => 'প্রতি আসনের ভাড়া';
+
+  @override
+  String get facilitiesTitle => 'সুবিধাসমূহ';
+
+  @override
+  String get facilityAc => 'এসি';
+
+  @override
+  String get facilityWifi => 'ওয়াই-ফাই';
+
+  @override
+  String get facilityChargingPoint => 'চার্জিং পয়েন্ট';
+
+  @override
+  String get facilityWater => 'পানীয় জল';
+
+  @override
+  String get facilityRecliningSeat => 'হেলান দেওয়া আসন';
+
+  @override
+  String get noFacilitiesListed => 'ডেমো তথ্যে কোনো সুবিধা তালিকাভুক্ত নেই।';
+
+  @override
+  String get cancellationPolicyTitle => 'বাতিলকরণ নীতি (ডেমো)';
+
+  @override
+  String get cancellationTier24h => 'যাত্রার ২৪+ ঘণ্টা আগে';
+
+  @override
+  String get cancellationTier6h => 'যাত্রার ৬–২৪ ঘণ্টা আগে';
+
+  @override
+  String get cancellationTierUnder6h => 'যাত্রার ৬ ঘণ্টার কম সময় আগে';
+
+  @override
+  String refundPercentageLabel(int percent) {
+    return '$percent% ডেমো ফেরত';
+  }
+
+  @override
+  String get ticketExchangePolicyTitle => 'টিকিট বিনিময় নীতি';
+
+  @override
+  String exchangeEligibleNotice(int minutes) {
+    return 'যাত্রার $minutes মিনিট আগে পর্যন্ত বিনিময়যোগ্য (শুধুমাত্র সরাসরি টিকিট)। মূল দামের বিভাজন: ৩০% অপারেটর, ৫০% বিনিময়কারী, ২০% যাত্রানোভা।';
+  }
+
+  @override
+  String get exchangeNotSupportedNotice =>
+      'এই অপারেটর টিকিট বিনিময় অনুমোদন করে না।';
+
+  @override
+  String get connectingNonExchangeableNotice =>
+      'এই ডেমোতে সংযুক্ত যাত্রার টিকিট বিনিময় করা যায় না।';
+
+  @override
+  String legLabel(int order) {
+    return 'ধাপ $order';
+  }
+
+  @override
+  String get transferPointTitle => 'ট্রান্সফার হাব ও নিয়মাবলী';
+
+  @override
+  String transferHubLabel(String hub) {
+    return 'ট্রান্সফার হাব: $hub';
+  }
+
+  @override
+  String layoverWaitLabel(String duration, int min, int max) {
+    return 'অপেক্ষার সময়: $duration (অনুমোদিত $min–$max মিনিট)';
+  }
+
+  @override
+  String sameOperatorNotice(String operator) {
+    return 'উভয় ধাপই $operator দ্বারা পরিচালিত। একটি মাস্টার বুকিংয়ের অধীনে প্রতি ধাপের জন্য আলাদা আসন নির্বাচন করা হয়।';
+  }
+
+  @override
+  String get totalCombinedFareLabel => 'সম্মিলিত ভাড়া (প্রতি যাত্রী)';
+
+  @override
+  String get demoScheduleDisclaimer =>
+      'প্রদর্শনীর জন্য স্থানীয়ভাবে সংরক্ষিত ডেমো সময়সূচী ও ভাড়া।';
+
+  @override
+  String get seatSelectionTitle => 'আসন নির্বাচন';
+
+  @override
+  String selectSeatsPrompt(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countটি আসন নির্বাচন করুন',
+      one: '১টি আসন নির্বাচন করুন',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get selectedSeatsLabel => 'নির্বাচিত আসন';
+
+  @override
+  String get noSeatsSelectedYet => 'এখনও কোনো আসন নির্বাচিত হয়নি';
+
+  @override
+  String get legendAvailable => 'উপলব্ধ';
+
+  @override
+  String get legendSelected => 'নির্বাচিত';
+
+  @override
+  String get legendBooked => 'বুককৃত';
+
+  @override
+  String get legendBlocked => 'ব্লককৃত';
+
+  @override
+  String get legendHeldByOther => 'ধরে রাখা';
+
+  @override
+  String get legendHeldBySelf => 'আপনার হোল্ড';
+
+  @override
+  String get layoutDeckMain => 'মূল ডেক';
+
+  @override
+  String get layoutDeckLower => 'নিচতলা ডেক';
+
+  @override
+  String get layoutDeckUpper => 'দোতলা ডেক';
+
+  @override
+  String get layoutDriverLabel => 'চালক';
+
+  @override
+  String get layoutDoorLabel => 'দরজা';
+
+  @override
+  String get layoutStairsLabel => 'সিঁড়ি';
+
+  @override
+  String get layoutToiletLabel => 'টয়লেট';
+
+  @override
+  String get layoutAisleLabel => 'পথ';
+
+  @override
+  String holdTimerActiveLabel(String time) {
+    return '৫-মিনিটের আসন হোল্ড সক্রিয়: $time বাকি';
+  }
+
+  @override
+  String get confirmSeatsHoldButton => 'আসন নিশ্চিত ও হোল্ড করুন';
+
+  @override
+  String get releaseHoldButton => 'হোল্ড বাতিল করুন';
+
+  @override
+  String get refreshSeatsTooltip => 'আসনের প্রাপ্যতা রিফ্রেশ করুন';
+
+  @override
+  String get holdAcquiredPassengerPendingNotice =>
+      '৫ মিনিটের জন্য আসন হোল্ড নিশ্চিত হয়েছে। পরবর্তী ধাপে যাত্রী তথ্য ও ডেমো পেমেন্ট যুক্ত হবে।';
+
+  @override
+  String seatSelectionCountExceededError(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'আপনি সর্বোচ্চ $countটি আসন নির্বাচন করতে পারবেন।',
+      one: 'আপনি সর্বোচ্চ ১টি আসন নির্বাচন করতে পারবেন।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seatSelectionIncompleteError =>
+      'এগিয়ে যাওয়ার আগে অনুগ্রহ করে প্রয়োজনীয় সকল আসন নির্বাচন করুন।';
+
+  @override
+  String get seatSelectionConflictError =>
+      'নির্বাচিত এক বা একাধিক আসন আর উপলব্ধ নেই। আসনের প্রাপ্যতা রিফ্রেশ করা হয়েছে।';
+
+  @override
+  String get seatHoldReleasedMessage =>
+      'আপনার সক্রিয় আসন হোল্ড বাতিল করা হয়েছে।';
+
+  @override
+  String get totalFareLabel => 'মোট ভাড়া';
+
+  @override
+  String get acSleeperLabel => 'এসি স্লিপার';
+
+  @override
+  String get acBusinessLabel => 'এসি বিজনেস';
 }

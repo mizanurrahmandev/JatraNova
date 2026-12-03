@@ -112,10 +112,17 @@ class _SearchBusesView extends StatelessWidget {
   }
 
   String _formatPassengerSummary(AppLocalizations l10n, SearchState state) {
-    final total = state.passengers.totalCount;
-    return total == 1
-        ? l10n.passengerSingular(total)
-        : l10n.passengerPlural(total);
+    final seatCount = state.passengers.seatCount;
+    final infantCount = state.passengers.infants;
+    if (infantCount == 0) {
+      return seatCount == 1
+          ? l10n.passengerSingular(seatCount)
+          : l10n.passengerPlural(seatCount);
+    }
+    return l10n.seatsWithInfantsSummary(
+      l10n.seatsRequiredSummary(seatCount),
+      l10n.infantsCount(infantCount),
+    );
   }
 
   @override
