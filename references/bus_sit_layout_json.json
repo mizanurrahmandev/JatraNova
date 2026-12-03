@@ -1,0 +1,148 @@
+{
+"bus_id": "BUS-902",
+"bus_title": "Scania Multi-Deck & Sleeper Luxury",
+"decks": [
+{
+"deck_name": "Lower Deck",
+"total_rows": 6,
+"total_cols": 5,
+"elements": [
+{
+"row": 0,
+"col": 0,
+"type": "DRIVER",
+"label": "Driver",
+"col_span": 2
+},
+{
+"row": 0,
+"col": 4,
+"type": "DOOR",
+"label": "Gate"
+},
+{
+"row": 1,
+"col": 0,
+"type": "SEAT",
+"label": "A1",
+"price": 800,
+"status": "AVAILABLE"
+},
+{
+"row": 1,
+"col": 1,
+"type": "SEAT",
+"label": "A2",
+"price": 800,
+"status": "BOOKED"
+},
+{
+"row": 1,
+"col": 3,
+"type": "SEAT",
+"label": "A3",
+"price": 800,
+"status": "AVAILABLE"
+},
+{
+"row": 1,
+"col": 4,
+"type": "SEAT",
+"label": "A4",
+"price": 800,
+"status": "AVAILABLE"
+},
+{
+"row": 2,
+"col": 0,
+"type": "SEAT",
+"label": "B1",
+"price": 800,
+"status": "AVAILABLE"
+},
+{
+"row": 2,
+"col": 1,
+"type": "SEAT",
+"label": "B2",
+"price": 800,
+"status": "AVAILABLE"
+},
+{
+"row": 2,
+"col": 3,
+"type": "STAIRS",
+"label": "Stairs",
+"row_span": 2,
+"col_span": 2
+},
+{
+"row": 4,
+"col": 0,
+"type": "TOILET",
+"label": "WC",
+"col_span": 2
+},
+{
+"row": 4,
+"col": 3,
+"type": "SEAT",
+"label": "C3",
+"price": 800,
+"status": "AVAILABLE"
+},
+{
+"row": 4,
+"col": 4,
+"type": "SEAT",
+"label": "C4",
+"price": 800,
+"status": "AVAILABLE"
+}
+]
+},
+{
+"deck_name": "Upper Deck",
+"total_rows": 5,
+"total_cols": 3,
+"elements": [
+{
+"row": 0,
+"col": 0,
+"type": "SLEEPER",
+"label": "US-1",
+"price": 1500,
+"status": "AVAILABLE",
+"col_span": 1
+},
+{
+"row": 0,
+"col": 2,
+"type": "SLEEPER",
+"label": "UD-1",
+"price": 2500,
+"status": "AVAILABLE",
+"col_span": 1
+},
+{
+"row": 1,
+"col": 0,
+"type": "SLEEPER",
+"label": "US-2",
+"price": 1500,
+"status": "BOOKED",
+"col_span": 1
+},
+{
+"row": 1,
+"col": 2,
+"type": "SLEEPER",
+"label": "UD-2",
+"price": 2500,
+"status": "AVAILABLE",
+"col_span": 1
+}
+]
+}
+]
+}
