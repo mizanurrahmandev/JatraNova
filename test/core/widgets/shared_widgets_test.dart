@@ -5,9 +5,12 @@ import 'package:go_router/go_router.dart';
 import 'package:jatra_nova/core/constants/app_constants.dart';
 import 'package:jatra_nova/core/error/failure.dart';
 import 'package:jatra_nova/core/route/route_config.dart';
+import 'package:jatra_nova/core/theme/app_colors.dart';
 import 'package:jatra_nova/core/theme/app_theme.dart';
+import 'package:jatra_nova/core/widgets/app_card.dart';
 import 'package:jatra_nova/core/widgets/app_primary_button.dart';
 import 'package:jatra_nova/core/widgets/app_secondary_button.dart';
+import 'package:jatra_nova/core/widgets/app_status_badge.dart';
 import 'package:jatra_nova/core/widgets/confirmation_dialog.dart';
 import 'package:jatra_nova/core/widgets/empty_view.dart';
 import 'package:jatra_nova/core/widgets/error_view.dart';
@@ -325,6 +328,194 @@ void main() {
         await tester.tap(find.text('Retry'));
         await tester.pump();
         expect(retried, isTrue);
+      },
+    );
+
+    testWidgets(
+      'AppCard renders solid surface, 1px outline border, zero elevation, and optional tap in Light and Dark themes',
+      (WidgetTester tester) async {
+        for (final entry in <(ThemeData, Color, Color)>[
+          (AppTheme.light, AppColors.lightSurface, AppColors.lightCardBorder),
+          (AppTheme.dark, AppColors.darkSurface, AppColors.darkCardBorder),
+        ]) {
+          final (theme, expectedSurface, expectedBorder) = entry;
+          var taps = 0;
+
+          await tester.pumpWidget(
+            buildHarness(
+              theme: theme,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  const AppCard(
+                    key: Key('static_app_card'),
+                    child: Text('Static Card'),
+                  ),
+                  AppCard(
+                    key: const Key('interactive_app_card'),
+                    onTap: () => taps++,
+                    child: const Text('Interactive Card'),
+                  ),
+                ],
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          final staticMaterial = tester.widget<Material>(
+            find
+                .descendant(
+                  of: find.byKey(const Key('static_app_card')),
+                  matching: find.byType(Material),
+                )
+                .first,
+          );
+          expect(staticMaterial.color, expectedSurface);
+          expect(staticMaterial.elevation, 0);
+          expect(staticMaterial.shadowColor, Colors.transparent);
+          expect(staticMaterial.surfaceTintColor, Colors.transparent);
+          final shape = staticMaterial.shape! as RoundedRectangleBorder;
+          expect(shape.side.color, expectedBorder);
+          expect(shape.side.width, 1);
+
+          expect(
+            find.descendant(
+              of: find.byKey(const Key('static_app_card')),
+              matching: find.byType(InkWell),
+            ),
+            findsNothing,
+          );
+
+          await tester.tap(find.byKey(const Key('interactive_app_card')));
+          await tester.pump();
+          expect(taps, 1);
+        }
+      },
+    );
+
+    testWidgets(
+      'ProfileSectionHeader uses circular icon container and ProfileMenuCard uses flat AppCard without shadow',
+      (WidgetTester tester) async {
+        await tester.pumpWidget(
+          buildHarness(
+            theme: AppTheme.light,
+            child: const ProfileMenuCard(
+              header: ProfileSectionHeader(
+                title: 'Section',
+                leadingIcon: Icons.settings,
+              ),
+              children: <Widget>[
+                ProfileMenuTile(
+                  leadingIcon: Icons.language,
+                  title: 'Language',
+                  badgeText: 'Coming Soon',
+                  badgeColor: AppColors.lightTextMuted,
+                ),
+              ],
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(AppCard), findsOneWidget);
+        expect(find.byType(AppStatusBadge), findsOneWidget);
+
+        final headerContainer = tester.widget<Container>(
+          find
+              .ancestor(
+                of: find.byIcon(Icons.settings),
+                matching: find.byType(Container),
+              )
+              .first,
+        );
+        final headerDecoration = headerContainer.decoration! as BoxDecoration;
+        expect(headerDecoration.shape, BoxShape.circle);
+      },
+    );
+
+    testWidgets(
+      'AppStatusBadge renders high-contrast opaque semantic pills in Light and Dark themes',
+      (WidgetTester tester) async {
+        for (final theme in <ThemeData>[AppTheme.light, AppTheme.dark]) {
+          await tester.pumpWidget(
+            buildHarness(
+              theme: theme,
+              child: const Wrap(
+                children: <Widget>[
+                  AppStatusBadge(label: 'Info', tone: AppBadgeTone.info),
+                  AppStatusBadge(label: 'Neutral', tone: AppBadgeTone.neutral),
+                  AppStatusBadge(label: 'Success', tone: AppBadgeTone.success),
+                  AppStatusBadge(label: 'Warning', tone: AppBadgeTone.warning),
+                  AppStatusBadge(label: 'Error', tone: AppBadgeTone.error),
+                ],
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          for (final textWidget in tester.widgetList<Text>(find.byType(Text))) {
+            final bgContainer = tester.widget<Container>(
+              find
+                  .ancestor(
+                    of: find.byWidget(textWidget),
+                    matching: find.byType(Container),
+                  )
+                  .first,
+            );
+            final decoration = bgContainer.decoration! as BoxDecoration;
+            expect(decoration.color!.a, 1.0);
+          }
+          expect(tester.takeException(), isNull);
+        }
+      },
+    );
+
+    testWidgets(
+      'AppPrimaryButton and AppSecondaryButton align with AppTheme in Light and Dark themes',
+      (WidgetTester tester) async {
+        for (final theme in <ThemeData>[AppTheme.light, AppTheme.dark]) {
+          await tester.pumpWidget(
+            buildHarness(
+              theme: theme,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  AppPrimaryButton(
+                    key: const Key('themed_primary_btn'),
+                    label: 'Primary',
+                    onPressed: () {},
+                  ),
+                  const AppPrimaryButton(
+                    key: Key('themed_destructive_btn'),
+                    label: 'Delete',
+                    isDestructive: true,
+                    onPressed: null,
+                  ),
+                  AppSecondaryButton(
+                    key: const Key('themed_secondary_btn'),
+                    label: 'Secondary',
+                    onPressed: () {},
+                  ),
+                ],
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          final primaryWidget = tester.widget<ElevatedButton>(
+            find.descendant(
+              of: find.byKey(const Key('themed_primary_btn')),
+              matching: find.byType(ElevatedButton),
+            ),
+          );
+          expect(primaryWidget.style?.elevation?.resolve(<WidgetState>{}), 0);
+          expect(
+            primaryWidget.style?.shadowColor?.resolve(<WidgetState>{}),
+            Colors.transparent,
+          );
+          expect(find.byType(OutlinedButton), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        }
       },
     );
   });

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:jatra_nova/core/constants/app_spacing.dart';
+import 'package:jatra_nova/core/theme/app_text_styles.dart';
 
-/// Shared primary action button with loading, disabled, and destructive states.
+/// Shared primary action button aligned with [AppTheme]'s
+/// `elevatedButtonTheme`, supporting loading, disabled, and destructive states.
 class AppPrimaryButton extends StatelessWidget {
   const AppPrimaryButton({
     super.key,
@@ -25,16 +27,12 @@ class AppPrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final colorScheme = Theme.of(context).colorScheme;
     final effectiveOnPressed = isLoading ? null : onPressed;
 
-    final backgroundColor = isDestructive
-        ? colorScheme.error
-        : colorScheme.primary;
-    final foregroundColor = isDestructive
-        ? colorScheme.onError
-        : colorScheme.onPrimary;
+    final loadingIndicatorColor = effectiveOnPressed == null
+        ? colorScheme.onSurfaceVariant
+        : (isDestructive ? colorScheme.onError : colorScheme.onPrimary);
 
     final child = Row(
       mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
@@ -46,9 +44,7 @@ class AppPrimaryButton extends StatelessWidget {
             height: 18.w,
             child: CircularProgressIndicator(
               strokeWidth: 2.2,
-              color: effectiveOnPressed == null
-                  ? colorScheme.onSurfaceVariant
-                  : foregroundColor,
+              color: loadingIndicatorColor,
             ),
           ),
           AppSpacing.horizontalSm,
@@ -69,8 +65,10 @@ class AppPrimaryButton extends StatelessWidget {
     final button = ElevatedButton(
       onPressed: effectiveOnPressed,
       style: ElevatedButton.styleFrom(
-        backgroundColor: backgroundColor,
-        foregroundColor: foregroundColor,
+        backgroundColor: isDestructive ? colorScheme.error : null,
+        foregroundColor: isDestructive ? colorScheme.onError : null,
+        elevation: 0,
+        shadowColor: Colors.transparent,
         minimumSize: Size(expand ? double.infinity : 0, 48.h),
         padding: EdgeInsets.symmetric(
           horizontal: AppSpacing.lg.w,
@@ -79,6 +77,7 @@ class AppPrimaryButton extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14.r),
         ),
+        textStyle: AppTextStyles.buttonLabel(context),
       ),
       child: child,
     );

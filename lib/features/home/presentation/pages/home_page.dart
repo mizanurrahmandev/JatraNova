@@ -251,13 +251,17 @@ class _HomeViewState extends State<_HomeView> {
       child: AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.light,
         child: Scaffold(
-          backgroundColor: AppColors.onboardingBackgroundFallback,
+          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
           body: BlocBuilder<HomeBloc, HomeState>(
             builder: (BuildContext context, HomeState state) {
+              final theme = Theme.of(context);
+              final colorScheme = theme.colorScheme;
+              final isDark = theme.brightness == Brightness.dark;
+
               if (state.status == HomeStatus.initial ||
                   state.status == HomeStatus.loading) {
-                return const Center(
-                  child: CircularProgressIndicator(color: AppColors.primary),
+                return Center(
+                  child: CircularProgressIndicator(color: colorScheme.primary),
                 );
               }
 
@@ -272,7 +276,7 @@ class _HomeViewState extends State<_HomeView> {
                           l10n.errorGeneric,
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: AppColors.onboardingHeadingNavy,
+                            color: colorScheme.onSurface,
                             fontSize: 16.sp,
                             fontWeight: FontWeight.w600,
                           ),
@@ -358,6 +362,7 @@ class _HomeViewState extends State<_HomeView> {
                               Padding(
                                 padding: EdgeInsets.symmetric(horizontal: 16.w),
                                 child: _HomeSearchCard(
+                                  key: const Key('home_search_card'),
                                   fromName: searchState.originStop?.name ?? '',
                                   toName:
                                       searchState.destinationStop?.name ?? '',
@@ -403,7 +408,7 @@ class _HomeViewState extends State<_HomeView> {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  color: AppColors.onboardingHeadingNavy,
+                                  color: colorScheme.onSurface,
                                   fontSize: 19.sp,
                                   fontWeight: FontWeight.w800,
                                 ),
@@ -413,7 +418,9 @@ class _HomeViewState extends State<_HomeView> {
                               key: const Key('home_see_all_routes_button'),
                               onPressed: () => context.push(RoutePath.search),
                               style: TextButton.styleFrom(
-                                foregroundColor: AppColors.secondary,
+                                foregroundColor: isDark
+                                    ? colorScheme.secondary
+                                    : AppColors.secondary,
                                 padding: EdgeInsets.symmetric(
                                   horizontal: AppSpacing.xs,
                                 ),
@@ -423,7 +430,9 @@ class _HomeViewState extends State<_HomeView> {
                               child: Text(
                                 l10n.seeAll,
                                 style: TextStyle(
-                                  color: AppColors.secondary,
+                                  color: isDark
+                                      ? colorScheme.secondary
+                                      : AppColors.secondary,
                                   fontSize: 14.sp,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -484,8 +493,12 @@ class _HomeViewState extends State<_HomeView> {
                                 'home_connecting_journey_card',
                               ),
                               icon: Icons.link_rounded,
-                              iconColor: AppColors.secondary,
-                              iconBg: AppColors.homeIconBgBlue,
+                              iconColor: isDark
+                                  ? colorScheme.onPrimaryContainer
+                                  : AppColors.secondary,
+                              iconBg: isDark
+                                  ? AppColors.darkIconBgBlue
+                                  : AppColors.homeIconBgBlue,
                               title: l10n.connectingJourney,
                               subtitle: l10n.connectingJourneyDesc,
                               onTap: () =>
@@ -498,7 +511,9 @@ class _HomeViewState extends State<_HomeView> {
                               cardKey: const Key('home_ticket_exchange_card'),
                               icon: Icons.handshake_rounded,
                               iconColor: AppColors.accent,
-                              iconBg: AppColors.homeIconBgTeal,
+                              iconBg: isDark
+                                  ? AppColors.darkIconBgTeal
+                                  : AppColors.homeIconBgTeal,
                               title: l10n.ticketHandover,
                               subtitle: l10n.ticketHandoverDesc,
                               onTap: () => context.push(RoutePath.exchange),
@@ -519,7 +534,7 @@ class _HomeViewState extends State<_HomeView> {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  color: AppColors.onboardingHeadingNavy,
+                                  color: colorScheme.onSurface,
                                   fontSize: 19.sp,
                                   fontWeight: FontWeight.w800,
                                 ),
@@ -532,13 +547,17 @@ class _HomeViewState extends State<_HomeView> {
                                 vertical: 2.h,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.homeDemoBadgeBg,
+                                color: isDark
+                                    ? AppColors.darkNavSelectedPill
+                                    : AppColors.homeDemoBadgeBg,
                                 borderRadius: BorderRadius.circular(12.r),
                               ),
                               child: Text(
                                 l10n.demoBadge,
                                 style: TextStyle(
-                                  color: AppColors.primary,
+                                  color: isDark
+                                      ? AppColors.darkTextPrimary
+                                      : AppColors.primary,
                                   fontSize: 11.sp,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -734,6 +753,7 @@ class _HomeHeroContent extends StatelessWidget {
 
 class _HomeSearchCard extends StatelessWidget {
   const _HomeSearchCard({
+    super.key,
     required this.fromName,
     required this.toName,
     required this.dateText,
@@ -760,19 +780,28 @@ class _HomeSearchCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final dividerColor = isDark
+        ? colorScheme.outlineVariant
+        : AppColors.homeSurfaceBorder;
 
     return Container(
       padding: EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: colorScheme.surface,
         borderRadius: BorderRadius.circular(20.r),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: AppColors.onboardingHeadingNavy.withValues(alpha: 0.08),
-            blurRadius: 18,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        border: isDark ? Border.all(color: colorScheme.outline) : null,
+        boxShadow: isDark
+            ? null
+            : <BoxShadow>[
+                BoxShadow(
+                  color: AppColors.heroCardShadow,
+                  blurRadius: 18,
+                  offset: const Offset(0, 6),
+                ),
+              ],
       ),
       child: Column(
         children: <Widget>[
@@ -789,11 +818,7 @@ class _HomeSearchCard extends StatelessWidget {
                     onTap: onFromTap,
                     rightPadding: 48.w,
                   ),
-                  Divider(
-                    color: AppColors.homeSurfaceBorder,
-                    height: 16.h,
-                    endIndent: 52.w,
-                  ),
+                  Divider(color: dividerColor, height: 16.h, endIndent: 52.w),
                   _SearchFieldRow(
                     rowKey: const Key('home_to_field'),
                     icon: Icons.location_on_rounded,
@@ -807,10 +832,14 @@ class _HomeSearchCard extends StatelessWidget {
               Positioned(
                 right: 0,
                 child: Material(
-                  color: AppColors.homeIconBgBlue,
-                  shape: const CircleBorder(
+                  color: isDark
+                      ? colorScheme.primaryContainer
+                      : AppColors.homeIconBgBlue,
+                  shape: CircleBorder(
                     side: BorderSide(
-                      color: AppColors.languageCardSelectedBorder,
+                      color: isDark
+                          ? colorScheme.outline
+                          : AppColors.languageCardSelectedBorder,
                       width: 1,
                     ),
                   ),
@@ -823,7 +852,9 @@ class _HomeSearchCard extends StatelessWidget {
                       height: 40.w,
                       child: Icon(
                         Icons.swap_vert_rounded,
-                        color: AppColors.secondary,
+                        color: isDark
+                            ? colorScheme.onPrimaryContainer
+                            : AppColors.secondary,
                         size: 22.sp,
                       ),
                     ),
@@ -832,7 +863,7 @@ class _HomeSearchCard extends StatelessWidget {
               ),
             ],
           ),
-          Divider(color: AppColors.homeSurfaceBorder, height: 16.h),
+          Divider(color: dividerColor, height: 16.h),
           _SearchFieldRow(
             rowKey: const Key('home_date_field'),
             icon: Icons.calendar_today_rounded,
@@ -840,7 +871,7 @@ class _HomeSearchCard extends StatelessWidget {
             value: dateText,
             onTap: onDateTap,
           ),
-          Divider(color: AppColors.homeSurfaceBorder, height: 16.h),
+          Divider(color: dividerColor, height: 16.h),
           _SearchFieldRow(
             rowKey: const Key('home_passengers_field'),
             icon: Icons.person_outline_rounded,
@@ -856,8 +887,13 @@ class _HomeSearchCard extends StatelessWidget {
               key: const Key('home_search_button'),
               onPressed: onSearchTap,
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.onboardingButtonNavy,
+                backgroundColor: isDark
+                    ? colorScheme.primary
+                    : AppColors.onboardingButtonNavy,
                 foregroundColor: AppColors.white,
+                disabledBackgroundColor: colorScheme.outline,
+                disabledForegroundColor: colorScheme.onSurfaceVariant,
+                shadowColor: Colors.transparent,
                 elevation: 0,
                 shape: const StadiumBorder(),
               ),
@@ -907,6 +943,10 @@ class _SearchFieldRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
     return InkWell(
       key: rowKey,
       onTap: onTap,
@@ -918,11 +958,19 @@ class _SearchFieldRow extends StatelessWidget {
             Container(
               width: 36.w,
               height: 36.w,
-              decoration: const BoxDecoration(
-                color: AppColors.homeIconBgBlue,
+              decoration: BoxDecoration(
+                color: isDark
+                    ? colorScheme.primaryContainer
+                    : AppColors.homeIconBgBlue,
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: AppColors.secondary, size: 19.sp),
+              child: Icon(
+                icon,
+                color: isDark
+                    ? colorScheme.onPrimaryContainer
+                    : AppColors.secondary,
+                size: 19.sp,
+              ),
             ),
             AppSpacing.horizontalMd,
             Expanded(
@@ -932,7 +980,7 @@ class _SearchFieldRow extends StatelessWidget {
                   Text(
                     label,
                     style: TextStyle(
-                      color: AppColors.homeTextMuted,
+                      color: colorScheme.onSurfaceVariant,
                       fontSize: 12.sp,
                       fontWeight: FontWeight.w500,
                     ),
@@ -942,7 +990,7 @@ class _SearchFieldRow extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: AppColors.onboardingHeadingNavy,
+                      color: colorScheme.onSurface,
                       fontSize: 16.sp,
                       fontWeight: FontWeight.w700,
                     ),
@@ -972,8 +1020,12 @@ class _PopularRouteCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
     return Material(
-      color: AppColors.white,
+      color: colorScheme.surface,
       borderRadius: BorderRadius.circular(14.r),
       child: InkWell(
         onTap: onTap,
@@ -982,7 +1034,7 @@ class _PopularRouteCard extends StatelessWidget {
           width: 172.w,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14.r),
-            border: Border.all(color: AppColors.homeSurfaceBorder),
+            border: Border.all(color: colorScheme.outline),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1006,7 +1058,7 @@ class _PopularRouteCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: AppColors.onboardingHeadingNavy,
+                        color: colorScheme.onSurface,
                         fontSize: 13.5.sp,
                         fontWeight: FontWeight.w700,
                       ),
@@ -1018,7 +1070,9 @@ class _PopularRouteCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          color: AppColors.secondary,
+                          color: isDark
+                              ? colorScheme.secondary
+                              : AppColors.secondary,
                           fontSize: 12.sp,
                           fontWeight: FontWeight.w600,
                         ),
@@ -1052,13 +1106,17 @@ class _PopularBusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
     return Container(
       width: 236.w,
       padding: EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: colorScheme.surface,
         borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: AppColors.homeSurfaceBorder),
+        border: Border.all(color: colorScheme.outline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1085,7 +1143,7 @@ class _PopularBusCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: AppColors.onboardingHeadingNavy,
+                        color: colorScheme.onSurface,
                         fontSize: 14.sp,
                         fontWeight: FontWeight.w700,
                       ),
@@ -1095,7 +1153,7 @@ class _PopularBusCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: AppColors.homeTextMuted,
+                        color: colorScheme.onSurfaceVariant,
                         fontSize: 11.5.sp,
                       ),
                     ),
@@ -1109,7 +1167,7 @@ class _PopularBusCard extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              color: AppColors.onboardingHeadingNavy,
+              color: colorScheme.onSurface,
               fontSize: 13.sp,
               fontWeight: FontWeight.w600,
             ),
@@ -1120,7 +1178,7 @@ class _PopularBusCard extends StatelessWidget {
               Text(
                 departureFormatted,
                 style: TextStyle(
-                  color: AppColors.homeTextMuted,
+                  color: colorScheme.onSurfaceVariant,
                   fontSize: 12.sp,
                   fontWeight: FontWeight.w500,
                 ),
@@ -1128,7 +1186,7 @@ class _PopularBusCard extends StatelessWidget {
               Text(
                 fareFormatted,
                 style: TextStyle(
-                  color: AppColors.primary,
+                  color: isDark ? colorScheme.secondary : AppColors.primary,
                   fontSize: 13.5.sp,
                   fontWeight: FontWeight.w800,
                 ),
@@ -1138,7 +1196,9 @@ class _PopularBusCard extends StatelessWidget {
           Container(
             padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
             decoration: BoxDecoration(
-              color: AppColors.homeIconBgTeal,
+              color: isDark
+                  ? AppColors.darkIconBgTeal
+                  : AppColors.homeIconBgTeal,
               borderRadius: BorderRadius.circular(8.r),
             ),
             child: Text(
@@ -1179,8 +1239,10 @@ class _FeatureShortcutCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Material(
-      color: AppColors.white,
+      color: colorScheme.surface,
       borderRadius: BorderRadius.circular(14.r),
       child: InkWell(
         key: cardKey,
@@ -1190,7 +1252,7 @@ class _FeatureShortcutCard extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14.r),
-            border: Border.all(color: AppColors.homeSurfaceBorder),
+            border: Border.all(color: colorScheme.outline),
           ),
           child: Row(
             children: <Widget>[
@@ -1213,7 +1275,7 @@ class _FeatureShortcutCard extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: AppColors.onboardingHeadingNavy,
+                        color: colorScheme.onSurface,
                         fontSize: 13.5.sp,
                         fontWeight: FontWeight.w700,
                         height: 1.18,
@@ -1225,7 +1287,7 @@ class _FeatureShortcutCard extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: AppColors.homeTextMuted,
+                        color: colorScheme.onSurfaceVariant,
                         fontSize: 10.5.sp,
                         height: 1.15,
                       ),

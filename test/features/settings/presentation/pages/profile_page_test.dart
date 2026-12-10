@@ -13,6 +13,8 @@ import 'package:jatra_nova/core/utils/preferences_service.dart';
 import 'package:jatra_nova/core/utils/session_bloc.dart';
 import 'package:jatra_nova/core/utils/session_event.dart';
 import 'package:jatra_nova/core/widgets/app_bottom_nav_bar.dart';
+import 'package:jatra_nova/core/widgets/app_card.dart';
+import 'package:jatra_nova/core/widgets/app_status_badge.dart';
 import 'package:jatra_nova/core/widgets/confirmation_dialog.dart';
 import 'package:jatra_nova/core/widgets/error_view.dart';
 import 'package:jatra_nova/core/widgets/login_required_dialog.dart';
@@ -509,6 +511,116 @@ void main() {
               );
               expect(tester.takeException(), isNull);
             }
+          }
+        }
+      },
+    );
+
+    testWidgets(
+      'Guest and Registered Profile share unified AppCard hero, AppStatusBadge, footer skyline, and render cleanly across 320x640, 375x812, and 1080x2340 in Light, Dark, and System themes',
+      (WidgetTester tester) async {
+        // 1. Verify Guest Profile unified structure & ordering
+        await pumpToProfile(tester, size: const Size(320, 640), dpr: 1.0);
+        expect(find.byKey(const Key('profile_guest_header')), findsOneWidget);
+        expect(
+          tester.widget(find.byKey(const Key('profile_guest_header'))),
+          isA<AppCard>(),
+        );
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('profile_guest_header')),
+            matching: find.byType(AppStatusBadge),
+          ),
+          findsOneWidget,
+        );
+        expect(find.byKey(const Key('profile_footer_skyline')), findsOneWidget);
+
+        final guestHeroY = tester
+            .getTopLeft(find.byKey(const Key('profile_guest_header')))
+            .dy;
+        final appPrefsY = tester
+            .getTopLeft(
+              find.byKey(const Key('profile_app_preferences_section')),
+            )
+            .dy;
+        final loginBtnY = tester
+            .getTopLeft(find.byKey(const Key('profile_login_button')))
+            .dy;
+        final supportY = tester
+            .getTopLeft(find.byKey(const Key('profile_support_info_section')))
+            .dy;
+        expect(guestHeroY, lessThan(appPrefsY));
+        expect(appPrefsY, lessThan(loginBtnY));
+        expect(loginBtnY, lessThan(supportY));
+
+        // 2. Verify Guest Profile across viewports and themes
+        for (final viewport in const <({Size size, double dpr})>[
+          (size: Size(320, 640), dpr: 1.0),
+          (size: Size(375, 812), dpr: 1.0),
+          (size: Size(1080, 2340), dpr: 3.0),
+        ]) {
+          setViewport(tester, size: viewport.size, dpr: viewport.dpr);
+          for (final themeMode in const <ThemeMode>[
+            ThemeMode.light,
+            ThemeMode.dark,
+            ThemeMode.system,
+          ]) {
+            getIt<ThemeBloc>().add(ThemeChanged(themeMode));
+            await tester.pumpAndSettle();
+            expect(find.byKey(const Key('app_bottom_nav')), findsOneWidget);
+            expect(find.byIcon(Icons.arrow_back), findsNothing);
+            expect(tester.takeException(), isNull);
+          }
+        }
+
+        // 3. Switch to Registered Profile and verify unified design family
+        getIt<SessionBloc>().add(
+          const SessionStarted(userId: 'user_rahim', rememberMe: false),
+        );
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 100)),
+        );
+        await tester.pump();
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 200)),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const Key('profile_authenticated_header')),
+          findsOneWidget,
+        );
+        expect(
+          tester.widget(find.byKey(const Key('profile_authenticated_header'))),
+          isA<AppCard>(),
+        );
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('profile_authenticated_header')),
+            matching: find.byType(AppStatusBadge),
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('Demo Account'), findsOneWidget);
+        expect(find.text('Verified Account'), findsNothing);
+        expect(find.byKey(const Key('profile_footer_skyline')), findsOneWidget);
+
+        for (final viewport in const <({Size size, double dpr})>[
+          (size: Size(320, 640), dpr: 1.0),
+          (size: Size(375, 812), dpr: 1.0),
+          (size: Size(1080, 2340), dpr: 3.0),
+        ]) {
+          setViewport(tester, size: viewport.size, dpr: viewport.dpr);
+          for (final themeMode in const <ThemeMode>[
+            ThemeMode.light,
+            ThemeMode.dark,
+            ThemeMode.system,
+          ]) {
+            getIt<ThemeBloc>().add(ThemeChanged(themeMode));
+            await tester.pumpAndSettle();
+            expect(find.byKey(const Key('app_bottom_nav')), findsOneWidget);
+            expect(find.byIcon(Icons.arrow_back), findsNothing);
+            expect(tester.takeException(), isNull);
           }
         }
       },

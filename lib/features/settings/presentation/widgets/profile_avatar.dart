@@ -7,13 +7,17 @@ import 'package:jatra_nova/features/settings/domain/entities/profile_avatar_pres
 class _AvatarPreset {
   const _AvatarPreset({
     required this.icon,
-    required this.backgroundColor,
-    required this.foregroundColor,
+    required this.lightBackground,
+    required this.lightForeground,
+    required this.darkBackground,
+    required this.darkForeground,
   });
 
   final IconData icon;
-  final Color backgroundColor;
-  final Color foregroundColor;
+  final Color lightBackground;
+  final Color lightForeground;
+  final Color darkBackground;
+  final Color darkForeground;
 }
 
 /// Displays either a guest avatar, a recognized preset avatar, or an
@@ -35,23 +39,31 @@ class ProfileAvatar extends StatelessWidget {
   static const Map<String, _AvatarPreset> _presets = <String, _AvatarPreset>{
     ProfileAvatarPresets.traveler: _AvatarPreset(
       icon: Icons.directions_bus_rounded,
-      backgroundColor: AppColors.homeIconBgBlue,
-      foregroundColor: AppColors.primary,
+      lightBackground: AppColors.lightIconBgBlue,
+      lightForeground: AppColors.primary,
+      darkBackground: AppColors.darkIconBgBlue,
+      darkForeground: AppColors.darkTextPrimary,
     ),
     ProfileAvatarPresets.commuter: _AvatarPreset(
       icon: Icons.explore_rounded,
-      backgroundColor: AppColors.homeIconBgTeal,
-      foregroundColor: AppColors.accent,
+      lightBackground: AppColors.lightIconBgTeal,
+      lightForeground: AppColors.accent,
+      darkBackground: AppColors.darkIconBgTeal,
+      darkForeground: AppColors.accent,
     ),
     ProfileAvatarPresets.explorer: _AvatarPreset(
       icon: Icons.luggage_rounded,
-      backgroundColor: AppColors.languageCardSelectedFill,
-      foregroundColor: AppColors.secondary,
+      lightBackground: AppColors.languageCardSelectedFill,
+      lightForeground: AppColors.secondary,
+      darkBackground: AppColors.darkSurfaceSecondary,
+      darkForeground: AppColors.languageCardSelectedBorder,
     ),
     ProfileAvatarPresets.classic: _AvatarPreset(
       icon: Icons.person_rounded,
-      backgroundColor: AppColors.homeDemoBadgeBg,
-      foregroundColor: AppColors.primary,
+      lightBackground: AppColors.lightBadgeInfoBg,
+      lightForeground: AppColors.primary,
+      darkBackground: AppColors.darkNavSelectedPill,
+      darkForeground: AppColors.accent,
     ),
   };
 
@@ -77,9 +89,16 @@ class ProfileAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final resolvedRadius = radius ?? 34.r;
     final outerSize = resolvedRadius * 2;
     final preset = !isGuest ? _presets[avatarKey] : null;
+    final presetBg = preset == null
+        ? colorScheme.primaryContainer
+        : (isDark ? preset.darkBackground : preset.lightBackground);
+    final presetFg = preset == null
+        ? colorScheme.onPrimaryContainer
+        : (isDark ? preset.darkForeground : preset.lightForeground);
 
     return Container(
       key: const Key('profile_avatar'),
@@ -89,38 +108,24 @@ class ProfileAvatar extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: colorScheme.surface,
-        border: Border.all(
-          color: colorScheme.primary.withValues(alpha: 0.25),
-          width: 2,
-        ),
-        boxShadow: theme.brightness == Brightness.dark
-            ? null
-            : const <BoxShadow>[
-                BoxShadow(
-                  color: AppColors.profileCardShadow,
-                  blurRadius: 10,
-                  offset: Offset(0, 4),
-                ),
-              ],
+        border: Border.all(color: colorScheme.outline, width: 1.5),
       ),
       child: CircleAvatar(
         radius: resolvedRadius - 3.w,
-        backgroundColor: preset != null
-            ? preset.backgroundColor
-            : colorScheme.primaryContainer,
+        backgroundColor: presetBg,
         child: isGuest
             ? Icon(
                 Icons.person_outline_rounded,
                 key: const Key('profile_avatar_guest_icon'),
                 size: resolvedRadius * 0.9,
-                color: colorScheme.primary,
+                color: colorScheme.onPrimaryContainer,
               )
             : preset != null
             ? Icon(
                 preset.icon,
                 key: Key('profile_avatar_preset_$avatarKey'),
                 size: resolvedRadius * 0.9,
-                color: preset.foregroundColor,
+                color: presetFg,
               )
             : Text(
                 extractInitials(fullName),

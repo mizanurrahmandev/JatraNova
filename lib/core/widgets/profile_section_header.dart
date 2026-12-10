@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:jatra_nova/core/constants/app_spacing.dart';
+import 'package:jatra_nova/core/theme/app_text_styles.dart';
 
-/// Shared section heading with optional leading icon, subtitle, and trailing.
+/// Shared section heading with optional circular leading icon, subtitle, and
+/// trailing widget.
 class ProfileSectionHeader extends StatelessWidget {
   const ProfileSectionHeader({
     super.key,
@@ -19,8 +21,7 @@ class ProfileSectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -31,11 +32,11 @@ class ProfileSectionHeader extends StatelessWidget {
             height: 36.w,
             decoration: BoxDecoration(
               color: colorScheme.primaryContainer,
-              borderRadius: BorderRadius.circular(10.r),
+              shape: BoxShape.circle,
             ),
             child: Icon(
               leadingIcon,
-              size: 20.sp,
+              size: 19.sp,
               color: colorScheme.onPrimaryContainer,
             ),
           ),
@@ -47,18 +48,17 @@ class ProfileSectionHeader extends StatelessWidget {
             children: <Widget>[
               Text(
                 title,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: colorScheme.onSurface,
-                ),
+                style: AppTextStyles.cardTitle(
+                  context,
+                ).copyWith(color: colorScheme.onSurface),
               ),
               if (subtitle != null && subtitle!.isNotEmpty) ...<Widget>[
                 SizedBox(height: 2.h),
                 Text(
                   subtitle!,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
+                  style: AppTextStyles.bodySmall(
+                    context,
+                  ).copyWith(color: colorScheme.onSurfaceVariant),
                 ),
               ],
             ],

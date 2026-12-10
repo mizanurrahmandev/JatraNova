@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:jatra_nova/core/constants/app_spacing.dart';
+import 'package:jatra_nova/core/theme/app_text_styles.dart';
 
-/// Shared outlined secondary action button with loading and disabled states.
+/// Shared outlined secondary action button aligned with [AppTheme]'s
+/// `outlinedButtonTheme`, supporting loading and disabled states.
 class AppSecondaryButton extends StatelessWidget {
   const AppSecondaryButton({
     super.key,
@@ -36,7 +38,9 @@ class AppSecondaryButton extends StatelessWidget {
             height: 18.w,
             child: CircularProgressIndicator(
               strokeWidth: 2.2,
-              color: colorScheme.primary,
+              color: effectiveOnPressed == null
+                  ? colorScheme.onSurfaceVariant
+                  : colorScheme.primary,
             ),
           ),
           AppSpacing.horizontalSm,
@@ -57,8 +61,6 @@ class AppSecondaryButton extends StatelessWidget {
     final button = OutlinedButton(
       onPressed: effectiveOnPressed,
       style: OutlinedButton.styleFrom(
-        foregroundColor: colorScheme.onSurface,
-        side: BorderSide(color: colorScheme.outline),
         minimumSize: Size(expand ? double.infinity : 0, 48.h),
         padding: EdgeInsets.symmetric(
           horizontal: AppSpacing.lg.w,
@@ -67,6 +69,7 @@ class AppSecondaryButton extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14.r),
         ),
+        textStyle: AppTextStyles.buttonLabel(context),
       ),
       child: child,
     );

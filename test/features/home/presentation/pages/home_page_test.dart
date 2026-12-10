@@ -6,6 +6,9 @@ import 'package:jatra_nova/core/di/injection.dart';
 import 'package:jatra_nova/core/localization/locale_bloc.dart';
 import 'package:jatra_nova/core/localization/locale_event.dart';
 import 'package:jatra_nova/core/route/route_config.dart';
+import 'package:jatra_nova/core/theme/app_colors.dart';
+import 'package:jatra_nova/core/theme/theme_bloc.dart';
+import 'package:jatra_nova/core/theme/theme_event.dart';
 import 'package:jatra_nova/core/utils/preferences_service.dart';
 import 'package:jatra_nova/core/utils/session_bloc.dart';
 import 'package:jatra_nova/core/utils/session_event.dart';
@@ -31,6 +34,7 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     await configureInjection();
     getIt<LocaleBloc>().add(const LocaleInitialized());
+    getIt<ThemeBloc>().add(const ThemeInitialized());
     getIt<SessionBloc>().add(const SessionRestored());
   });
 
@@ -322,6 +326,263 @@ void main() {
 
         expect(find.byType(HomePage), findsOneWidget);
         expect(tester.takeException(), isNull);
+      }
+    },
+  );
+
+  testWidgets(
+    'HomePage preserves approved Light Theme tokens and uses Dark Theme tokens with CTA states',
+    (WidgetTester tester) async {
+      await pumpToHomePage(tester, size: const Size(375, 812), dpr: 1.0);
+
+      // Verify Light Theme visual source-of-truth tokens
+      Scaffold homeScaffold() => tester.widget<Scaffold>(
+        find.descendant(
+          of: find.byType(HomePage),
+          matching: find.byType(Scaffold),
+        ),
+      );
+      Container searchCardContainer() => tester.widget<Container>(
+        find
+            .descendant(
+              of: find.byKey(const Key('home_search_card')),
+              matching: find.byType(Container),
+            )
+            .first,
+      );
+      ElevatedButton searchCtaButton() => tester.widget<ElevatedButton>(
+        find.byKey(const Key('home_search_button')),
+      );
+      Material shortcutMaterial(Key cardKey) => tester.widget<Material>(
+        find
+            .ancestor(of: find.byKey(cardKey), matching: find.byType(Material))
+            .first,
+      );
+      Container shortcutBorderContainer(Key cardKey) =>
+          tester.widget<Container>(
+            find
+                .descendant(
+                  of: find.byKey(cardKey),
+                  matching: find.byType(Container),
+                )
+                .first,
+          );
+
+      expect(homeScaffold().backgroundColor, AppColors.lightScaffold);
+
+      final lightSearchDecoration =
+          searchCardContainer().decoration! as BoxDecoration;
+      expect(lightSearchDecoration.color, AppColors.lightSurface);
+      expect(lightSearchDecoration.border, isNull);
+      expect(lightSearchDecoration.boxShadow, isNotNull);
+      expect(lightSearchDecoration.boxShadow!.length, 1);
+
+      final lightCtaStyle = searchCtaButton().style!;
+      expect(
+        lightCtaStyle.backgroundColor?.resolve(<WidgetState>{}),
+        AppColors.onboardingButtonNavy,
+      );
+      expect(
+        lightCtaStyle.foregroundColor?.resolve(<WidgetState>{}),
+        AppColors.white,
+      );
+      expect(
+        lightCtaStyle.backgroundColor?.resolve(<WidgetState>{
+          WidgetState.disabled,
+        }),
+        AppColors.lightCardBorder,
+      );
+      expect(
+        lightCtaStyle.foregroundColor?.resolve(<WidgetState>{
+          WidgetState.disabled,
+        }),
+        AppColors.lightTextMuted,
+      );
+
+      expect(
+        shortcutMaterial(const Key('home_connecting_journey_card')).color,
+        AppColors.lightSurface,
+      );
+      final lightShortcutDeco =
+          shortcutBorderContainer(
+                const Key('home_connecting_journey_card'),
+              ).decoration!
+              as BoxDecoration;
+      expect(
+        (lightShortcutDeco.border! as Border).top.color,
+        AppColors.lightCardBorder,
+      );
+      expect(lightShortcutDeco.boxShadow, isNull);
+
+      // Switch dynamically to Dark Theme via ThemeBloc (no restart)
+      getIt<ThemeBloc>().add(const ThemeChanged(ThemeMode.dark));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pumpAndSettle();
+
+      expect(homeScaffold().backgroundColor, AppColors.darkScaffold);
+
+      final darkSearchDecoration =
+          searchCardContainer().decoration! as BoxDecoration;
+      expect(darkSearchDecoration.color, AppColors.darkSurface);
+      expect(darkSearchDecoration.border, isNotNull);
+      expect(
+        (darkSearchDecoration.border! as Border).top.color,
+        AppColors.darkCardBorder,
+      );
+      expect(darkSearchDecoration.boxShadow, isNull);
+
+      final darkCtaStyle = searchCtaButton().style!;
+      expect(
+        darkCtaStyle.backgroundColor?.resolve(<WidgetState>{}),
+        AppColors.secondary,
+      );
+      expect(
+        darkCtaStyle.foregroundColor?.resolve(<WidgetState>{}),
+        AppColors.white,
+      );
+      expect(
+        darkCtaStyle.backgroundColor?.resolve(<WidgetState>{
+          WidgetState.disabled,
+        }),
+        AppColors.darkCardBorder,
+      );
+      expect(
+        darkCtaStyle.foregroundColor?.resolve(<WidgetState>{
+          WidgetState.disabled,
+        }),
+        AppColors.darkTextMuted,
+      );
+
+      expect(
+        shortcutMaterial(const Key('home_connecting_journey_card')).color,
+        AppColors.darkSurface,
+      );
+      expect(
+        shortcutMaterial(const Key('home_ticket_exchange_card')).color,
+        AppColors.darkSurface,
+      );
+      final darkShortcutDeco =
+          shortcutBorderContainer(
+                const Key('home_ticket_exchange_card'),
+              ).decoration!
+              as BoxDecoration;
+      expect(
+        (darkShortcutDeco.border! as Border).top.color,
+        AppColors.darkCardBorder,
+      );
+      expect(darkShortcutDeco.boxShadow, isNull);
+
+      final connectingTitle = tester.widget<Text>(
+        find
+            .descendant(
+              of: find.byKey(const Key('home_connecting_journey_card')),
+              matching: find.byType(Text),
+            )
+            .first,
+      );
+      expect(connectingTitle.style?.color, AppColors.darkTextPrimary);
+
+      // Switch back to Light Theme dynamically
+      getIt<ThemeBloc>().add(const ThemeChanged(ThemeMode.light));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pumpAndSettle();
+      expect(homeScaffold().backgroundColor, AppColors.lightScaffold);
+    },
+  );
+
+  testWidgets(
+    'HomePage respects ThemeMode.system Light and Dark device brightness dynamically',
+    (WidgetTester tester) async {
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+
+      await pumpToHomePage(tester, size: const Size(375, 812), dpr: 1.0);
+      getIt<ThemeBloc>().add(const ThemeChanged(ThemeMode.system));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pumpAndSettle();
+
+      final materialApp = tester.widget<MaterialApp>(find.byType(MaterialApp));
+      expect(materialApp.themeMode, ThemeMode.system);
+
+      Scaffold homeScaffold() => tester.widget<Scaffold>(
+        find.descendant(
+          of: find.byType(HomePage),
+          matching: find.byType(Scaffold),
+        ),
+      );
+
+      expect(homeScaffold().backgroundColor, AppColors.lightScaffold);
+
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      await tester.pumpAndSettle();
+      expect(
+        Theme.of(tester.element(find.byType(HomePage))).brightness,
+        Brightness.dark,
+      );
+      expect(homeScaffold().backgroundColor, AppColors.darkScaffold);
+
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+      await tester.pumpAndSettle();
+      expect(homeScaffold().backgroundColor, AppColors.lightScaffold);
+    },
+  );
+
+  testWidgets(
+    'HomePage renders cleanly in Light/Dark, EN/BN across 320x640, 375x812, and 1080x2340',
+    (WidgetTester tester) async {
+      const viewports = <({Size size, double dpr})>[
+        (size: Size(320, 640), dpr: 1.0),
+        (size: Size(375, 812), dpr: 1.0),
+        (size: Size(1080, 2340), dpr: 3.0),
+      ];
+
+      await pumpToHomePage(
+        tester,
+        languageCode: 'en',
+        size: viewports.first.size,
+        dpr: viewports.first.dpr,
+      );
+
+      for (final lang in const <String>['en', 'bn']) {
+        getIt<LocaleBloc>().add(LocaleChanged(lang));
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 100)),
+        );
+        for (final mode in const <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
+          getIt<ThemeBloc>().add(ThemeChanged(mode));
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 100)),
+          );
+          for (final vp in viewports) {
+            tester.view.physicalSize = vp.size;
+            tester.view.devicePixelRatio = vp.dpr;
+            await tester.pumpAndSettle();
+
+            final scaffold = tester.widget<Scaffold>(
+              find.descendant(
+                of: find.byType(HomePage),
+                matching: find.byType(Scaffold),
+              ),
+            );
+            expect(
+              scaffold.backgroundColor,
+              mode == ThemeMode.dark
+                  ? AppColors.darkScaffold
+                  : AppColors.lightScaffold,
+            );
+            expect(find.byType(HomePage), findsOneWidget);
+            expect(find.byKey(const Key('app_bottom_nav')), findsOneWidget);
+            expect(find.byKey(const Key('home_search_card')), findsOneWidget);
+            expect(find.byKey(const Key('home_search_button')), findsOneWidget);
+            expect(tester.takeException(), isNull);
+          }
+        }
       }
     },
   );

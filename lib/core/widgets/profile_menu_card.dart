@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:jatra_nova/core/constants/app_spacing.dart';
-import 'package:jatra_nova/core/theme/app_colors.dart';
+import 'package:jatra_nova/core/theme/app_text_styles.dart';
+import 'package:jatra_nova/core/widgets/app_card.dart';
+import 'package:jatra_nova/core/widgets/app_status_badge.dart';
 
-/// Rounded container card for grouping profile and settings menu rows.
+/// Rounded container card for grouping profile, settings, and summary rows.
+///
+/// Built on [AppCard] with a solid surface, crisp 1px `ColorScheme.outline`
+/// border, zero elevation, and no shadow.
 class ProfileMenuCard extends StatelessWidget {
   const ProfileMenuCard({
     super.key,
@@ -18,50 +23,29 @@ class ProfileMenuCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(color: colorScheme.outlineVariant),
-        boxShadow: isDark
-            ? null
-            : const <BoxShadow>[
-                BoxShadow(
-                  color: AppColors.profileCardShadow,
-                  blurRadius: 16,
-                  offset: Offset(0, 6),
-                ),
-              ],
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: padding ?? EdgeInsets.zero,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            if (header != null) ...<Widget>[
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  AppSpacing.lg.w,
-                  AppSpacing.lg.h,
-                  AppSpacing.lg.w,
-                  AppSpacing.sm.h,
-                ),
-                child: header,
+    return AppCard(
+      padding: padding ?? EdgeInsets.zero,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          if (header != null) ...<Widget>[
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.lg.w,
+                AppSpacing.lg.h,
+                AppSpacing.lg.w,
+                AppSpacing.sm.h,
               ),
-              const Divider(height: 1),
-            ],
-            for (var i = 0; i < children.length; i++) ...<Widget>[
-              if (i > 0) const Divider(height: 1),
-              children[i],
-            ],
+              child: header,
+            ),
+            const Divider(height: 1),
           ],
-        ),
+          for (var i = 0; i < children.length; i++) ...<Widget>[
+            if (i > 0) const Divider(height: 1),
+            children[i],
+          ],
+        ],
       ),
     );
   }
@@ -77,6 +61,7 @@ class ProfileMenuTile extends StatelessWidget {
     this.trailingValue,
     this.badgeText,
     this.badgeColor,
+    this.badgeTone,
     this.showChevron = true,
     this.trailing,
     this.onTap,
@@ -91,12 +76,26 @@ class ProfileMenuTile extends StatelessWidget {
   final String? trailingValue;
   final String? badgeText;
   final Color? badgeColor;
+  final AppBadgeTone? badgeTone;
   final bool showChevron;
   final Widget? trailing;
   final VoidCallback? onTap;
   final bool enabled;
   final Color? iconColor;
   final Color? iconBackgroundColor;
+
+  AppBadgeTone _resolveBadgeTone(ColorScheme colorScheme) {
+    if (badgeTone != null) {
+      return badgeTone!;
+    }
+    if (badgeColor == colorScheme.error) {
+      return AppBadgeTone.error;
+    }
+    if (badgeColor == colorScheme.onSurfaceVariant) {
+      return AppBadgeTone.neutral;
+    }
+    return AppBadgeTone.info;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -108,7 +107,7 @@ class ProfileMenuTile extends StatelessWidget {
         : (iconBackgroundColor ?? colorScheme.primaryContainer);
     final resolvedIconColor = !enabled
         ? colorScheme.onSurfaceVariant
-        : (iconColor ?? colorScheme.primary);
+        : (iconColor ?? colorScheme.onPrimaryContainer);
 
     return InkWell(
       onTap: effectiveEnabled ? onTap : null,
@@ -138,7 +137,7 @@ class ProfileMenuTile extends StatelessWidget {
                   children: <Widget>[
                     Text(
                       title,
-                      style: theme.textTheme.bodyLarge?.copyWith(
+                      style: AppTextStyles.bodyLarge(context).copyWith(
                         fontWeight: FontWeight.w600,
                         color: enabled
                             ? colorScheme.onSurface
@@ -149,9 +148,9 @@ class ProfileMenuTile extends StatelessWidget {
                       SizedBox(height: 2.h),
                       Text(
                         subtitle!,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                        ),
+                        style: AppTextStyles.bodySmall(
+                          context,
+                        ).copyWith(color: colorScheme.onSurfaceVariant),
                       ),
                     ],
                   ],
@@ -159,24 +158,9 @@ class ProfileMenuTile extends StatelessWidget {
               ),
               if (badgeText != null && badgeText!.isNotEmpty) ...<Widget>[
                 AppSpacing.horizontalSm,
-                Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm.w,
-                    vertical: AppSpacing.xs.h,
-                  ),
-                  decoration: BoxDecoration(
-                    color: (badgeColor ?? colorScheme.secondary).withValues(
-                      alpha: 0.14,
-                    ),
-                    borderRadius: BorderRadius.circular(999.r),
-                  ),
-                  child: Text(
-                    badgeText!,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: badgeColor ?? colorScheme.secondary,
-                    ),
-                  ),
+                AppStatusBadge(
+                  label: badgeText!,
+                  tone: _resolveBadgeTone(colorScheme),
                 ),
               ],
               if (trailingValue != null &&
@@ -188,7 +172,7 @@ class ProfileMenuTile extends StatelessWidget {
                     trailingValue!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodyMedium?.copyWith(
+                    style: AppTextStyles.bodyMedium(context).copyWith(
                       fontWeight: FontWeight.w600,
                       color: enabled
                           ? colorScheme.secondary

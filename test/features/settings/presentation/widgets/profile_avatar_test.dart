@@ -2,18 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jatra_nova/core/constants/app_constants.dart';
+import 'package:jatra_nova/core/theme/app_colors.dart';
 import 'package:jatra_nova/core/theme/app_theme.dart';
+import 'package:jatra_nova/features/settings/domain/entities/profile_avatar_presets.dart';
 import 'package:jatra_nova/features/settings/presentation/widgets/profile_avatar.dart';
 
 void main() {
-  Widget buildHarness(Widget child) {
+  Widget buildHarness(Widget child, {ThemeData? theme}) {
     return ScreenUtilInit(
       designSize: const Size(
         AppConstants.designWidth,
         AppConstants.designHeight,
       ),
       builder: (_, _) => MaterialApp(
-        theme: AppTheme.light,
+        theme: theme ?? AppTheme.light,
         home: Scaffold(body: Center(child: child)),
       ),
     );
@@ -90,6 +92,48 @@ void main() {
           findsOneWidget,
         );
         expect(find.text('KH'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'renders presets cleanly without shadow and adapts colors in Light and Dark themes',
+      (WidgetTester tester) async {
+        for (final entry in <(ThemeData, Color, Color)>[
+          (
+            AppTheme.light,
+            AppColors.lightCardBorder,
+            AppColors.lightIconBgBlue,
+          ),
+          (AppTheme.dark, AppColors.darkCardBorder, AppColors.darkIconBgBlue),
+        ]) {
+          final (theme, expectedBorder, expectedTravelerBg) = entry;
+          for (final key in ProfileAvatarPresets.selectablePresets) {
+            await tester.pumpWidget(
+              buildHarness(
+                ProfileAvatar(fullName: 'Rahim Ahmed', avatarKey: key),
+                theme: theme,
+              ),
+            );
+            await tester.pumpAndSettle();
+
+            final outer = tester.widget<Container>(
+              find.byKey(const Key('profile_avatar')),
+            );
+            final outerDecoration = outer.decoration! as BoxDecoration;
+            expect(outerDecoration.boxShadow, isNull);
+            expect(
+              (outerDecoration.border! as Border).top.color,
+              expectedBorder,
+            );
+
+            if (key == ProfileAvatarPresets.traveler) {
+              final circleAvatar = tester.widget<CircleAvatar>(
+                find.byType(CircleAvatar),
+              );
+              expect(circleAvatar.backgroundColor, expectedTravelerBg);
+            }
+          }
+        }
       },
     );
   });

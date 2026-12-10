@@ -8,13 +8,15 @@ import 'package:jatra_nova/core/di/injection.dart';
 import 'package:jatra_nova/core/error/failure.dart';
 import 'package:jatra_nova/core/localization/locale_bloc.dart';
 import 'package:jatra_nova/core/route/route_config.dart';
-import 'package:jatra_nova/core/theme/app_colors.dart';
+import 'package:jatra_nova/core/theme/app_text_styles.dart';
 import 'package:jatra_nova/core/theme/theme_bloc.dart';
 import 'package:jatra_nova/core/utils/session_bloc.dart';
 import 'package:jatra_nova/core/utils/session_event.dart';
 import 'package:jatra_nova/core/utils/session_state.dart';
+import 'package:jatra_nova/core/widgets/app_card.dart';
 import 'package:jatra_nova/core/widgets/app_primary_button.dart';
 import 'package:jatra_nova/core/widgets/app_secondary_button.dart';
+import 'package:jatra_nova/core/widgets/app_status_badge.dart';
 import 'package:jatra_nova/core/widgets/confirmation_dialog.dart';
 import 'package:jatra_nova/core/widgets/error_view.dart';
 import 'package:jatra_nova/core/widgets/loading_view.dart';
@@ -29,7 +31,9 @@ import 'package:jatra_nova/features/settings/presentation/widgets/preference_pic
 import 'package:jatra_nova/features/settings/presentation/widgets/profile_avatar.dart';
 import 'package:jatra_nova/l10n/app_localizations.dart';
 
-/// Profile Home screen accessible to both guest and signed-in passengers.
+/// Unified Profile screen serving both guest and signed-in passengers using
+/// the shared design system (`AppCard`, `ProfileMenuCard`, `AppStatusBadge`,
+/// `ProfileAvatar`, and `AppTextStyles`).
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
 
@@ -78,8 +82,6 @@ class _ProfileView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final sessionState = context.watch<SessionBloc>().state;
     final isAuthenticated = sessionState.isAuthenticated;
 
@@ -99,112 +101,147 @@ class _ProfileView extends StatelessWidget {
           title: Text(l10n.navProfile),
         ),
         body: SafeArea(
-          child: Stack(
-            children: <Widget>[
-              if (!isDark)
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  child: IgnorePointer(
-                    child: Opacity(
-                      opacity: 0.35,
-                      child: Image.asset(
-                        AppAssets.profileBackground,
-                        fit: BoxFit.fitWidth,
-                        alignment: Alignment.bottomCenter,
-                      ),
-                    ),
+          child: BlocBuilder<ProfileBloc, ProfileState>(
+            builder: (BuildContext context, ProfileState profileState) {
+              if (isAuthenticated &&
+                  (profileState.status == ProfileStatus.initial ||
+                      profileState.status == ProfileStatus.loading)) {
+                return const LoadingView();
+              }
+
+              if (isAuthenticated &&
+                  profileState.status == ProfileStatus.failure) {
+                return SingleChildScrollView(
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.lg.w,
+                    AppSpacing.md.h,
+                    AppSpacing.lg.w,
+                    AppSpacing.lg.h,
                   ),
-                ),
-              BlocBuilder<ProfileBloc, ProfileState>(
-                builder: (BuildContext context, ProfileState profileState) {
-                  if (isAuthenticated &&
-                      (profileState.status == ProfileStatus.initial ||
-                          profileState.status == ProfileStatus.loading)) {
-                    return const LoadingView();
-                  }
-
-                  if (isAuthenticated &&
-                      profileState.status == ProfileStatus.failure) {
-                    return SingleChildScrollView(
-                      padding: EdgeInsets.all(AppSpacing.lg.w),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: <Widget>[
-                          ErrorView(
-                            failureType:
-                                profileState.failureType ?? FailureType.unknown,
-                            onRetry: () => context.read<ProfileBloc>().add(
-                              ProfileLoadRequested(sessionState.userId),
-                            ),
-                          ),
-                          AppSpacing.verticalLg,
-                          const _AppPreferencesSection(),
-                          AppSpacing.verticalLg,
-                          const _SupportInfoSection(),
-                          AppSpacing.verticalXl,
-                          AppPrimaryButton(
-                            key: const Key('profile_logout_button'),
-                            label: l10n.logout,
-                            leadingIcon: Icons.logout_rounded,
-                            isDestructive: true,
-                            onPressed: () => _confirmLogout(context, l10n),
-                          ),
-                        ],
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      ErrorView(
+                        failureType:
+                            profileState.failureType ?? FailureType.unknown,
+                        onRetry: () => context.read<ProfileBloc>().add(
+                          ProfileLoadRequested(sessionState.userId),
+                        ),
                       ),
-                    );
-                  }
+                      AppSpacing.verticalLg,
+                      const _AppPreferencesSection(),
+                      AppSpacing.verticalLg,
+                      const _SupportInfoSection(),
+                      AppSpacing.verticalXl,
+                      AppPrimaryButton(
+                        key: const Key('profile_logout_button'),
+                        label: l10n.logout,
+                        leadingIcon: Icons.logout_rounded,
+                        isDestructive: true,
+                        onPressed: () => _confirmLogout(context, l10n),
+                      ),
+                      AppSpacing.verticalXl,
+                      _ProfileBrandFooter(tagline: l10n.appTagline),
+                    ],
+                  ),
+                );
+              }
 
-                  final loadedUser = profileState.user;
+              final loadedUser = profileState.user;
 
-                  return SingleChildScrollView(
-                    padding: EdgeInsets.fromLTRB(
-                      AppSpacing.lg.w,
-                      AppSpacing.md.h,
-                      AppSpacing.lg.w,
-                      AppSpacing.xl.h,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[
-                        if (isAuthenticated && loadedUser != null) ...<Widget>[
-                          _AuthenticatedProfileHeader(user: loadedUser),
-                          AppSpacing.verticalLg,
-                          _AuthenticatedAccountSection(l10n: l10n),
-                        ] else ...<Widget>[
-                          _GuestProfileHeader(l10n: l10n),
-                          AppSpacing.verticalLg,
-                          _GuestAccountAccessCard(l10n: l10n),
-                        ],
-                        AppSpacing.verticalLg,
-                        const _AppPreferencesSection(),
-                        if (!isAuthenticated) ...<Widget>[
-                          AppSpacing.verticalLg,
-                          _GuestAccountOnlyFeaturesSection(l10n: l10n),
-                        ],
-                        AppSpacing.verticalLg,
-                        const _SupportInfoSection(),
-                        if (isAuthenticated) ...<Widget>[
-                          AppSpacing.verticalXl,
-                          AppPrimaryButton(
-                            key: const Key('profile_logout_button'),
-                            label: l10n.logout,
-                            leadingIcon: Icons.logout_rounded,
-                            isDestructive: true,
-                            onPressed: () => _confirmLogout(context, l10n),
-                          ),
-                        ],
-                        AppSpacing.verticalXl,
-                        _TaglineFooter(tagline: l10n.appTagline),
-                      ],
-                    ),
-                  );
-                },
-              ),
-            ],
+              return SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.lg.w,
+                  AppSpacing.md.h,
+                  AppSpacing.lg.w,
+                  AppSpacing.lg.h,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    if (isAuthenticated && loadedUser != null) ...<Widget>[
+                      _AuthenticatedProfileHeader(user: loadedUser),
+                      AppSpacing.verticalLg,
+                      _AuthenticatedAccountSection(l10n: l10n),
+                      AppSpacing.verticalLg,
+                      const _AppPreferencesSection(),
+                      AppSpacing.verticalLg,
+                      const _SupportInfoSection(),
+                      AppSpacing.verticalXl,
+                      AppPrimaryButton(
+                        key: const Key('profile_logout_button'),
+                        label: l10n.logout,
+                        leadingIcon: Icons.logout_rounded,
+                        isDestructive: true,
+                        onPressed: () => _confirmLogout(context, l10n),
+                      ),
+                    ] else ...<Widget>[
+                      _GuestProfileHeader(l10n: l10n),
+                      AppSpacing.verticalLg,
+                      const _AppPreferencesSection(),
+                      AppSpacing.verticalLg,
+                      _GuestAccountAccessCard(l10n: l10n),
+                      AppSpacing.verticalLg,
+                      _GuestAccountOnlyFeaturesSection(l10n: l10n),
+                      AppSpacing.verticalLg,
+                      const _SupportInfoSection(),
+                    ],
+                    AppSpacing.verticalXl,
+                    _ProfileBrandFooter(tagline: l10n.appTagline),
+                  ],
+                ),
+              );
+            },
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Shared crisp [AppCard] hero header layout used by both Guest and
+/// Registered Profile to keep both states in the same visual family.
+class _ProfileHeroCard extends StatelessWidget {
+  const _ProfileHeroCard({
+    required Key cardKey,
+    required this.avatar,
+    required this.badge,
+    required this.title,
+    required this.details,
+  }) : _cardKey = cardKey;
+
+  final Key _cardKey;
+  final Widget avatar;
+  final Widget badge;
+  final Widget title;
+  final List<Widget> details;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      key: _cardKey,
+      padding: EdgeInsets.all(AppSpacing.lg.w),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: <Widget>[
+          avatar,
+          AppSpacing.horizontalLg,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                badge,
+                AppSpacing.verticalSm,
+                title,
+                for (final detail in details) ...<Widget>[
+                  AppSpacing.verticalXs,
+                  detail,
+                ],
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -217,102 +254,34 @@ class _GuestProfileHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
+    final colorScheme = Theme.of(context).colorScheme;
 
-    return Container(
-      key: const Key('profile_guest_header'),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: isDark
-              ? <Color>[AppColors.darkSurface, AppColors.darkSurfaceSecondary]
-              : <Color>[
-                  AppColors.lightSurface,
-                  AppColors.languageCardSelectedFill,
-                ],
-        ),
-        borderRadius: BorderRadius.circular(20.r),
-        border: Border.all(color: colorScheme.outlineVariant),
-        boxShadow: isDark
-            ? null
-            : const <BoxShadow>[
-                BoxShadow(
-                  color: AppColors.profileCardShadow,
-                  blurRadius: 16,
-                  offset: Offset(0, 6),
-                ),
-              ],
+    return _ProfileHeroCard(
+      cardKey: const Key('profile_guest_header'),
+      avatar: ProfileAvatar(
+        fullName: l10n.guestUserLabel,
+        isGuest: true,
+        radius: 34.r,
       ),
-      child: Padding(
-        padding: EdgeInsets.all(AppSpacing.lg.w),
-        child: Row(
-          children: <Widget>[
-            ProfileAvatar(
-              fullName: l10n.guestUserLabel,
-              isGuest: true,
-              radius: 34.r,
-            ),
-            AppSpacing.horizontalLg,
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: AppSpacing.sm.w,
-                      vertical: AppSpacing.xs.h,
-                    ),
-                    decoration: BoxDecoration(
-                      color: colorScheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(999.r),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        Icon(
-                          Icons.person_outline_rounded,
-                          size: 14.sp,
-                          color: colorScheme.primary,
-                        ),
-                        AppSpacing.horizontalXs,
-                        Flexible(
-                          child: Text(
-                            l10n.guestBadge,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: colorScheme.primary,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  AppSpacing.verticalSm,
-                  Text(
-                    l10n.guestUserLabel,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: colorScheme.onSurface,
-                    ),
-                  ),
-                  AppSpacing.verticalXs,
-                  Text(
-                    l10n.guestHeroExploreSubtitle,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+      badge: AppStatusBadge(
+        label: l10n.guestBadge,
+        tone: AppBadgeTone.info,
+        icon: Icons.person_outline_rounded,
       ),
+      title: Text(
+        l10n.guestUserLabel,
+        style: AppTextStyles.headline(
+          context,
+        ).copyWith(color: colorScheme.onSurface),
+      ),
+      details: <Widget>[
+        Text(
+          l10n.guestHeroExploreSubtitle,
+          style: AppTextStyles.bodySmall(
+            context,
+          ).copyWith(color: colorScheme.onSurfaceVariant),
+        ),
+      ],
     );
   }
 }
@@ -324,8 +293,7 @@ class _GuestAccountAccessCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final colorScheme = Theme.of(context).colorScheme;
 
     return ProfileMenuCard(
       padding: EdgeInsets.all(AppSpacing.lg.w),
@@ -342,9 +310,9 @@ class _GuestAccountAccessCard extends StatelessWidget {
             children: <Widget>[
               Text(
                 l10n.guestProfileSubtitle,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                ),
+                style: AppTextStyles.bodySmall(
+                  context,
+                ).copyWith(color: colorScheme.onSurfaceVariant),
               ),
               AppSpacing.verticalMd,
               AppPrimaryButton(
@@ -376,143 +344,76 @@ class _AuthenticatedProfileHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
+    final colorScheme = Theme.of(context).colorScheme;
     final email = user.email?.trim();
     final hasEmail = email != null && email.isNotEmpty;
 
-    return Container(
-      key: const Key('profile_authenticated_header'),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: isDark
-              ? <Color>[AppColors.darkSurface, AppColors.darkSurfaceSecondary]
-              : <Color>[
-                  AppColors.lightSurface,
-                  AppColors.languageCardSelectedFill,
-                ],
-        ),
-        borderRadius: BorderRadius.circular(20.r),
-        border: Border.all(color: colorScheme.outlineVariant),
-        boxShadow: isDark
-            ? null
-            : const <BoxShadow>[
-                BoxShadow(
-                  color: AppColors.profileCardShadow,
-                  blurRadius: 16,
-                  offset: Offset(0, 6),
-                ),
-              ],
+    return _ProfileHeroCard(
+      cardKey: const Key('profile_authenticated_header'),
+      avatar: ProfileAvatar(
+        fullName: user.fullName,
+        avatarKey: user.avatarKey,
+        radius: 34.r,
       ),
-      child: Padding(
-        padding: EdgeInsets.all(AppSpacing.lg.w),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: <Widget>[
-            ProfileAvatar(
-              fullName: user.fullName,
-              avatarKey: user.avatarKey,
-              radius: 38.r,
-            ),
-            AppSpacing.verticalMd,
-            Text(
-              user.fullName,
-              key: const Key('profile_user_full_name'),
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w800,
-                color: colorScheme.onSurface,
-              ),
-            ),
-            AppSpacing.verticalXs,
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                Icon(
-                  Icons.phone_outlined,
-                  size: 15.sp,
-                  color: colorScheme.onSurfaceVariant,
-                ),
-                AppSpacing.horizontalXs,
-                Flexible(
-                  child: Text(
-                    user.mobile,
-                    key: const Key('profile_user_mobile'),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            if (hasEmail) ...<Widget>[
-              AppSpacing.verticalXs,
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  Icon(
-                    Icons.email_outlined,
-                    size: 15.sp,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                  AppSpacing.horizontalXs,
-                  Flexible(
-                    child: Text(
-                      email,
-                      key: const Key('profile_user_email'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-            AppSpacing.verticalSm,
-            Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: AppSpacing.md.w,
-                vertical: AppSpacing.xs.h,
-              ),
-              decoration: BoxDecoration(
-                color: isDark
-                    ? AppColors.successSurfaceDark
-                    : AppColors.successSurfaceLight,
-                borderRadius: BorderRadius.circular(999.r),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Icon(
-                    Icons.verified_user_outlined,
-                    size: 14.sp,
-                    color: AppColors.success,
-                  ),
-                  AppSpacing.horizontalXs,
-                  Flexible(
-                    child: Text(
-                      l10n.demoAccountBadge,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.success,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+      badge: AppStatusBadge(
+        label: l10n.demoAccountBadge,
+        tone: AppBadgeTone.info,
+        icon: Icons.verified_user_outlined,
       ),
+      title: Text(
+        user.fullName,
+        key: const Key('profile_user_full_name'),
+        style: AppTextStyles.headline(
+          context,
+        ).copyWith(color: colorScheme.onSurface),
+      ),
+      details: <Widget>[
+        _HeaderContactRow(
+          icon: Icons.phone_outlined,
+          text: user.mobile,
+          textKey: const Key('profile_user_mobile'),
+        ),
+        if (hasEmail)
+          _HeaderContactRow(
+            icon: Icons.email_outlined,
+            text: email,
+            textKey: const Key('profile_user_email'),
+          ),
+      ],
+    );
+  }
+}
+
+class _HeaderContactRow extends StatelessWidget {
+  const _HeaderContactRow({
+    required this.icon,
+    required this.text,
+    this.textKey,
+  });
+
+  final IconData icon;
+  final String text;
+  final Key? textKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Row(
+      children: <Widget>[
+        Icon(icon, size: 15.sp, color: colorScheme.onSurfaceVariant),
+        AppSpacing.horizontalXs,
+        Expanded(
+          child: Text(
+            text,
+            key: textKey,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.bodySmall(
+              context,
+            ).copyWith(color: colorScheme.onSurfaceVariant),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -784,8 +685,10 @@ class _SupportInfoSection extends StatelessWidget {
   }
 }
 
-class _TaglineFooter extends StatelessWidget {
-  const _TaglineFooter({required this.tagline});
+/// Shared bottom brand skyline and tagline footer matching the reference
+/// Profile composition while remaining readable in Light and Dark themes.
+class _ProfileBrandFooter extends StatelessWidget {
+  const _ProfileBrandFooter({required this.tagline});
 
   final String tagline;
 
@@ -793,26 +696,59 @@ class _TaglineFooter extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
 
-    return Row(
+    return Column(
+      mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Expanded(child: Divider(color: colorScheme.outlineVariant)),
-        Flexible(
-          flex: 4,
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: AppSpacing.md.w),
-            child: Text(
-              tagline,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                fontStyle: FontStyle.italic,
-                fontWeight: FontWeight.w600,
-                color: colorScheme.primary,
+        ClipRect(
+          child: SizedBox(
+            height: 76.h,
+            width: double.infinity,
+            child: ShaderMask(
+              shaderCallback: (Rect bounds) {
+                return const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: <Color>[Colors.transparent, Colors.black],
+                  stops: <double>[0.0, 0.45],
+                ).createShader(bounds);
+              },
+              blendMode: BlendMode.dstIn,
+              child: Opacity(
+                opacity: isDark ? 0.16 : 0.75,
+                child: Image.asset(
+                  AppAssets.profileBackground,
+                  key: const Key('profile_footer_skyline'),
+                  fit: BoxFit.cover,
+                  alignment: Alignment.bottomCenter,
+                ),
               ),
             ),
           ),
         ),
-        Expanded(child: Divider(color: colorScheme.outlineVariant)),
+        AppSpacing.verticalSm,
+        Row(
+          children: <Widget>[
+            Expanded(child: Divider(color: colorScheme.outlineVariant)),
+            Flexible(
+              flex: 4,
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: AppSpacing.md.w),
+                child: Text(
+                  tagline,
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.bodyMedium(context).copyWith(
+                    fontStyle: FontStyle.italic,
+                    fontWeight: FontWeight.w600,
+                    color: colorScheme.primary,
+                  ),
+                ),
+              ),
+            ),
+            Expanded(child: Divider(color: colorScheme.outlineVariant)),
+          ],
+        ),
       ],
     );
   }
