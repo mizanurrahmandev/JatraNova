@@ -11,6 +11,8 @@ import 'package:jatra_nova/core/theme/theme_event.dart';
 import 'package:jatra_nova/core/utils/preferences_service.dart';
 import 'package:jatra_nova/core/utils/session_bloc.dart';
 import 'package:jatra_nova/core/utils/session_event.dart';
+import 'package:jatra_nova/core/widgets/app_bottom_nav_bar.dart';
+import 'package:jatra_nova/core/widgets/main_shell_page.dart';
 import 'package:jatra_nova/features/tickets/presentation/pages/my_tickets_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -168,6 +170,17 @@ void main() {
     await tester.tap(find.text(navLabel));
     await tester.pumpAndSettle();
     expect(find.byType(MyTicketsPage), findsOneWidget);
+    expect(find.byType(MainShellPage), findsOneWidget);
+    expect(find.byKey(const Key('app_bottom_nav')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(MyTicketsPage),
+        matching: find.byType(AppBottomNavBar),
+      ),
+      findsNothing,
+    );
+    expect(find.byKey(const Key('my_tickets_back_button')), findsNothing);
+    expect(find.byIcon(Icons.arrow_back), findsNothing);
   }
 
   group('MyTicketsPage - Guest Lookup & Authenticated State', () {
@@ -325,6 +338,17 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(MyTicketsPage), findsOneWidget);
+        expect(find.byType(MainShellPage), findsOneWidget);
+        expect(find.byKey(const Key('app_bottom_nav')), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(MyTicketsPage),
+            matching: find.byType(AppBottomNavBar),
+          ),
+          findsNothing,
+        );
+        expect(find.byKey(const Key('my_tickets_back_button')), findsNothing);
+        expect(find.byIcon(Icons.arrow_back), findsNothing);
         expect(
           find.byKey(const Key('my_tickets_authenticated_placeholder')),
           findsOneWidget,

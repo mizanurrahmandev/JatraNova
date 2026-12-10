@@ -16,6 +16,7 @@ import 'package:jatra_nova/core/widgets/app_bottom_nav_bar.dart';
 import 'package:jatra_nova/core/widgets/confirmation_dialog.dart';
 import 'package:jatra_nova/core/widgets/error_view.dart';
 import 'package:jatra_nova/core/widgets/login_required_dialog.dart';
+import 'package:jatra_nova/core/widgets/main_shell_page.dart';
 import 'package:jatra_nova/features/authentication/presentation/pages/login_page.dart';
 import 'package:jatra_nova/features/authentication/presentation/pages/register_page.dart';
 import 'package:jatra_nova/features/home/presentation/pages/home_page.dart';
@@ -105,7 +106,7 @@ void main() {
 
   group('ProfilePage - Guest Profile', () {
     testWidgets(
-      'renders guest header, Login/Register buttons, App Preferences, locked features, Support & Info, and 3-tab bottom nav',
+      'renders guest header, Login/Register buttons, App Preferences, locked features, and Support & Info inside MainShellPage without embedded bottom nav or AppBar back arrow',
       (WidgetTester tester) async {
         await pumpToProfile(tester);
 
@@ -142,17 +143,18 @@ void main() {
         );
         expect(find.byKey(const Key('profile_terms_tile')), findsOneWidget);
         expect(find.byKey(const Key('profile_logout_button')), findsNothing);
-
-        final bottomNav = find.byType(AppBottomNavBar);
-        expect(bottomNav, findsOneWidget);
+        expect(find.byType(MainShellPage), findsOneWidget);
+        expect(find.byKey(const Key('app_bottom_nav')), findsOneWidget);
         expect(
-          tester
-              .widget<NavigationBar>(find.byType(NavigationBar))
-              .destinations
-              .length,
-          3,
+          find.descendant(
+            of: find.byType(ProfilePage),
+            matching: find.byType(AppBottomNavBar),
+          ),
+          findsNothing,
         );
-        expect(find.text('Search'), findsNothing);
+        expect(find.byKey(const Key('profile_bottom_nav')), findsNothing);
+        expect(find.byKey(const Key('profile_back_button')), findsNothing);
+        expect(find.byIcon(Icons.arrow_back), findsNothing);
       },
     );
 

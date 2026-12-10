@@ -12,11 +12,9 @@ import 'package:jatra_nova/core/localization/locale_bloc.dart';
 import 'package:jatra_nova/core/localization/locale_state.dart';
 import 'package:jatra_nova/core/route/route_config.dart';
 import 'package:jatra_nova/core/theme/app_colors.dart';
-import 'package:jatra_nova/core/utils/app_exit_handler.dart';
 import 'package:jatra_nova/core/utils/session_bloc.dart';
 import 'package:jatra_nova/core/utils/session_event.dart';
 import 'package:jatra_nova/core/utils/session_state.dart';
-import 'package:jatra_nova/core/widgets/app_bottom_nav_bar.dart';
 import 'package:jatra_nova/features/home/domain/entities/home_entities.dart';
 import 'package:jatra_nova/features/home/presentation/bloc/home_bloc.dart';
 import 'package:jatra_nova/features/home/presentation/bloc/home_event.dart';
@@ -106,6 +104,21 @@ class _HomeViewState extends State<_HomeView> {
       );
   }
 
+  bool _isHomeRouteCurrent(BuildContext context) {
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) {
+      return false;
+    }
+    if (!TickerMode.of(context)) {
+      return false;
+    }
+    final topLocation = GoRouter.maybeOf(context)?.state.matchedLocation;
+    if (topLocation != null) {
+      return topLocation == RoutePath.home ||
+          topLocation == RoutePath.guestHome;
+    }
+    return true;
+  }
+
   Future<void> _openSelectLocation(
     BuildContext context,
     SearchState state,
@@ -152,460 +165,426 @@ class _HomeViewState extends State<_HomeView> {
     }
   }
 
-  void _handleSystemBack() {
-    if (getIt.isRegistered<IAppExitHandler>()) {
-      getIt<IAppExitHandler>().exitApp();
-    } else {
-      SystemNavigator.pop();
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final router = GoRouter.maybeOf(context);
-    final canPop = router != null
-        ? router.canPop()
-        : (Navigator.maybeOf(context)?.canPop() ?? false);
 
-    return PopScope(
-      canPop: canPop,
-      onPopInvokedWithResult: (bool didPop, Object? result) {
-        if (didPop) {
-          return;
-        }
-        _handleSystemBack();
-      },
-      child: MultiBlocListener(
-        listeners: <BlocListener<dynamic, dynamic>>[
-          BlocListener<SessionBloc, SessionState>(
-            listenWhen: (SessionState prev, SessionState curr) =>
-                !prev.showSessionExpiredNotice && curr.showSessionExpiredNotice,
-            listener: (BuildContext context, SessionState sessionState) {
-              _showAndDismissSessionExpiredNotice(context);
-            },
-          ),
-          BlocListener<SessionBloc, SessionState>(
-            listenWhen: (SessionState prev, SessionState curr) =>
-                prev.userId != curr.userId,
-            listener: (BuildContext context, SessionState sessionState) {
-              final languageCode = context
-                  .read<LocaleBloc>()
-                  .state
-                  .locale
-                  .languageCode;
-              context.read<HomeBloc>().add(
-                HomeStarted(
-                  languageCode: languageCode,
-                  userId: sessionState.userId,
-                ),
-              );
-            },
-          ),
-          BlocListener<LocaleBloc, LocaleState>(
-            listenWhen: (LocaleState prev, LocaleState curr) =>
-                prev.locale.languageCode != curr.locale.languageCode,
-            listener: (BuildContext context, LocaleState localeState) {
-              final userId = context.read<SessionBloc>().state.userId;
-              context.read<HomeBloc>().add(
-                HomeStarted(
-                  languageCode: localeState.locale.languageCode,
-                  userId: userId,
-                ),
-              );
-            },
-          ),
-          BlocListener<SearchBloc, SearchState>(
-            listenWhen: (SearchState prev, SearchState curr) =>
-                curr.validationError != null &&
-                prev.validationError != curr.validationError,
-            listener: (BuildContext context, SearchState state) {
-              if (!(ModalRoute.of(context)?.isCurrent ?? true)) {
-                return;
+    return MultiBlocListener(
+      listeners: <BlocListener<dynamic, dynamic>>[
+        BlocListener<SessionBloc, SessionState>(
+          listenWhen: (SessionState prev, SessionState curr) =>
+              !prev.showSessionExpiredNotice && curr.showSessionExpiredNotice,
+          listener: (BuildContext context, SessionState sessionState) {
+            _showAndDismissSessionExpiredNotice(context);
+          },
+        ),
+        BlocListener<SessionBloc, SessionState>(
+          listenWhen: (SessionState prev, SessionState curr) =>
+              prev.userId != curr.userId,
+          listener: (BuildContext context, SessionState sessionState) {
+            final languageCode = context
+                .read<LocaleBloc>()
+                .state
+                .locale
+                .languageCode;
+            context.read<HomeBloc>().add(
+              HomeStarted(
+                languageCode: languageCode,
+                userId: sessionState.userId,
+              ),
+            );
+          },
+        ),
+        BlocListener<LocaleBloc, LocaleState>(
+          listenWhen: (LocaleState prev, LocaleState curr) =>
+              prev.locale.languageCode != curr.locale.languageCode,
+          listener: (BuildContext context, LocaleState localeState) {
+            final userId = context.read<SessionBloc>().state.userId;
+            context.read<HomeBloc>().add(
+              HomeStarted(
+                languageCode: localeState.locale.languageCode,
+                userId: userId,
+              ),
+            );
+          },
+        ),
+        BlocListener<SearchBloc, SearchState>(
+          listenWhen: (SearchState prev, SearchState curr) =>
+              curr.validationError != null &&
+              prev.validationError != curr.validationError,
+          listener: (BuildContext context, SearchState state) {
+            if (!_isHomeRouteCurrent(context)) {
+              return;
+            }
+            final error = state.validationError;
+            if (error == null) {
+              return;
+            }
+            final msg = switch (error) {
+              SearchValidationError.sameOriginDestination =>
+                l10n.sameOriginDestinationError,
+              SearchValidationError.pastDate => l10n.pastDateError,
+              SearchValidationError.invalidPassengers =>
+                l10n.invalidPassengersError,
+            };
+            _showSnack(context, msg);
+            context.read<SearchBloc>().add(const SearchValidationCleared());
+          },
+        ),
+        BlocListener<SearchBloc, SearchState>(
+          listenWhen: (SearchState prev, SearchState curr) =>
+              curr.submittedCriteria != null &&
+              prev.submittedCriteria != curr.submittedCriteria,
+          listener: (BuildContext context, SearchState state) {
+            if (!_isHomeRouteCurrent(context)) {
+              return;
+            }
+            final criteria = state.submittedCriteria;
+            if (criteria == null) {
+              return;
+            }
+            context.read<SearchBloc>().add(const SearchNavigationHandled());
+            context.push(RoutePath.searchResults, extra: criteria);
+          },
+        ),
+      ],
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light,
+        child: Scaffold(
+          backgroundColor: AppColors.onboardingBackgroundFallback,
+          body: BlocBuilder<HomeBloc, HomeState>(
+            builder: (BuildContext context, HomeState state) {
+              if (state.status == HomeStatus.initial ||
+                  state.status == HomeStatus.loading) {
+                return const Center(
+                  child: CircularProgressIndicator(color: AppColors.primary),
+                );
               }
-              final error = state.validationError;
-              if (error == null) {
-                return;
-              }
-              final msg = switch (error) {
-                SearchValidationError.sameOriginDestination =>
-                  l10n.sameOriginDestinationError,
-                SearchValidationError.pastDate => l10n.pastDateError,
-                SearchValidationError.invalidPassengers =>
-                  l10n.invalidPassengersError,
-              };
-              _showSnack(context, msg);
-              context.read<SearchBloc>().add(const SearchValidationCleared());
-            },
-          ),
-          BlocListener<SearchBloc, SearchState>(
-            listenWhen: (SearchState prev, SearchState curr) =>
-                curr.submittedCriteria != null &&
-                prev.submittedCriteria != curr.submittedCriteria,
-            listener: (BuildContext context, SearchState state) {
-              if (!(ModalRoute.of(context)?.isCurrent ?? true)) {
-                return;
-              }
-              final criteria = state.submittedCriteria;
-              if (criteria == null) {
-                return;
-              }
-              context.read<SearchBloc>().add(const SearchNavigationHandled());
-              context.push(RoutePath.searchResults, extra: criteria);
-            },
-          ),
-        ],
-        child: AnnotatedRegion<SystemUiOverlayStyle>(
-          value: SystemUiOverlayStyle.light,
-          child: Scaffold(
-            backgroundColor: AppColors.onboardingBackgroundFallback,
-            bottomNavigationBar: const AppBottomNavBar(
-              selectedIndex: 0,
-              navBarKey: Key('home_bottom_nav'),
-            ),
-            body: BlocBuilder<HomeBloc, HomeState>(
-              builder: (BuildContext context, HomeState state) {
-                if (state.status == HomeStatus.initial ||
-                    state.status == HomeStatus.loading) {
-                  return const Center(
-                    child: CircularProgressIndicator(color: AppColors.primary),
-                  );
-                }
 
-                if (state.status == HomeStatus.failure) {
-                  return Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.xl),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          Text(
-                            l10n.errorGeneric,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: AppColors.onboardingHeadingNavy,
-                              fontSize: 16.sp,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          AppSpacing.verticalLg,
-                          ElevatedButton(
-                            onPressed: () {
-                              final lang = context
-                                  .read<LocaleBloc>()
-                                  .state
-                                  .locale
-                                  .languageCode;
-                              final userId = context
-                                  .read<SessionBloc>()
-                                  .state
-                                  .userId;
-                              context.read<HomeBloc>().add(
-                                HomeStarted(languageCode: lang, userId: userId),
-                              );
-                            },
-                            child: Text(l10n.retry),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }
-
-                final localeCode = context
-                    .watch<LocaleBloc>()
-                    .state
-                    .locale
-                    .languageCode;
-                final sessionState = context.watch<SessionBloc>().state;
-                final searchState = context.watch<SearchBloc>().state;
-                final displayName =
-                    (sessionState.isAuthenticated &&
-                        state.passengerName != null)
-                    ? state.passengerName!
-                    : l10n.travelerName;
-                final greeting = _greetingText(l10n, DateTime.now());
-                final dateText = searchState.journeyDate != null
-                    ? DateFormat(
-                        'EEE, MMM d, y',
-                        localeCode,
-                      ).format(searchState.journeyDate!)
-                    : '';
-                final seatCount = searchState.passengers.seatCount;
-                final infantCount = searchState.passengers.infants;
-                final passengerLabel = infantCount == 0
-                    ? (seatCount == 1
-                          ? l10n.passengerSingular(seatCount)
-                          : l10n.passengerPlural(seatCount))
-                    : l10n.seatsWithInfantsSummary(
-                        l10n.seatsRequiredSummary(seatCount),
-                        l10n.infantsCount(infantCount),
-                      );
-
-                return SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Stack(
-                        children: <Widget>[
-                          Positioned(
-                            top: 0,
-                            left: 0,
-                            right: 0,
-                            bottom: 120.h,
-                            child: const _HomeHeroBackground(),
-                          ),
-                          SafeArea(
-                            bottom: false,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                _HomeHeroContent(
-                                  greeting: greeting,
-                                  displayName: displayName,
-                                  onNotificationTap: () =>
-                                      context.push(RoutePath.notifications),
-                                ),
-                                SizedBox(height: 18.h),
-                                Padding(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 16.w,
-                                  ),
-                                  child: _HomeSearchCard(
-                                    fromName:
-                                        searchState.originStop?.name ?? '',
-                                    toName:
-                                        searchState.destinationStop?.name ?? '',
-                                    dateText: dateText,
-                                    passengerText: passengerLabel,
-                                    onFromTap: () => _openSelectLocation(
-                                      context,
-                                      searchState,
-                                      SelectLocationField.from,
-                                    ),
-                                    onToTap: () => _openSelectLocation(
-                                      context,
-                                      searchState,
-                                      SelectLocationField.to,
-                                    ),
-                                    onSwapTap: () => context
-                                        .read<SearchBloc>()
-                                        .add(const SearchLocationsSwapped()),
-                                    onDateTap: () =>
-                                        _openSelectDate(context, searchState),
-                                    onPassengersTap: () =>
-                                        _openPassengers(context, searchState),
-                                    onSearchTap: () => context
-                                        .read<SearchBloc>()
-                                        .add(const SearchSubmitted()),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                      AppSpacing.verticalXl,
-                      if (state.popularRoutes.isNotEmpty) ...<Widget>[
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 16.w),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: <Widget>[
-                              Expanded(
-                                child: Text(
-                                  l10n.popularRoutes,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: AppColors.onboardingHeadingNavy,
-                                    fontSize: 19.sp,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                              ),
-                              TextButton(
-                                key: const Key('home_see_all_routes_button'),
-                                onPressed: () => context.push(RoutePath.search),
-                                style: TextButton.styleFrom(
-                                  foregroundColor: AppColors.secondary,
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: AppSpacing.xs,
-                                  ),
-                                  minimumSize: Size.zero,
-                                  tapTargetSize:
-                                      MaterialTapTargetSize.shrinkWrap,
-                                ),
-                                child: Text(
-                                  l10n.seeAll,
-                                  style: TextStyle(
-                                    color: AppColors.secondary,
-                                    fontSize: 14.sp,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        AppSpacing.verticalSm,
-                        SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          padding: EdgeInsets.symmetric(horizontal: 16.w),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              for (
-                                var i = 0;
-                                i < state.popularRoutes.length;
-                                i++
-                              ) ...<Widget>[
-                                if (i > 0) AppSpacing.horizontalMd,
-                                _PopularRouteCard(
-                                  route: state.popularRoutes[i],
-                                  imageAsset:
-                                      AppAssets.popularBusPhotos[i %
-                                          AppAssets.popularBusPhotos.length],
-                                  fareText:
-                                      state.popularRoutes[i].minFareMinor !=
-                                          null
-                                      ? l10n.fromFare(
-                                          _formatBdt(
-                                            state
-                                                .popularRoutes[i]
-                                                .minFareMinor!,
-                                            localeCode,
-                                          ),
-                                        )
-                                      : null,
-                                  onTap: () => context.read<SearchBloc>().add(
-                                    SearchRouteSelected(
-                                      originStop:
-                                          state.popularRoutes[i].originStop,
-                                      destinationStop: state
-                                          .popularRoutes[i]
-                                          .destinationStop,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ],
+              if (state.status == HomeStatus.failure) {
+                return Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.xl),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Text(
+                          l10n.errorGeneric,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: AppColors.onboardingHeadingNavy,
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                         AppSpacing.verticalLg,
+                        ElevatedButton(
+                          onPressed: () {
+                            final lang = context
+                                .read<LocaleBloc>()
+                                .state
+                                .locale
+                                .languageCode;
+                            final userId = context
+                                .read<SessionBloc>()
+                                .state
+                                .userId;
+                            context.read<HomeBloc>().add(
+                              HomeStarted(languageCode: lang, userId: userId),
+                            );
+                          },
+                          child: Text(l10n.retry),
+                        ),
                       ],
+                    ),
+                  ),
+                );
+              }
+
+              final localeCode = context
+                  .watch<LocaleBloc>()
+                  .state
+                  .locale
+                  .languageCode;
+              final sessionState = context.watch<SessionBloc>().state;
+              final searchState = context.watch<SearchBloc>().state;
+              final displayName =
+                  (sessionState.isAuthenticated && state.passengerName != null)
+                  ? state.passengerName!
+                  : l10n.travelerName;
+              final greeting = _greetingText(l10n, DateTime.now());
+              final dateText = searchState.journeyDate != null
+                  ? DateFormat(
+                      'EEE, MMM d, y',
+                      localeCode,
+                    ).format(searchState.journeyDate!)
+                  : '';
+              final seatCount = searchState.passengers.seatCount;
+              final infantCount = searchState.passengers.infants;
+              final passengerLabel = infantCount == 0
+                  ? (seatCount == 1
+                        ? l10n.passengerSingular(seatCount)
+                        : l10n.passengerPlural(seatCount))
+                  : l10n.seatsWithInfantsSummary(
+                      l10n.seatsRequiredSummary(seatCount),
+                      l10n.infantsCount(infantCount),
+                    );
+
+              return SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Stack(
+                      children: <Widget>[
+                        Positioned(
+                          top: 0,
+                          left: 0,
+                          right: 0,
+                          bottom: 120.h,
+                          child: const _HomeHeroBackground(),
+                        ),
+                        SafeArea(
+                          bottom: false,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              _HomeHeroContent(
+                                greeting: greeting,
+                                displayName: displayName,
+                                onNotificationTap: () =>
+                                    context.push(RoutePath.notifications),
+                              ),
+                              SizedBox(height: 18.h),
+                              Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 16.w),
+                                child: _HomeSearchCard(
+                                  fromName: searchState.originStop?.name ?? '',
+                                  toName:
+                                      searchState.destinationStop?.name ?? '',
+                                  dateText: dateText,
+                                  passengerText: passengerLabel,
+                                  onFromTap: () => _openSelectLocation(
+                                    context,
+                                    searchState,
+                                    SelectLocationField.from,
+                                  ),
+                                  onToTap: () => _openSelectLocation(
+                                    context,
+                                    searchState,
+                                    SelectLocationField.to,
+                                  ),
+                                  onSwapTap: () => context
+                                      .read<SearchBloc>()
+                                      .add(const SearchLocationsSwapped()),
+                                  onDateTap: () =>
+                                      _openSelectDate(context, searchState),
+                                  onPassengersTap: () =>
+                                      _openPassengers(context, searchState),
+                                  onSearchTap: () => context
+                                      .read<SearchBloc>()
+                                      .add(const SearchSubmitted()),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    AppSpacing.verticalXl,
+                    if (state.popularRoutes.isNotEmpty) ...<Widget>[
                       Padding(
                         padding: EdgeInsets.symmetric(horizontal: 16.w),
                         child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: <Widget>[
                             Expanded(
-                              child: _FeatureShortcutCard(
-                                cardKey: const Key(
-                                  'home_connecting_journey_card',
+                              child: Text(
+                                l10n.popularRoutes,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: AppColors.onboardingHeadingNavy,
+                                  fontSize: 19.sp,
+                                  fontWeight: FontWeight.w800,
                                 ),
-                                icon: Icons.link_rounded,
-                                iconColor: AppColors.secondary,
-                                iconBg: AppColors.homeIconBgBlue,
-                                title: l10n.connectingJourney,
-                                subtitle: l10n.connectingJourneyDesc,
-                                onTap: () =>
-                                    context.go(RoutePath.connectingJourney),
                               ),
                             ),
-                            AppSpacing.horizontalMd,
-                            Expanded(
-                              child: _FeatureShortcutCard(
-                                cardKey: const Key('home_ticket_exchange_card'),
-                                icon: Icons.handshake_rounded,
-                                iconColor: AppColors.accent,
-                                iconBg: AppColors.homeIconBgTeal,
-                                title: l10n.ticketHandover,
-                                subtitle: l10n.ticketHandoverDesc,
-                                onTap: () => context.go(RoutePath.exchange),
+                            TextButton(
+                              key: const Key('home_see_all_routes_button'),
+                              onPressed: () => context.push(RoutePath.search),
+                              style: TextButton.styleFrom(
+                                foregroundColor: AppColors.secondary,
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: AppSpacing.xs,
+                                ),
+                                minimumSize: Size.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
+                              child: Text(
+                                l10n.seeAll,
+                                style: TextStyle(
+                                  color: AppColors.secondary,
+                                  fontSize: 14.sp,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ),
                           ],
                         ),
                       ),
-                      if (state.popularBuses.isNotEmpty) ...<Widget>[
-                        AppSpacing.verticalXl,
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 16.w),
-                          child: Row(
-                            children: <Widget>[
-                              Flexible(
-                                child: Text(
-                                  l10n.popularBuses,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: AppColors.onboardingHeadingNavy,
-                                    fontSize: 19.sp,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                              ),
-                              AppSpacing.horizontalSm,
-                              Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 8.w,
-                                  vertical: 2.h,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.homeDemoBadgeBg,
-                                  borderRadius: BorderRadius.circular(12.r),
-                                ),
-                                child: Text(
-                                  l10n.demoBadge,
-                                  style: TextStyle(
-                                    color: AppColors.primary,
-                                    fontSize: 11.sp,
-                                    fontWeight: FontWeight.w600,
+                      AppSpacing.verticalSm,
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        padding: EdgeInsets.symmetric(horizontal: 16.w),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            for (
+                              var i = 0;
+                              i < state.popularRoutes.length;
+                              i++
+                            ) ...<Widget>[
+                              if (i > 0) AppSpacing.horizontalMd,
+                              _PopularRouteCard(
+                                route: state.popularRoutes[i],
+                                imageAsset:
+                                    AppAssets.popularBusPhotos[i %
+                                        AppAssets.popularBusPhotos.length],
+                                fareText:
+                                    state.popularRoutes[i].minFareMinor != null
+                                    ? l10n.fromFare(
+                                        _formatBdt(
+                                          state.popularRoutes[i].minFareMinor!,
+                                          localeCode,
+                                        ),
+                                      )
+                                    : null,
+                                onTap: () => context.read<SearchBloc>().add(
+                                  SearchRouteSelected(
+                                    originStop:
+                                        state.popularRoutes[i].originStop,
+                                    destinationStop:
+                                        state.popularRoutes[i].destinationStop,
                                   ),
                                 ),
                               ),
                             ],
-                          ),
+                          ],
                         ),
-                        AppSpacing.verticalSm,
-                        SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          padding: EdgeInsets.symmetric(horizontal: 16.w),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              for (
-                                var i = 0;
-                                i < state.popularBuses.length;
-                                i++
-                              ) ...<Widget>[
-                                if (i > 0) AppSpacing.horizontalMd,
-                                _PopularBusCard(
-                                  bus: state.popularBuses[i],
-                                  imageAsset:
-                                      AppAssets.popularBusPhotos[i %
-                                          AppAssets.popularBusPhotos.length],
-                                  fareFormatted:
-                                      '৳${_formatBdt(state.popularBuses[i].fareMinor, localeCode)}',
-                                  departureFormatted: DateFormat(
-                                    'hh:mm a',
-                                    localeCode,
-                                  ).format(state.popularBuses[i].departureAt),
-                                  seatsText: l10n.seatsAvailable(
-                                    state.popularBuses[i].availableSeats,
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                      ],
-                      AppSpacing.verticalXl,
+                      ),
+                      AppSpacing.verticalLg,
                     ],
-                  ),
-                );
-              },
-            ),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 16.w),
+                      child: Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: _FeatureShortcutCard(
+                              cardKey: const Key(
+                                'home_connecting_journey_card',
+                              ),
+                              icon: Icons.link_rounded,
+                              iconColor: AppColors.secondary,
+                              iconBg: AppColors.homeIconBgBlue,
+                              title: l10n.connectingJourney,
+                              subtitle: l10n.connectingJourneyDesc,
+                              onTap: () =>
+                                  context.push(RoutePath.connectingJourney),
+                            ),
+                          ),
+                          AppSpacing.horizontalMd,
+                          Expanded(
+                            child: _FeatureShortcutCard(
+                              cardKey: const Key('home_ticket_exchange_card'),
+                              icon: Icons.handshake_rounded,
+                              iconColor: AppColors.accent,
+                              iconBg: AppColors.homeIconBgTeal,
+                              title: l10n.ticketHandover,
+                              subtitle: l10n.ticketHandoverDesc,
+                              onTap: () => context.push(RoutePath.exchange),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (state.popularBuses.isNotEmpty) ...<Widget>[
+                      AppSpacing.verticalXl,
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 16.w),
+                        child: Row(
+                          children: <Widget>[
+                            Flexible(
+                              child: Text(
+                                l10n.popularBuses,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: AppColors.onboardingHeadingNavy,
+                                  fontSize: 19.sp,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                            AppSpacing.horizontalSm,
+                            Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 8.w,
+                                vertical: 2.h,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.homeDemoBadgeBg,
+                                borderRadius: BorderRadius.circular(12.r),
+                              ),
+                              child: Text(
+                                l10n.demoBadge,
+                                style: TextStyle(
+                                  color: AppColors.primary,
+                                  fontSize: 11.sp,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      AppSpacing.verticalSm,
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        padding: EdgeInsets.symmetric(horizontal: 16.w),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            for (
+                              var i = 0;
+                              i < state.popularBuses.length;
+                              i++
+                            ) ...<Widget>[
+                              if (i > 0) AppSpacing.horizontalMd,
+                              _PopularBusCard(
+                                bus: state.popularBuses[i],
+                                imageAsset:
+                                    AppAssets.popularBusPhotos[i %
+                                        AppAssets.popularBusPhotos.length],
+                                fareFormatted:
+                                    '৳${_formatBdt(state.popularBuses[i].fareMinor, localeCode)}',
+                                departureFormatted: DateFormat(
+                                  'hh:mm a',
+                                  localeCode,
+                                ).format(state.popularBuses[i].departureAt),
+                                seatsText: l10n.seatsAvailable(
+                                  state.popularBuses[i].availableSeats,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                    AppSpacing.verticalXl,
+                  ],
+                ),
+              );
+            },
           ),
         ),
       ),

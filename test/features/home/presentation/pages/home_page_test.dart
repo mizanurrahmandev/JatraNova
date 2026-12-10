@@ -9,6 +9,8 @@ import 'package:jatra_nova/core/route/route_config.dart';
 import 'package:jatra_nova/core/utils/preferences_service.dart';
 import 'package:jatra_nova/core/utils/session_bloc.dart';
 import 'package:jatra_nova/core/utils/session_event.dart';
+import 'package:jatra_nova/core/widgets/app_bottom_nav_bar.dart';
+import 'package:jatra_nova/core/widgets/main_shell_page.dart';
 import 'package:jatra_nova/features/authentication/presentation/pages/login_page.dart';
 import 'package:jatra_nova/features/home/presentation/pages/home_page.dart';
 import 'package:jatra_nova/features/onboarding/presentation/pages/splash_page.dart';
@@ -76,7 +78,7 @@ void main() {
   }
 
   testWidgets(
-    'HomePage renders guest greeting, search card, popular routes, popular buses with seats, feature cards, and 4-tab bottom nav in English',
+    'HomePage renders guest greeting, search card, popular routes, popular buses with seats, and feature cards under MainShellPage in English',
     (WidgetTester tester) async {
       await pumpToHomePage(tester);
 
@@ -119,7 +121,16 @@ void main() {
       );
 
       expect(find.byKey(const Key('home_profile_avatar_button')), findsNothing);
-      final bottomNavFinder = find.byKey(const Key('home_bottom_nav'));
+      expect(find.byType(MainShellPage), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(HomePage),
+          matching: find.byType(AppBottomNavBar),
+        ),
+        findsNothing,
+      );
+      expect(find.byKey(const Key('home_bottom_nav')), findsNothing);
+      final bottomNavFinder = find.byKey(const Key('app_bottom_nav'));
       expect(bottomNavFinder, findsOneWidget);
       expect(
         tester.widget<NavigationBar>(bottomNavFinder).destinations.length,
@@ -147,6 +158,15 @@ void main() {
     expect(find.text('জনপ্রিয় রুট'), findsOneWidget);
     expect(find.text('জনপ্রিয় বাস'), findsOneWidget);
     expect(find.text('ডেমো'), findsOneWidget);
+    expect(find.byType(MainShellPage), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(HomePage),
+        matching: find.byType(AppBottomNavBar),
+      ),
+      findsNothing,
+    );
+    expect(find.byKey(const Key('app_bottom_nav')), findsOneWidget);
     expect(find.text('হোম'), findsOneWidget);
     expect(find.text('আমার টিকিট'), findsOneWidget);
     expect(find.text('প্রোফাইল'), findsOneWidget);
@@ -181,9 +201,18 @@ void main() {
     expect(find.byType(HomePage), findsOneWidget);
     expect(find.textContaining('Rahim Ahmed!'), findsOneWidget);
     expect(find.byKey(const Key('home_profile_avatar_button')), findsNothing);
+    expect(find.byType(MainShellPage), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(HomePage),
+        matching: find.byType(AppBottomNavBar),
+      ),
+      findsNothing,
+    );
+    expect(find.byKey(const Key('home_bottom_nav')), findsNothing);
     expect(
       tester
-          .widget<NavigationBar>(find.byKey(const Key('home_bottom_nav')))
+          .widget<NavigationBar>(find.byKey(const Key('app_bottom_nav')))
           .destinations
           .length,
       3,
@@ -231,39 +260,35 @@ void main() {
   );
 
   testWidgets(
-    'guest tapping My Tickets or Profile opens public destinations and Search Buses opens SearchResults',
+    'guest tapping My Tickets or Profile opens public destinations via MainShellPage and Search Buses opens SearchResults',
     (WidgetTester tester) async {
       await pumpToHomePage(tester);
 
+      final router = getIt<AppRoute>().router;
       await tester.tap(find.text('My Tickets'));
       await tester.pumpAndSettle();
       expect(
-        getIt<AppRoute>().router.routeInformationProvider.value.uri.path,
+        router.routeInformationProvider.value.uri.path,
         RoutePath.myTickets,
       );
       expect(find.byType(LoginPage), findsNothing);
 
-      getIt<AppRoute>().router.go(RoutePath.guestHome);
-      await tester.pump();
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)),
-      );
-      await tester.pumpAndSettle();
       await tester.tap(find.text('Profile'));
       await tester.pumpAndSettle();
-      expect(
-        getIt<AppRoute>().router.routeInformationProvider.value.uri.path,
-        RoutePath.profile,
-      );
+      expect(router.routeInformationProvider.value.uri.path, RoutePath.profile);
       expect(find.byKey(const Key('profile_login_button')), findsOneWidget);
       expect(find.byType(LoginPage), findsNothing);
 
-      getIt<AppRoute>().router.go(RoutePath.guestHome);
+      await tester.tap(find.text('Home'));
       await tester.pump();
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 100)),
       );
       await tester.pumpAndSettle();
+      expect(
+        router.routeInformationProvider.value.uri.path,
+        RoutePath.guestHome,
+      );
       await tester.tap(find.byKey(const Key('home_search_button')));
       await tester.pump();
       await tester.runAsync(
@@ -271,7 +296,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(
-        getIt<AppRoute>().router.routeInformationProvider.value.uri.path,
+        router.routeInformationProvider.value.uri.path,
         RoutePath.searchResults,
       );
     },

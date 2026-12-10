@@ -9,6 +9,7 @@ import 'package:jatra_nova/core/constants/app_spacing.dart';
 import 'package:jatra_nova/core/localization/locale_bloc.dart';
 import 'package:jatra_nova/core/route/route_config.dart';
 import 'package:jatra_nova/core/theme/app_colors.dart';
+import 'package:jatra_nova/core/utils/session_bloc.dart';
 import 'package:jatra_nova/features/home/domain/entities/home_entities.dart';
 import 'package:jatra_nova/features/search/domain/entities/passenger_breakdown.dart';
 import 'package:jatra_nova/features/search/domain/entities/search_criteria.dart';
@@ -105,7 +106,8 @@ class _SearchBusesView extends StatelessWidget {
     if (router != null && router.canPop()) {
       router.pop();
     } else if (router != null) {
-      router.go(RoutePath.guestHome);
+      final isAuthenticated = context.read<SessionBloc>().state.isAuthenticated;
+      router.go(isAuthenticated ? RoutePath.home : RoutePath.guestHome);
     } else {
       Navigator.maybeOf(context)?.maybePop();
     }

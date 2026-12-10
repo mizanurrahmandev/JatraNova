@@ -74,7 +74,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Profile'));
+    getIt<AppRoute>().router.go(RoutePath.profile);
     await tester.pump();
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 200)),
@@ -227,9 +227,9 @@ void main() {
         );
 
         // Navigate away to My Tickets and back to ProfilePage: data stays updated from SQLite
-        await tester.tap(find.text('My Tickets'));
+        getIt<AppRoute>().router.go(RoutePath.myTickets);
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Profile'));
+        getIt<AppRoute>().router.go(RoutePath.profile);
         await tester.pump();
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 200)),

@@ -13,7 +13,6 @@ import 'package:jatra_nova/core/theme/theme_bloc.dart';
 import 'package:jatra_nova/core/utils/session_bloc.dart';
 import 'package:jatra_nova/core/utils/session_event.dart';
 import 'package:jatra_nova/core/utils/session_state.dart';
-import 'package:jatra_nova/core/widgets/app_bottom_nav_bar.dart';
 import 'package:jatra_nova/core/widgets/app_primary_button.dart';
 import 'package:jatra_nova/core/widgets/app_secondary_button.dart';
 import 'package:jatra_nova/core/widgets/confirmation_dialog.dart';
@@ -62,9 +61,17 @@ class _ProfileView extends StatelessWidget {
       icon: Icons.logout_rounded,
     );
     if (confirmed == true && context.mounted) {
+      final sessionBloc = context.read<SessionBloc>();
       context.read<ProfileBloc>().add(const ProfileSessionCleared());
-      context.read<SessionBloc>().add(const SessionCleared());
-      context.go(RoutePath.guestHome);
+      sessionBloc.add(const SessionCleared());
+      if (sessionBloc.state.isAuthenticated) {
+        await sessionBloc.stream.firstWhere(
+          (SessionState state) => !state.isAuthenticated,
+        );
+      }
+      if (context.mounted) {
+        context.go(RoutePath.guestHome);
+      }
     }
   }
 
@@ -75,10 +82,6 @@ class _ProfileView extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     final sessionState = context.watch<SessionBloc>().state;
     final isAuthenticated = sessionState.isAuthenticated;
-    final router = GoRouter.maybeOf(context);
-    final canPop = router != null
-        ? router.canPop()
-        : (Navigator.maybeOf(context)?.canPop() ?? false);
 
     return BlocListener<SessionBloc, SessionState>(
       listenWhen: (SessionState prev, SessionState curr) =>
@@ -90,143 +93,116 @@ class _ProfileView extends StatelessWidget {
           context.read<ProfileBloc>().add(ProfileLoadRequested(state.userId));
         }
       },
-      child: PopScope(
-        canPop: canPop,
-        onPopInvokedWithResult: (bool didPop, Object? result) {
-          if (didPop) {
-            return;
-          }
-          context.go(isAuthenticated ? RoutePath.home : RoutePath.guestHome);
-        },
-        child: Scaffold(
-          bottomNavigationBar: const AppBottomNavBar(
-            selectedIndex: 2,
-            navBarKey: Key('profile_bottom_nav'),
-          ),
-          appBar: AppBar(
-            title: Text(l10n.navProfile),
-            leading: IconButton(
-              key: const Key('profile_back_button'),
-              icon: const Icon(Icons.arrow_back),
-              onPressed: () {
-                if (router != null && router.canPop()) {
-                  router.pop();
-                } else {
-                  context.go(
-                    isAuthenticated ? RoutePath.home : RoutePath.guestHome,
-                  );
-                }
-              },
-            ),
-          ),
-          body: SafeArea(
-            child: Stack(
-              children: <Widget>[
-                if (!isDark)
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    child: IgnorePointer(
-                      child: Opacity(
-                        opacity: 0.35,
-                        child: Image.asset(
-                          AppAssets.profileBackground,
-                          fit: BoxFit.fitWidth,
-                          alignment: Alignment.bottomCenter,
-                        ),
+      child: Scaffold(
+        appBar: AppBar(
+          automaticallyImplyLeading: false,
+          title: Text(l10n.navProfile),
+        ),
+        body: SafeArea(
+          child: Stack(
+            children: <Widget>[
+              if (!isDark)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: IgnorePointer(
+                    child: Opacity(
+                      opacity: 0.35,
+                      child: Image.asset(
+                        AppAssets.profileBackground,
+                        fit: BoxFit.fitWidth,
+                        alignment: Alignment.bottomCenter,
                       ),
                     ),
                   ),
-                BlocBuilder<ProfileBloc, ProfileState>(
-                  builder: (BuildContext context, ProfileState profileState) {
-                    if (isAuthenticated &&
-                        (profileState.status == ProfileStatus.initial ||
-                            profileState.status == ProfileStatus.loading)) {
-                      return const LoadingView();
-                    }
+                ),
+              BlocBuilder<ProfileBloc, ProfileState>(
+                builder: (BuildContext context, ProfileState profileState) {
+                  if (isAuthenticated &&
+                      (profileState.status == ProfileStatus.initial ||
+                          profileState.status == ProfileStatus.loading)) {
+                    return const LoadingView();
+                  }
 
-                    if (isAuthenticated &&
-                        profileState.status == ProfileStatus.failure) {
-                      return SingleChildScrollView(
-                        padding: EdgeInsets.all(AppSpacing.lg.w),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: <Widget>[
-                            ErrorView(
-                              failureType:
-                                  profileState.failureType ??
-                                  FailureType.unknown,
-                              onRetry: () => context.read<ProfileBloc>().add(
-                                ProfileLoadRequested(sessionState.userId),
-                              ),
-                            ),
-                            AppSpacing.verticalLg,
-                            const _AppPreferencesSection(),
-                            AppSpacing.verticalLg,
-                            const _SupportInfoSection(),
-                            AppSpacing.verticalXl,
-                            AppPrimaryButton(
-                              key: const Key('profile_logout_button'),
-                              label: l10n.logout,
-                              leadingIcon: Icons.logout_rounded,
-                              isDestructive: true,
-                              onPressed: () => _confirmLogout(context, l10n),
-                            ),
-                          ],
-                        ),
-                      );
-                    }
-
-                    final loadedUser = profileState.user;
-
+                  if (isAuthenticated &&
+                      profileState.status == ProfileStatus.failure) {
                     return SingleChildScrollView(
-                      padding: EdgeInsets.fromLTRB(
-                        AppSpacing.lg.w,
-                        AppSpacing.md.h,
-                        AppSpacing.lg.w,
-                        AppSpacing.xl.h,
-                      ),
+                      padding: EdgeInsets.all(AppSpacing.lg.w),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: <Widget>[
-                          if (isAuthenticated &&
-                              loadedUser != null) ...<Widget>[
-                            _AuthenticatedProfileHeader(user: loadedUser),
-                            AppSpacing.verticalLg,
-                            _AuthenticatedAccountSection(l10n: l10n),
-                          ] else ...<Widget>[
-                            _GuestProfileHeader(l10n: l10n),
-                            AppSpacing.verticalLg,
-                            _GuestAccountAccessCard(l10n: l10n),
-                          ],
+                          ErrorView(
+                            failureType:
+                                profileState.failureType ?? FailureType.unknown,
+                            onRetry: () => context.read<ProfileBloc>().add(
+                              ProfileLoadRequested(sessionState.userId),
+                            ),
+                          ),
                           AppSpacing.verticalLg,
                           const _AppPreferencesSection(),
-                          if (!isAuthenticated) ...<Widget>[
-                            AppSpacing.verticalLg,
-                            _GuestAccountOnlyFeaturesSection(l10n: l10n),
-                          ],
                           AppSpacing.verticalLg,
                           const _SupportInfoSection(),
-                          if (isAuthenticated) ...<Widget>[
-                            AppSpacing.verticalXl,
-                            AppPrimaryButton(
-                              key: const Key('profile_logout_button'),
-                              label: l10n.logout,
-                              leadingIcon: Icons.logout_rounded,
-                              isDestructive: true,
-                              onPressed: () => _confirmLogout(context, l10n),
-                            ),
-                          ],
                           AppSpacing.verticalXl,
-                          _TaglineFooter(tagline: l10n.appTagline),
+                          AppPrimaryButton(
+                            key: const Key('profile_logout_button'),
+                            label: l10n.logout,
+                            leadingIcon: Icons.logout_rounded,
+                            isDestructive: true,
+                            onPressed: () => _confirmLogout(context, l10n),
+                          ),
                         ],
                       ),
                     );
-                  },
-                ),
-              ],
-            ),
+                  }
+
+                  final loadedUser = profileState.user;
+
+                  return SingleChildScrollView(
+                    padding: EdgeInsets.fromLTRB(
+                      AppSpacing.lg.w,
+                      AppSpacing.md.h,
+                      AppSpacing.lg.w,
+                      AppSpacing.xl.h,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        if (isAuthenticated && loadedUser != null) ...<Widget>[
+                          _AuthenticatedProfileHeader(user: loadedUser),
+                          AppSpacing.verticalLg,
+                          _AuthenticatedAccountSection(l10n: l10n),
+                        ] else ...<Widget>[
+                          _GuestProfileHeader(l10n: l10n),
+                          AppSpacing.verticalLg,
+                          _GuestAccountAccessCard(l10n: l10n),
+                        ],
+                        AppSpacing.verticalLg,
+                        const _AppPreferencesSection(),
+                        if (!isAuthenticated) ...<Widget>[
+                          AppSpacing.verticalLg,
+                          _GuestAccountOnlyFeaturesSection(l10n: l10n),
+                        ],
+                        AppSpacing.verticalLg,
+                        const _SupportInfoSection(),
+                        if (isAuthenticated) ...<Widget>[
+                          AppSpacing.verticalXl,
+                          AppPrimaryButton(
+                            key: const Key('profile_logout_button'),
+                            label: l10n.logout,
+                            leadingIcon: Icons.logout_rounded,
+                            isDestructive: true,
+                            onPressed: () => _confirmLogout(context, l10n),
+                          ),
+                        ],
+                        AppSpacing.verticalXl,
+                        _TaglineFooter(tagline: l10n.appTagline),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ],
           ),
         ),
       ),

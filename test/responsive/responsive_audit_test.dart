@@ -12,6 +12,7 @@ import 'package:jatra_nova/core/route/route_config.dart';
 import 'package:jatra_nova/core/theme/app_theme.dart';
 import 'package:jatra_nova/core/utils/session_bloc.dart';
 import 'package:jatra_nova/core/utils/session_event.dart';
+import 'package:jatra_nova/core/widgets/main_shell_page.dart';
 import 'package:jatra_nova/features/authentication/presentation/pages/forgot_password_page.dart';
 import 'package:jatra_nova/features/authentication/presentation/pages/login_page.dart';
 import 'package:jatra_nova/features/authentication/presentation/pages/register_page.dart';
@@ -222,7 +223,7 @@ void main() {
   );
 
   testWidgets(
-    'Authenticated HomePage Bottom Navigation renders without overflow on Small Phone (320x640) in English and Bangla',
+    'MainShellPage with Authenticated HomePage renders centralized Bottom Navigation without overflow on Small Phone (320x640) in English and Bangla',
     (WidgetTester tester) async {
       getIt<SessionBloc>().add(
         const SessionStarted(userId: 'user_rahim', rememberMe: false),
@@ -233,11 +234,15 @@ void main() {
       for (final locale in const <Locale>[Locale('en'), Locale('bn')]) {
         await pumpScreen(
           tester,
-          child: const HomePage(),
+          child: MainShellPage.preview(
+            body: const HomePage(),
+            selectedIndex: 0,
+            onDestinationSelected: (_) {},
+          ),
           size: const Size(320, 640),
           locale: locale,
         );
-        expect(find.byKey(const Key('home_bottom_nav')), findsOneWidget);
+        expect(find.byKey(const Key('app_bottom_nav')), findsOneWidget);
         expect(tester.takeException(), isNull);
       }
     },

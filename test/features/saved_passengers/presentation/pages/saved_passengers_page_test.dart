@@ -12,6 +12,7 @@ import 'package:jatra_nova/core/di/injection.dart';
 import 'package:jatra_nova/core/error/failure.dart';
 import 'package:jatra_nova/core/localization/locale_bloc.dart';
 import 'package:jatra_nova/core/localization/locale_event.dart';
+import 'package:jatra_nova/core/route/route_config.dart';
 import 'package:jatra_nova/core/theme/app_theme.dart';
 import 'package:jatra_nova/core/theme/theme_bloc.dart';
 import 'package:jatra_nova/core/theme/theme_event.dart';
@@ -127,7 +128,7 @@ void main() {
     );
     await settleShort(tester);
 
-    await tester.tap(find.text('Profile'));
+    getIt<AppRoute>().router.go(RoutePath.profile);
     await tester.pump();
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 200)),

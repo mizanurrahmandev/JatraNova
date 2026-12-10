@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:jatra_nova/app.dart';
 import 'package:jatra_nova/core/database/app_database.dart';
 import 'package:jatra_nova/core/di/injection.dart';
@@ -10,12 +11,16 @@ import 'package:jatra_nova/core/utils/app_exit_handler.dart';
 import 'package:jatra_nova/core/utils/preferences_service.dart';
 import 'package:jatra_nova/core/utils/session_bloc.dart';
 import 'package:jatra_nova/core/utils/session_event.dart';
+import 'package:jatra_nova/core/widgets/app_bottom_nav_bar.dart';
+import 'package:jatra_nova/core/widgets/main_shell_page.dart';
 import 'package:jatra_nova/features/authentication/presentation/pages/login_page.dart';
 import 'package:jatra_nova/features/authentication/presentation/pages/register_page.dart';
 import 'package:jatra_nova/features/authentication/presentation/pages/welcome_page.dart';
 import 'package:jatra_nova/features/home/presentation/pages/home_page.dart';
 import 'package:jatra_nova/features/onboarding/presentation/pages/language_selection_page.dart';
+import 'package:jatra_nova/features/search/presentation/pages/search_buses_page.dart';
 import 'package:jatra_nova/features/settings/presentation/pages/profile_page.dart';
+import 'package:jatra_nova/features/tickets/presentation/pages/my_tickets_page.dart';
 import 'package:jatra_nova/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -686,4 +691,305 @@ void main() {
       expect(find.text(l10n.sessionExpiredNotice), findsNothing);
     },
   );
+
+  group('StatefulShellRoute.indexedStack - Step B Integration', () {
+    testWidgets(
+      'router configures exactly 3 shell branches, hides bottom nav on secondary routes, and preserves branch state across tab switches',
+      (WidgetTester tester) async {
+        await getIt<IPreferencesService>().setOnboardingCompleted(true);
+        await bootPastSplash(tester);
+
+        final router = getIt<AppRoute>().router;
+        final shellRoutes = router.configuration.routes
+            .whereType<StatefulShellRoute>()
+            .toList();
+        expect(shellRoutes.length, 1);
+        expect(shellRoutes.single.branches.length, 3);
+
+        // Tab 0: Guest Home renders inside MainShellPage with AppBottomNavBar
+        expect(find.byType(MainShellPage), findsOneWidget);
+        expect(find.byType(HomePage), findsOneWidget);
+        expect(find.byKey(const Key('app_bottom_nav')), findsOneWidget);
+        expect(
+          tester
+              .widget<NavigationBar>(find.byKey(const Key('app_bottom_nav')))
+              .selectedIndex,
+          0,
+        );
+
+        // Mutate Home state (swap From/To locations)
+        await tester.tap(find.byKey(const Key('home_swap_button')));
+        await tester.pumpAndSettle();
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('home_from_field')),
+            matching: find.text('Chattogram'),
+          ),
+          findsOneWidget,
+        );
+
+        // Tab 1: My Tickets renders inside MainShellPage & enters text to test state preservation
+        await tester.tap(find.text('My Tickets'));
+        await tester.pumpAndSettle();
+        expect(find.byType(MainShellPage), findsOneWidget);
+        expect(find.byType(MyTicketsPage), findsOneWidget);
+        expect(find.byKey(const Key('app_bottom_nav')), findsOneWidget);
+        expect(
+          tester
+              .widget<NavigationBar>(find.byKey(const Key('app_bottom_nav')))
+              .selectedIndex,
+          1,
+        );
+        await tester.enterText(
+          find.byKey(const Key('my_tickets_ticket_number_field')),
+          'JTN-KEEP-42',
+        );
+        await tester.pump();
+
+        // Tab 2: Profile renders inside MainShellPage
+        await tester.tap(find.text('Profile'));
+        await tester.pumpAndSettle();
+        expect(find.byType(MainShellPage), findsOneWidget);
+        expect(find.byType(ProfilePage), findsOneWidget);
+        expect(find.byKey(const Key('app_bottom_nav')), findsOneWidget);
+        expect(
+          tester
+              .widget<NavigationBar>(find.byKey(const Key('app_bottom_nav')))
+              .selectedIndex,
+          2,
+        );
+
+        // Switch back to My Tickets: entered ticket number is preserved by IndexedStack
+        await tester.tap(find.text('My Tickets'));
+        await tester.pumpAndSettle();
+        final ticketField = tester.widget<TextField>(
+          find.byKey(const Key('my_tickets_ticket_number_field')),
+        );
+        expect(ticketField.controller?.text, 'JTN-KEEP-42');
+
+        // Switch back to Home: swapped locations are preserved by IndexedStack
+        await tester.tap(find.text('Home'));
+        await tester.pumpAndSettle();
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('home_from_field')),
+            matching: find.text('Chattogram'),
+          ),
+          findsOneWidget,
+        );
+
+        // Secondary routes sit above MainShellPage and hide AppBottomNavBar
+        for (final path in const <String>[
+          RoutePath.login,
+          RoutePath.register,
+          RoutePath.forgotPassword,
+          RoutePath.search,
+          RoutePath.searchResults,
+          RoutePath.busDetails,
+          RoutePath.connectionDetails,
+          RoutePath.seatSelection,
+        ]) {
+          router.push(path);
+          await tester.pumpAndSettle();
+          expect(
+            find.byType(AppBottomNavBar),
+            findsNothing,
+            reason: 'Bottom nav must be hidden on secondary route $path',
+          );
+          await tester.binding.handlePopRoute();
+          await tester.pumpAndSettle();
+          expect(find.byKey(const Key('app_bottom_nav')), findsOneWidget);
+        }
+      },
+    );
+
+    testWidgets(
+      'centralized Android Back switches My Tickets & Profile to Home without exiting, and exits at Home root',
+      (WidgetTester tester) async {
+        final fakeExitHandler = _FakeAppExitHandler();
+        if (getIt.isRegistered<IAppExitHandler>()) {
+          getIt.unregister<IAppExitHandler>();
+        }
+        getIt.registerSingleton<IAppExitHandler>(fakeExitHandler);
+
+        await getIt<IPreferencesService>().setOnboardingCompleted(true);
+        await bootPastSplash(tester);
+
+        final router = getIt<AppRoute>().router;
+        expect(
+          router.routeInformationProvider.value.uri.path,
+          RoutePath.guestHome,
+        );
+
+        // Back from My Tickets -> switches to Home (does not exit)
+        await tester.tap(find.text('My Tickets'));
+        await tester.pumpAndSettle();
+        expect(
+          router.routeInformationProvider.value.uri.path,
+          RoutePath.myTickets,
+        );
+
+        await tester.binding.handlePopRoute();
+        await tester.pump();
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 250)),
+        );
+        await tester.pumpAndSettle();
+        expect(fakeExitHandler.exitCallCount, 0);
+        expect(
+          router.routeInformationProvider.value.uri.path,
+          RoutePath.guestHome,
+        );
+        expect(
+          tester
+              .widget<NavigationBar>(find.byKey(const Key('app_bottom_nav')))
+              .selectedIndex,
+          0,
+        );
+
+        // Back from Profile -> switches to Home (does not exit)
+        await tester.tap(find.text('Profile'));
+        await tester.pumpAndSettle();
+        expect(
+          router.routeInformationProvider.value.uri.path,
+          RoutePath.profile,
+        );
+
+        await tester.binding.handlePopRoute();
+        await tester.pump();
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 250)),
+        );
+        await tester.pumpAndSettle();
+        expect(fakeExitHandler.exitCallCount, 0);
+        expect(
+          router.routeInformationProvider.value.uri.path,
+          RoutePath.guestHome,
+        );
+
+        // Back from Home root -> invokes IAppExitHandler.exitApp()
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(fakeExitHandler.exitCallCount, 1);
+      },
+    );
+
+    testWidgets(
+      'authenticated user normalizes /guest-home to /home, login lands on /home, and SearchBusesPage fallback respects auth',
+      (WidgetTester tester) async {
+        await getIt<IPreferencesService>().setOnboardingCompleted(true);
+        await bootPastSplash(tester);
+
+        final router = getIt<AppRoute>().router;
+
+        // Guest SearchBusesPage fallback -> /guest-home
+        router.go(RoutePath.search);
+        await tester.pumpAndSettle();
+        expect(find.byType(SearchBusesPage), findsOneWidget);
+        expect(find.byType(AppBottomNavBar), findsNothing);
+        await tester.tap(find.byKey(const Key('search_buses_back_button')));
+        await tester.pump();
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 250)),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          router.routeInformationProvider.value.uri.path,
+          RoutePath.guestHome,
+        );
+
+        // Login from Profile -> lands on /home with Home branch active
+        await tester.tap(find.text('Profile'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('profile_login_button')));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const Key('login_email_field')),
+          'rahim@jatranova.demo',
+        );
+        await tester.enterText(
+          find.byKey(const Key('login_password_field')),
+          'Demo@1234',
+        );
+        await tester.ensureVisible(
+          find.byKey(const Key('login_submit_button')),
+        );
+        await tester.tap(find.byKey(const Key('login_submit_button')));
+        await tester.pump();
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 300)),
+        );
+        await tester.pump();
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 300)),
+        );
+        await tester.pump();
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 300)),
+        );
+        await tester.pumpAndSettle();
+
+        expect(router.routeInformationProvider.value.uri.path, RoutePath.home);
+        expect(
+          tester
+              .widget<NavigationBar>(find.byKey(const Key('app_bottom_nav')))
+              .selectedIndex,
+          0,
+        );
+
+        // Authenticated user hitting /guest-home normalizes to /home
+        router.go(RoutePath.guestHome);
+        await tester.pumpAndSettle();
+        expect(router.routeInformationProvider.value.uri.path, RoutePath.home);
+
+        // Authenticated SearchBusesPage fallback -> /home
+        router.go(RoutePath.search);
+        await tester.pumpAndSettle();
+        expect(find.byType(SearchBusesPage), findsOneWidget);
+        await tester.tap(find.byKey(const Key('search_buses_back_button')));
+        await tester.pump();
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 250)),
+        );
+        await tester.pumpAndSettle();
+        expect(router.routeInformationProvider.value.uri.path, RoutePath.home);
+      },
+    );
+
+    testWidgets(
+      'Home shortcut cards push above MainShellPage and Android Back returns to Home',
+      (WidgetTester tester) async {
+        final fakeExitHandler = _FakeAppExitHandler();
+        if (getIt.isRegistered<IAppExitHandler>()) {
+          getIt.unregister<IAppExitHandler>();
+        }
+        getIt.registerSingleton<IAppExitHandler>(fakeExitHandler);
+
+        await getIt<IPreferencesService>().setOnboardingCompleted(true);
+        await bootPastSplash(tester);
+
+        final router = getIt<AppRoute>().router;
+
+        for (final cardKey in const <Key>[
+          Key('home_connecting_journey_card'),
+          Key('home_ticket_exchange_card'),
+        ]) {
+          await tester.ensureVisible(find.byKey(cardKey));
+          await tester.tap(find.byKey(cardKey));
+          await tester.pumpAndSettle();
+          expect(find.byType(AppBottomNavBar), findsNothing);
+
+          await tester.binding.handlePopRoute();
+          await tester.pumpAndSettle();
+          expect(fakeExitHandler.exitCallCount, 0);
+          expect(find.byType(HomePage), findsOneWidget);
+          expect(find.byKey(const Key('app_bottom_nav')), findsOneWidget);
+          expect(
+            router.routeInformationProvider.value.uri.path,
+            RoutePath.guestHome,
+          );
+        }
+      },
+    );
+  });
 }

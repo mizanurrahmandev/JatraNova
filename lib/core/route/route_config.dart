@@ -6,6 +6,7 @@ import 'package:injectable/injectable.dart';
 import 'package:jatra_nova/core/constants/app_spacing.dart';
 import 'package:jatra_nova/core/utils/session_bloc.dart';
 import 'package:jatra_nova/core/utils/session_state.dart';
+import 'package:jatra_nova/core/widgets/main_shell_page.dart';
 import 'package:jatra_nova/features/authentication/presentation/pages/forgot_password_page.dart';
 import 'package:jatra_nova/features/authentication/presentation/pages/login_page.dart';
 import 'package:jatra_nova/features/authentication/presentation/pages/register_page.dart';
@@ -38,14 +39,16 @@ import 'package:jatra_nova/l10n/app_localizations.dart';
 
 /// Foundation route configuration using `go_router`.
 ///
-/// Splash Screen and Onboarding Screens 1–3 are implemented; remaining
-/// destinations remain isolated placeholder routes until requested.
+/// Hosts the 3 primary tabs (Home, My Tickets, Profile) inside
+/// [StatefulShellRoute.indexedStack] owned by [MainShellPage], while secondary
+/// flows render above the shell on [_rootNavigatorKey].
 @singleton
 class AppRoute {
   AppRoute(this._sessionBloc)
     : _refreshListenable = _BlocRefreshListenable(_sessionBloc.stream) {
     GoRouter.optionURLReflectsImperativeAPIs = true;
     router = GoRouter(
+      navigatorKey: _rootNavigatorKey,
       initialLocation: RoutePath.splash,
       refreshListenable: _refreshListenable,
       redirect: (BuildContext context, GoRouterState state) {
@@ -61,42 +64,102 @@ class AppRoute {
           return RoutePath.login;
         }
 
+        if (sessionState.isAuthenticated && location == RoutePath.guestHome) {
+          return RoutePath.home;
+        }
+
         return null;
       },
       routes: <RouteBase>[
-        GoRoute(path: RoutePath.splash, builder: (_, _) => const SplashPage()),
         GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
+          path: RoutePath.splash,
+          builder: (_, _) => const SplashPage(),
+        ),
+        GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
           path: RoutePath.onboarding,
           builder: (_, _) => const OnboardingPage(),
         ),
         GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
           path: RoutePath.onboardingStep2,
           builder: (_, _) => const OnboardingPage(initialPage: 1),
         ),
         GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
           path: RoutePath.onboardingStep3,
           builder: (_, _) => const OnboardingPage(initialPage: 2),
         ),
         GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
           path: RoutePath.languageSelection,
           builder: (_, _) => const LanguageSelectionPage(),
         ),
         GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
           path: RoutePath.welcome,
           builder: (_, _) => const WelcomePage(),
         ),
-        GoRoute(path: RoutePath.login, builder: (_, _) => const LoginPage()),
         GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
+          path: RoutePath.login,
+          builder: (_, _) => const LoginPage(),
+        ),
+        GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
           path: RoutePath.forgotPassword,
           builder: (_, _) => const ForgotPasswordPage(),
         ),
         GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
           path: RoutePath.register,
           builder: (_, _) => const RegisterPage(),
         ),
-        GoRoute(path: RoutePath.guestHome, builder: (_, _) => const HomePage()),
-        GoRoute(path: RoutePath.home, builder: (_, _) => const HomePage()),
+        StatefulShellRoute.indexedStack(
+          parentNavigatorKey: _rootNavigatorKey,
+          builder:
+              (
+                BuildContext context,
+                GoRouterState state,
+                StatefulNavigationShell navigationShell,
+              ) => MainShellPage(navigationShell: navigationShell),
+          branches: <StatefulShellBranch>[
+            StatefulShellBranch(
+              initialLocation: RoutePath.guestHome,
+              routes: <RouteBase>[
+                GoRoute(
+                  path: RoutePath.guestHome,
+                  builder: (_, _) => const HomePage(),
+                ),
+                GoRoute(
+                  path: RoutePath.home,
+                  builder: (_, _) => const HomePage(),
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              initialLocation: RoutePath.myTickets,
+              routes: <RouteBase>[
+                GoRoute(
+                  path: RoutePath.myTickets,
+                  builder: (BuildContext context, _) => const MyTicketsPage(),
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              initialLocation: RoutePath.profile,
+              routes: <RouteBase>[
+                GoRoute(
+                  path: RoutePath.profile,
+                  builder: (BuildContext context, _) => const ProfilePage(),
+                ),
+              ],
+            ),
+          ],
+        ),
         GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
           path: RoutePath.search,
           builder: (_, GoRouterState state) => SearchBusesPage(
             initialCriteria: state.extra is SearchCriteria
@@ -105,6 +168,7 @@ class AppRoute {
           ),
         ),
         GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
           path: RoutePath.selectLocation,
           builder: (_, GoRouterState state) => SelectLocationPage(
             args: state.extra is SelectLocationArgs
@@ -113,6 +177,7 @@ class AppRoute {
           ),
         ),
         GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
           path: RoutePath.selectDate,
           builder: (_, GoRouterState state) => SelectDatePage(
             initialDate: state.extra is DateTime
@@ -121,6 +186,7 @@ class AppRoute {
           ),
         ),
         GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
           path: RoutePath.passengers,
           builder: (_, GoRouterState state) => PassengersPage(
             initialBreakdown: state.extra is PassengerBreakdown
@@ -129,6 +195,7 @@ class AppRoute {
           ),
         ),
         GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
           path: RoutePath.searchResults,
           builder: (BuildContext context, GoRouterState state) {
             if (state.extra is SearchCriteria) {
@@ -144,6 +211,7 @@ class AppRoute {
           },
         ),
         GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
           path: RoutePath.searchFilter,
           builder: (_, GoRouterState state) => FilterSortPage(
             args: state.extra is SearchFilterArgs
@@ -152,6 +220,7 @@ class AppRoute {
           ),
         ),
         GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
           path: RoutePath.busDetails,
           builder: (BuildContext context, GoRouterState state) {
             if (state.extra is BusDetailsArgs) {
@@ -163,6 +232,7 @@ class AppRoute {
           },
         ),
         GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
           path: RoutePath.connectionDetails,
           builder: (BuildContext context, GoRouterState state) {
             if (state.extra is ConnectionDetailsArgs) {
@@ -176,6 +246,7 @@ class AppRoute {
           },
         ),
         GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
           path: RoutePath.seatSelection,
           builder: (BuildContext context, GoRouterState state) {
             if (state.extra is SeatSelectionArgs) {
@@ -187,30 +258,27 @@ class AppRoute {
           },
         ),
         GoRoute(
-          path: RoutePath.myTickets,
-          builder: (BuildContext context, _) => const MyTicketsPage(),
-        ),
-        GoRoute(
-          path: RoutePath.profile,
-          builder: (BuildContext context, _) => const ProfilePage(),
-        ),
-        GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
           path: RoutePath.editProfile,
           builder: (BuildContext context, _) => const EditProfilePage(),
         ),
         GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
           path: RoutePath.personalInfo,
           builder: (BuildContext context, _) => const PersonalInformationPage(),
         ),
         GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
           path: RoutePath.savedPassengers,
           builder: (BuildContext context, _) => const SavedPassengersPage(),
         ),
         GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
           path: RoutePath.addSavedPassenger,
           builder: (BuildContext context, _) => const AddSavedPassengerPage(),
         ),
         GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
           path: RoutePath.editSavedPassenger,
           builder: (BuildContext context, GoRouterState state) =>
               EditSavedPassengerPage(
@@ -220,54 +288,63 @@ class AppRoute {
               ),
         ),
         GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
           path: RoutePath.myBookings,
           builder: (BuildContext context, _) => _TemporaryDestinationPage(
             title: AppLocalizations.of(context)!.myBookingsTitle,
           ),
         ),
         GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
           path: RoutePath.notificationPreferences,
           builder: (BuildContext context, _) => _TemporaryDestinationPage(
             title: AppLocalizations.of(context)!.notificationPreferencesTitle,
           ),
         ),
         GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
           path: RoutePath.accountManagement,
           builder: (BuildContext context, _) => _TemporaryDestinationPage(
             title: AppLocalizations.of(context)!.accountManagementTitle,
           ),
         ),
         GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
           path: RoutePath.helpSupport,
           builder: (BuildContext context, _) => _TemporaryDestinationPage(
             title: AppLocalizations.of(context)!.helpAndSupportTitle,
           ),
         ),
         GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
           path: RoutePath.about,
           builder: (BuildContext context, _) => _TemporaryDestinationPage(
             title: AppLocalizations.of(context)!.aboutJatraNovaTitle,
           ),
         ),
         GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
           path: RoutePath.privacyPolicy,
           builder: (BuildContext context, _) => _TemporaryDestinationPage(
             title: AppLocalizations.of(context)!.privacyPolicyTitle,
           ),
         ),
         GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
           path: RoutePath.termsConditions,
           builder: (BuildContext context, _) => _TemporaryDestinationPage(
             title: AppLocalizations.of(context)!.termsAndConditions,
           ),
         ),
         GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
           path: RoutePath.notifications,
           builder: (BuildContext context, _) => _TemporaryDestinationPage(
             title: AppLocalizations.of(context)!.notificationsPlaceholderTitle,
           ),
         ),
         GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
           path: RoutePath.connectingJourney,
           builder: (BuildContext context, _) => _TemporaryDestinationPage(
             title: AppLocalizations.of(
@@ -276,6 +353,7 @@ class AppRoute {
           ),
         ),
         GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
           path: RoutePath.exchange,
           builder: (BuildContext context, _) => _TemporaryDestinationPage(
             title: AppLocalizations.of(context)!.handoverPlaceholderTitle,
@@ -285,6 +363,9 @@ class AppRoute {
     );
   }
 
+  final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(
+    debugLabel: 'root',
+  );
   final SessionBloc _sessionBloc;
   final _BlocRefreshListenable _refreshListenable;
   late final GoRouter router;
