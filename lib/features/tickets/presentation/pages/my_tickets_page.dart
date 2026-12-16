@@ -1,12 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:jatra_nova/core/constants/app_constants.dart';
 import 'package:jatra_nova/core/constants/app_spacing.dart';
 import 'package:jatra_nova/core/di/injection.dart';
+import 'package:jatra_nova/core/localization/bus_type_l10n.dart';
 import 'package:jatra_nova/core/localization/locale_bloc.dart';
+import 'package:jatra_nova/core/localization/locale_state.dart';
+import 'package:jatra_nova/core/route/route_config.dart';
+import 'package:jatra_nova/core/theme/app_text_styles.dart';
 import 'package:jatra_nova/core/utils/session_bloc.dart';
+import 'package:jatra_nova/core/widgets/app_card.dart';
+import 'package:jatra_nova/core/widgets/app_primary_button.dart';
+import 'package:jatra_nova/core/widgets/app_secondary_button.dart';
+import 'package:jatra_nova/core/widgets/app_status_badge.dart';
+import 'package:jatra_nova/features/tickets/domain/entities/e_ticket_entities.dart';
 import 'package:jatra_nova/features/tickets/domain/entities/guest_ticket_entities.dart';
 import 'package:jatra_nova/features/tickets/presentation/bloc/tickets_bloc.dart';
 import 'package:jatra_nova/features/tickets/presentation/bloc/tickets_event.dart';
@@ -97,43 +107,51 @@ class _MyTicketsViewState extends State<_MyTicketsView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     final isAuthenticated = context.watch<SessionBloc>().state.isAuthenticated;
     final localeCode = context.watch<LocaleBloc>().state.locale.languageCode;
 
-    return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        title: Text(l10n.navMyTickets),
-      ),
-      body: SafeArea(
-        child: isAuthenticated
-            ? _AuthenticatedMyTicketsPlaceholder(l10n: l10n, theme: theme)
-            : SingleChildScrollView(
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: EdgeInsets.all(AppSpacing.lg.w),
-                child: BlocBuilder<TicketsBloc, TicketsState>(
-                  builder: (BuildContext context, TicketsState state) {
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[
-                        Text(
-                          l10n.guestTicketLookupTitle,
-                          style: theme.textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
+    return BlocListener<LocaleBloc, LocaleState>(
+      listenWhen: (LocaleState prev, LocaleState curr) =>
+          prev.locale.languageCode != curr.locale.languageCode,
+      listener: (BuildContext context, LocaleState localeState) {
+        final ticketsBloc = context.read<TicketsBloc>();
+        if (ticketsBloc.state.status == TicketsLookupStatus.found) {
+          ticketsBloc.add(
+            GuestTicketLocaleRefreshed(localeState.locale.languageCode),
+          );
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          automaticallyImplyLeading: false,
+          title: Text(l10n.navMyTickets),
+        ),
+        body: SafeArea(
+          child: isAuthenticated
+              ? _AuthenticatedMyTicketsPlaceholder(l10n: l10n, theme: theme)
+              : SingleChildScrollView(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: EdgeInsets.all(AppSpacing.lg.w),
+                  child: BlocBuilder<TicketsBloc, TicketsState>(
+                    builder: (BuildContext context, TicketsState state) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          Text(
+                            l10n.guestTicketLookupTitle,
+                            style: AppTextStyles.headline(context),
                           ),
-                        ),
-                        AppSpacing.verticalXs,
-                        Text(
-                          l10n.guestTicketLookupSubtitle,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
+                          AppSpacing.verticalXs,
+                          Text(
+                            l10n.guestTicketLookupSubtitle,
+                            style: AppTextStyles.bodyMedium(
+                              context,
+                            ).copyWith(color: colorScheme.onSurfaceVariant),
                           ),
-                        ),
-                        AppSpacing.verticalLg,
-                        Card(
-                          child: Padding(
-                            padding: EdgeInsets.all(AppSpacing.lg.w),
+                          AppSpacing.verticalLg,
+                          AppCard(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: <Widget>[
@@ -181,42 +199,43 @@ class _MyTicketsViewState extends State<_MyTicketsView> {
                                 Row(
                                   children: <Widget>[
                                     Expanded(
-                                      child: ElevatedButton(
+                                      child: AppPrimaryButton(
                                         key: const Key(
                                           'my_tickets_lookup_button',
                                         ),
+                                        label: l10n.lookupTicketButton,
                                         onPressed: state.isLoading
                                             ? null
                                             : () => _submitLookup(context),
-                                        child: Text(l10n.lookupTicketButton),
                                       ),
                                     ),
                                     AppSpacing.horizontalSm,
-                                    OutlinedButton(
+                                    AppSecondaryButton(
                                       key: const Key('my_tickets_clear_button'),
+                                      label: l10n.clearLookupButton,
+                                      expand: false,
                                       onPressed: state.isLoading
                                           ? null
                                           : () => _resetLookup(context),
-                                      child: Text(l10n.clearLookupButton),
                                     ),
                                   ],
                                 ),
                               ],
                             ),
                           ),
-                        ),
-                        AppSpacing.verticalLg,
-                        _GuestLookupResultArea(
-                          state: state,
-                          l10n: l10n,
-                          theme: theme,
-                          localeCode: localeCode,
-                        ),
-                      ],
-                    );
-                  },
+                          AppSpacing.verticalLg,
+                          _GuestLookupResultArea(
+                            state: state,
+                            l10n: l10n,
+                            theme: theme,
+                            localeCode: localeCode,
+                          ),
+                        ],
+                      );
+                    },
+                  ),
                 ),
-              ),
+        ),
       ),
     );
   }
@@ -249,17 +268,15 @@ class _AuthenticatedMyTicketsPlaceholder extends StatelessWidget {
             Text(
               l10n.authenticatedMyTicketsTitle,
               textAlign: TextAlign.center,
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+              style: AppTextStyles.headline(context),
             ),
             AppSpacing.verticalSm,
             Text(
               l10n.authenticatedMyTicketsSubtitle,
               textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
+              style: AppTextStyles.bodyMedium(
+                context,
+              ).copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
           ],
         ),
@@ -288,18 +305,22 @@ class _GuestLookupResultArea extends StatelessWidget {
       case TicketsLookupStatus.validationError:
         return const SizedBox.shrink();
       case TicketsLookupStatus.loading:
-        return Card(
+        return AppCard(
           key: const Key('my_tickets_loading_indicator'),
-          child: Padding(
-            padding: EdgeInsets.all(AppSpacing.lg.w),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                const CircularProgressIndicator(),
-                AppSpacing.horizontalMd,
-                Flexible(child: Text(l10n.lookupTicketLoading)),
-              ],
-            ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              CircularProgressIndicator(color: theme.colorScheme.primary),
+              AppSpacing.horizontalMd,
+              Flexible(
+                child: Text(
+                  l10n.lookupTicketLoading,
+                  style: AppTextStyles.bodyMedium(
+                    context,
+                  ).copyWith(color: theme.colorScheme.onSurface),
+                ),
+              ),
+            ],
           ),
         );
       case TicketsLookupStatus.notFound:
@@ -353,24 +374,24 @@ class _NoticeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    final colorScheme = Theme.of(context).colorScheme;
+    return AppCard(
       key: cardKey,
-      child: Padding(
-        padding: EdgeInsets.all(AppSpacing.lg.w),
-        child: Row(
-          children: <Widget>[
-            Icon(icon, color: color),
-            AppSpacing.horizontalMd,
-            Expanded(
-              child: Text(
-                message,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
+      borderColor: color.withValues(alpha: 0.45),
+      child: Row(
+        children: <Widget>[
+          Icon(icon, color: color),
+          AppSpacing.horizontalMd,
+          Expanded(
+            child: Text(
+              message,
+              style: AppTextStyles.bodyMedium(context).copyWith(
+                color: colorScheme.onSurface,
+                fontWeight: FontWeight.w500,
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -424,103 +445,148 @@ class _GuestTicketSummaryCard extends StatelessWidget {
     };
   }
 
+  AppBadgeTone _resolveTicketTone(TicketStatus status) {
+    return switch (status) {
+      TicketStatus.issued => AppBadgeTone.success,
+      TicketStatus.used => AppBadgeTone.info,
+      TicketStatus.partiallyUsed ||
+      TicketStatus.expired => AppBadgeTone.warning,
+      TicketStatus.revokedExchanged ||
+      TicketStatus.cancelled ||
+      TicketStatus.invalidated => AppBadgeTone.error,
+    };
+  }
+
+  AppBadgeTone _resolveLegTone(TicketLegBoardingStatus status) {
+    return switch (status) {
+      TicketLegBoardingStatus.pending => AppBadgeTone.info,
+      TicketLegBoardingStatus.boarded => AppBadgeTone.success,
+      TicketLegBoardingStatus.missed => AppBadgeTone.warning,
+      TicketLegBoardingStatus.cancelled ||
+      TicketLegBoardingStatus.invalidated => AppBadgeTone.error,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
+    final colorScheme = theme.colorScheme;
     final journeyTypeLabel = ticket.bookingType == BookingType.connecting
         ? l10n.filterConnecting
         : l10n.filterDirect;
 
-    return Card(
+    return AppCard(
       key: const Key('my_tickets_result_card'),
-      child: Padding(
-        padding: EdgeInsets.all(AppSpacing.lg.w),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(
-              l10n.ticketSummaryTitle,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            AppSpacing.verticalMd,
-            _SummaryRow(
-              label: l10n.ticketNumberLabel,
-              value: ticket.ticketNumber,
-            ),
-            _SummaryRow(
-              label: l10n.bookingNumberLabel,
-              value: ticket.bookingNumber,
-            ),
-            _SummaryRow(label: l10n.journeyTypeLabel, value: journeyTypeLabel),
-            _SummaryRow(
-              label: l10n.ticketStatusLabel,
-              value: _resolveTicketStatus(ticket.ticketStatus),
-            ),
-            _SummaryRow(
-              label: l10n.passengerNameLabel,
-              value: ticket.holderName,
-            ),
-            _SummaryRow(label: l10n.phoneHint, value: ticket.holderMobile),
-            _SummaryRow(
-              label: l10n.ticketPriceLabel,
-              value: _formatBdt(ticket.originalTicketPriceMinor),
-            ),
-            _SummaryRow(
-              label: l10n.issuedAtLabel,
-              value: _formatDateTime(ticket.issuedAt),
-            ),
-            for (final leg in ticket.legs) ...<Widget>[
-              AppSpacing.verticalMd,
-              const Divider(),
-              AppSpacing.verticalSm,
-              Text(
-                l10n.journeyLegLabel(leg.legOrder),
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  l10n.ticketSummaryTitle,
+                  style: AppTextStyles.cardTitle(context),
                 ),
               ),
-              AppSpacing.verticalXs,
-              Text(
-                '${leg.originName} → ${leg.destinationName}',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              AppSpacing.verticalXs,
-              _SummaryRow(
-                label: leg.operatorName,
-                value: '${leg.busName} (${leg.busType})',
-              ),
-              _SummaryRow(label: l10n.seatLabel, value: leg.seatNumber),
-              _SummaryRow(
-                label: l10n.boardingPointLabel,
-                value: leg.boardingPoint,
-              ),
-              _SummaryRow(
-                label: l10n.dropOffPointLabel,
-                value: leg.dropOffPoint,
-              ),
-              _SummaryRow(
-                label: l10n.departureLabel,
-                value: _formatDateTime(leg.departureAt),
-              ),
-              _SummaryRow(
-                label: l10n.arrivalLabel,
-                value: _formatDateTime(leg.arrivalAt),
-              ),
-              if (leg.transferPoint != null)
-                _SummaryRow(
-                  label: l10n.transferPointLabel,
-                  value: leg.transferPoint!,
-                ),
-              _SummaryRow(
-                label: l10n.ticketStatusLabel,
-                value: _resolveLegStatus(leg.boardingStatus),
+              AppSpacing.horizontalSm,
+              AppStatusBadge(
+                label: _resolveTicketStatus(ticket.ticketStatus),
+                tone: _resolveTicketTone(ticket.ticketStatus),
               ),
             ],
+          ),
+          AppSpacing.verticalMd,
+          _SummaryRow(
+            label: l10n.ticketNumberLabel,
+            value: ticket.ticketNumber,
+          ),
+          _SummaryRow(
+            label: l10n.bookingNumberLabel,
+            value: ticket.bookingNumber,
+          ),
+          _SummaryRow(label: l10n.journeyTypeLabel, value: journeyTypeLabel),
+          _SummaryRow(label: l10n.passengerNameLabel, value: ticket.holderName),
+          _SummaryRow(label: l10n.phoneHint, value: ticket.holderMobile),
+          _SummaryRow(
+            label: l10n.ticketPriceLabel,
+            value: _formatBdt(ticket.originalTicketPriceMinor),
+          ),
+          _SummaryRow(
+            label: l10n.issuedAtLabel,
+            value: _formatDateTime(ticket.issuedAt),
+          ),
+          for (final leg in ticket.legs) ...<Widget>[
+            AppSpacing.verticalMd,
+            const Divider(),
+            AppSpacing.verticalSm,
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text(
+                    l10n.journeyLegLabel(leg.legOrder),
+                    style: AppTextStyles.cardTitle(
+                      context,
+                    ).copyWith(fontSize: 14.sp),
+                  ),
+                ),
+                AppSpacing.horizontalSm,
+                AppStatusBadge(
+                  label: _resolveLegStatus(leg.boardingStatus),
+                  tone: _resolveLegTone(leg.boardingStatus),
+                ),
+              ],
+            ),
+            AppSpacing.verticalXs,
+            Text(
+              '${leg.originName} → ${leg.destinationName}',
+              style: AppTextStyles.bodyLarge(
+                context,
+              ).copyWith(fontSize: 14.sp, color: colorScheme.onSurface),
+            ),
+            AppSpacing.verticalXs,
+            _SummaryRow(
+              label: leg.operatorName,
+              value:
+                  '${leg.busName} (${BusTypeL10n.resolve(l10n, leg.busType)})',
+            ),
+            _SummaryRow(label: l10n.seatLabel, value: leg.seatNumber),
+            _SummaryRow(
+              label: l10n.boardingPointLabel,
+              value: leg.boardingPoint,
+            ),
+            _SummaryRow(label: l10n.dropOffPointLabel, value: leg.dropOffPoint),
+            _SummaryRow(
+              label: l10n.departureLabel,
+              value: _formatDateTime(leg.departureAt),
+            ),
+            _SummaryRow(
+              label: l10n.arrivalLabel,
+              value: _formatDateTime(leg.arrivalAt),
+            ),
+            if (leg.transferPoint != null)
+              _SummaryRow(
+                label: l10n.transferPointLabel,
+                value: leg.transferPoint!,
+              ),
           ],
-        ),
+          if (ticket.ticketStatus != TicketStatus.revokedExchanged) ...<Widget>[
+            AppSpacing.verticalMd,
+            AppPrimaryButton(
+              key: const Key('my_tickets_view_e_ticket_button'),
+              label: l10n.viewETicketButton,
+              leadingIcon: Icons.qr_code_2_rounded,
+              onPressed: () {
+                GoRouter.maybeOf(context)?.push(
+                  RoutePath.eTicket,
+                  extra: ETicketViewerArgs(
+                    ticketNumber: ticket.ticketNumber,
+                    guestMobile: ticket.holderMobile,
+                    bookingNumberHint: ticket.bookingNumber,
+                  ),
+                );
+              },
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -534,7 +600,7 @@ class _SummaryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final colorScheme = Theme.of(context).colorScheme;
     return Padding(
       padding: EdgeInsets.symmetric(vertical: 3.h),
       child: Row(
@@ -544,9 +610,9 @@ class _SummaryRow extends StatelessWidget {
             flex: 2,
             child: Text(
               label,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
+              style: AppTextStyles.bodySmall(
+                context,
+              ).copyWith(color: colorScheme.onSurfaceVariant),
             ),
           ),
           AppSpacing.horizontalSm,
@@ -555,7 +621,8 @@ class _SummaryRow extends StatelessWidget {
             child: Text(
               value,
               textAlign: TextAlign.end,
-              style: theme.textTheme.bodySmall?.copyWith(
+              style: AppTextStyles.bodySmall(context).copyWith(
+                color: colorScheme.onSurface,
                 fontWeight: FontWeight.w600,
               ),
             ),

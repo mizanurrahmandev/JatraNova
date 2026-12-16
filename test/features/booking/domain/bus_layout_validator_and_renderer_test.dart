@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jatra_nova/core/constants/app_constants.dart';
+import 'package:jatra_nova/core/theme/app_colors.dart';
 import 'package:jatra_nova/core/theme/app_theme.dart';
 import 'package:jatra_nova/features/booking/data/services/demo_bus_layout_catalog_impl.dart';
 import 'package:jatra_nova/features/booking/domain/entities/bus_layout.dart';
+import 'package:jatra_nova/features/booking/domain/entities/trip_details_entity.dart';
 import 'package:jatra_nova/features/booking/domain/entities/trip_seat_entity.dart';
 import 'package:jatra_nova/features/booking/domain/validators/bus_layout_validator.dart';
 import 'package:jatra_nova/features/booking/presentation/widgets/seat_layout/bus_layout_renderer.dart';
+import 'package:jatra_nova/features/booking/presentation/widgets/trip_summary_sections.dart';
 import 'package:jatra_nova/l10n/app_localizations.dart';
 
 void main() {
@@ -43,7 +46,7 @@ void main() {
   group('Hybrid Seat Layout Validator & Catalog', () {
     test(
       'validates Grid 2+2, Grid 2+1, Multi-Deck Sleeper, and standalone Position layouts and maps 16 trip seats',
-      () {
+      () async {
         final catalog = DemoBusLayoutCatalogImpl();
         final tripSeats = build16TripSeats();
 
@@ -52,7 +55,7 @@ void main() {
           'ac_business',
           'ac_sleeper',
         ]) {
-          final resolved = catalog.resolveLayoutForCoachType(busType);
+          final resolved = await catalog.resolveLayoutForCoachType(busType);
           expect(resolved.isRight(), isTrue, reason: 'busType=$busType');
           final layout = resolved.getOrElse(() => throw StateError('fail'));
 
@@ -452,6 +455,210 @@ void main() {
           findsOneWidget,
         );
         expect(find.byKey(const Key('seat_tile_trip1_seat_A2')), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'booked and blocked seat tiles and AC pill use high-contrast text colors in light and dark themes',
+      (tester) async {
+        final now = DateTime.now();
+        final deckElements = DemoBusLayoutCatalogImpl
+            .standardGrid2x2DemoLayout
+            .decks
+            .first
+            .elements;
+        final elBooked = deckElements.firstWhere((e) => e.seatCode == 'A1');
+        final elBlocked = deckElements.firstWhere((e) => e.seatCode == 'B1');
+        final bookedSeat = TripSeatEntity(
+          id: 'trip_ac_seat_A1',
+          tripId: 'trip_ac',
+          seatNumber: 'A1',
+          status: SeatAvailabilityStatus.booked,
+        );
+        final blockedSeat = TripSeatEntity(
+          id: 'trip_ac_seat_B1',
+          tripId: 'trip_ac',
+          seatNumber: 'B1',
+          status: SeatAvailabilityStatus.blocked,
+        );
+        final tripDetails = TripDetailsEntity(
+          tripId: 'trip_ac',
+          routeId: 'route_1',
+          operator: const TripOperatorEntity(
+            id: 'op_1',
+            name: 'Green Line',
+            isVerified: true,
+            allowsExchange: true,
+            exchangeCutoffMinutes: 120,
+            cancellationPolicy: CancellationPolicyEntity(
+              gte24HoursPercent: 90,
+              gte6HoursPercent: 50,
+              lt6HoursPercent: 0,
+            ),
+          ),
+          busName: 'Green Line Coach',
+          busType: 'ac_business',
+          origin: const TripStopPointEntity(
+            stopId: 'stop_1',
+            cityCode: 'DAC',
+            cityName: 'Dhaka',
+            terminalPoint: 'Gabtoli',
+          ),
+          destination: const TripStopPointEntity(
+            stopId: 'stop_2',
+            cityCode: 'CTG',
+            cityName: 'Chattogram',
+            terminalPoint: 'Dampara',
+          ),
+          departureAt: now.add(const Duration(hours: 3)),
+          arrivalAt: now.add(const Duration(hours: 9)),
+          facilities: const ['AC'],
+          fareMinor: 120000,
+          totalSeats: 27,
+          availableSeats: 20,
+        );
+
+        Future<void> pumpTiles(ThemeMode mode) async {
+          await tester.pumpWidget(
+            ScreenUtilInit(
+              designSize: const Size(
+                AppConstants.designWidth,
+                AppConstants.designHeight,
+              ),
+              minTextAdapt: true,
+              builder: (_, _) => MaterialApp(
+                theme: AppTheme.light,
+                darkTheme: AppTheme.dark,
+                themeMode: mode,
+                locale: const Locale('en'),
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                home: Scaffold(
+                  body: SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        TripScheduleCard(trip: tripDetails, localeCode: 'en'),
+                        SizedBox(
+                          width: 60,
+                          height: 60,
+                          child: SeatLayoutTileWidget(
+                            element: elBooked,
+                            tripSeat: bookedSeat,
+                            isSelected: false,
+                            onTap: () {},
+                          ),
+                        ),
+                        SizedBox(
+                          width: 60,
+                          height: 60,
+                          child: SeatLayoutTileWidget(
+                            element: elBlocked,
+                            tripSeat: blockedSeat,
+                            isSelected: false,
+                            onTap: () {},
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+        }
+
+        await pumpTiles(ThemeMode.light);
+        final lightAcPill = tester.widget<Text>(find.text('AC Business'));
+        expect(lightAcPill.style?.color, AppColors.lightTextPrimary);
+        final lightBooked = tester.widget<Text>(find.text('A1'));
+        expect(lightBooked.style?.color, AppColors.lightTextPrimary);
+        final lightBlocked = tester.widget<Text>(find.text('B1'));
+        expect(lightBlocked.style?.color, AppColors.lightTextSecondary);
+
+        await pumpTiles(ThemeMode.dark);
+        final darkAcPill = tester.widget<Text>(find.text('AC Business'));
+        expect(darkAcPill.style?.color, AppColors.success);
+        final darkBooked = tester.widget<Text>(find.text('A1'));
+        expect(darkBooked.style?.color, AppColors.darkTextPrimary);
+        final darkBlocked = tester.widget<Text>(find.text('B1'));
+        expect(darkBlocked.style?.color, AppColors.darkTextSecondary);
+      },
+    );
+
+    testWidgets(
+      'TripScheduleCard renders localized farePerSeatWithCapacity cleanly in EN and BN without split parsing',
+      (WidgetTester tester) async {
+        final now = DateTime.now();
+        final trip = TripDetailsEntity(
+          tripId: 'trip_cap',
+          routeId: 'route_cap',
+          operator: const TripOperatorEntity(
+            id: 'op_1',
+            name: 'Demo Express',
+            isVerified: true,
+            allowsExchange: true,
+            exchangeCutoffMinutes: 120,
+            cancellationPolicy: CancellationPolicyEntity(
+              gte24HoursPercent: 90,
+              gte6HoursPercent: 50,
+              lt6HoursPercent: 0,
+            ),
+          ),
+          busName: 'Demo Coach',
+          busType: 'ac_business',
+          origin: const TripStopPointEntity(
+            stopId: 'stop_1',
+            cityCode: 'DAC',
+            cityName: 'Dhaka',
+            terminalPoint: 'Gabtoli',
+          ),
+          destination: const TripStopPointEntity(
+            stopId: 'stop_2',
+            cityCode: 'RJH',
+            cityName: 'Rajshahi',
+            terminalPoint: 'Shiroil',
+          ),
+          departureAt: now.add(const Duration(hours: 2)),
+          arrivalAt: now.add(const Duration(hours: 8)),
+          facilities: const <String>['ac'],
+          fareMinor: 100000,
+          totalSeats: 27,
+          availableSeats: 20,
+        );
+
+        Future<void> pumpCard(Locale locale) async {
+          await tester.pumpWidget(
+            ScreenUtilInit(
+              designSize: const Size(
+                AppConstants.designWidth,
+                AppConstants.designHeight,
+              ),
+              minTextAdapt: true,
+              builder: (_, _) => MaterialApp(
+                theme: AppTheme.light,
+                locale: locale,
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                home: Scaffold(
+                  body: SingleChildScrollView(
+                    child: TripScheduleCard(
+                      trip: trip,
+                      localeCode: locale.languageCode,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+        }
+
+        await pumpCard(const Locale('en'));
+        expect(find.text('Fare per Seat (27 Seats)'), findsOneWidget);
+
+        await pumpCard(const Locale('bn'));
+        expect(find.text('প্রতি আসনের ভাড়া (27টি আসন)'), findsOneWidget);
       },
     );
   });

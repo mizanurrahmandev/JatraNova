@@ -1101,6 +1101,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get farePerSeatLabel => 'Fare per Seat';
 
   @override
+  String farePerSeatWithCapacity(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Seats',
+      one: '1 Seat',
+    );
+    return 'Fare per Seat ($_temp0)';
+  }
+
+  @override
   String get facilitiesTitle => 'Facilities';
 
   @override
@@ -1295,4 +1306,412 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get acBusinessLabel => 'AC Business';
+
+  @override
+  String get passengerDetailsTitle => 'Passenger Details';
+
+  @override
+  String get passengerSlotPrimaryLabel => 'Passenger 1 (Account Holder)';
+
+  @override
+  String passengerSlotNumberLabel(int index) {
+    return 'Passenger $index';
+  }
+
+  @override
+  String assignedSeatLabel(String seat) {
+    return 'Seat $seat';
+  }
+
+  @override
+  String connectingLegSeatsLabel(String leg1Seat, String leg2Seat) {
+    return 'Leg 1: $leg1Seat • Leg 2: $leg2Seat';
+  }
+
+  @override
+  String get accountHolderReadOnlyHelper =>
+      'Prefilled from your profile (read-only). Update in Edit Profile before booking if needed.';
+
+  @override
+  String get selectSavedPassengerLabel => 'Select Saved Passenger';
+
+  @override
+  String get changeSavedPassengerLabel => 'Change Saved Passenger';
+
+  @override
+  String get duplicateSavedPassengerError =>
+      'Each seat must be assigned to a different saved passenger.';
+
+  @override
+  String get passengerInfoRequiredError =>
+      'Please complete all required passenger details before continuing.';
+
+  @override
+  String get savedPassengerSelectionRequiredError =>
+      'Please select a saved passenger for each additional seat.';
+
+  @override
+  String get authenticatedPassengerMismatchError =>
+      'Passenger 1 details must match your signed-in account profile.';
+
+  @override
+  String get guestSavedPassengerNotAllowedError =>
+      'Guest bookings must use manual passenger details instead of saved profiles.';
+
+  @override
+  String get seatHoldExpiredTitle => 'Seat Hold Expired';
+
+  @override
+  String get selectSeatsAgainButton => 'Select Seats Again';
+
+  @override
+  String get passengerTypeLabel => 'Passenger Type';
+
+  @override
+  String get adultTypeLabel => 'Adult';
+
+  @override
+  String get childTypeLabel => 'Child';
+
+  @override
+  String infantsNoSeatBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Infants (No seat required)',
+      one: '1 Infant (No seat required)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clearSelectionLabel => 'Clear';
+
+  @override
+  String get savedPassengerInUseLabel => 'Already assigned';
+
+  @override
+  String get savedPassengerSnapshotNote =>
+      'Saved snapshot preserved from your booking draft.';
+
+  @override
+  String get seatHoldActiveContinueNotice =>
+      'Your 5-minute seat hold is active. Continue to Passenger Details or release your hold.';
+
+  @override
+  String get continueToPassengerDetailsButton =>
+      'Continue to Passenger Details';
+
+  @override
+  String get passengerInfoDraftRestoredNotice =>
+      'Your previously entered passenger details were restored.';
+
+  @override
+  String get passengerInfoValidatedNotice =>
+      'Passenger details verified. Booking Review will be available in the next step.';
+
+  @override
+  String get unownedSavedPassengerError =>
+      'This saved passenger does not belong to your signed-in account.';
+
+  @override
+  String get guestPassengerHelper =>
+      'Enter passenger details manually for this seat.';
+
+  @override
+  String get selectPassengerRequiredPrompt =>
+      'Choose a saved passenger from your profile for this seat.';
+
+  @override
+  String get bookingReviewTitle => 'Booking Review';
+
+  @override
+  String get fareBreakdownTitle => 'Fare Breakdown';
+
+  @override
+  String get baseFareLabel => 'Base Fare';
+
+  @override
+  String legFareLabel(int order) {
+    return 'Leg $order Fare';
+  }
+
+  @override
+  String seatFareMultiplier(String seatsLabel, String unitFare) {
+    return '$seatsLabel × $unitFare';
+  }
+
+  @override
+  String get totalPayableLabel => 'Total';
+
+  @override
+  String get proceedToPaymentButton => 'Proceed to Payment';
+
+  @override
+  String seatsWithListSummary(String seatsLabel, String seatList) {
+    return '$seatsLabel ($seatList)';
+  }
+
+  @override
+  String get directJourneyBadge => 'Direct Journey';
+
+  @override
+  String get bookingReviewConnectingNotice =>
+      'One Master Booking covers both legs under the same operator with separate seats per leg.';
+
+  @override
+  String get bookingReviewPaymentPendingNotice =>
+      'Booking reviewed. Demo Payment will be available in the next step.';
+
+  @override
+  String get bookingReviewMissingTripDataError =>
+      'Required trip or seat details could not be loaded. Please try again.';
+
+  @override
+  String get bookingReviewInvalidDraftError =>
+      'Booking review data is incomplete or out of sync. Please select your seats again.';
+
+  @override
+  String get demoPaymentTitle => 'Demo Payment';
+
+  @override
+  String get demoPaymentBannerNotice =>
+      'This is a demo payment. No real money will be charged.';
+
+  @override
+  String get paymentMethodTitle => 'Payment Method';
+
+  @override
+  String get paymentMethodMobileBanking => 'Mobile Banking (Demo)';
+
+  @override
+  String get paymentMethodMobileBankingSubtitle =>
+      'Simulated local mobile wallet payment';
+
+  @override
+  String get paymentMethodCard => 'Debit / Credit Card (Demo)';
+
+  @override
+  String get paymentMethodCardSubtitle =>
+      'Simulated card checkout without credentials';
+
+  @override
+  String get paymentMethodCashDemo => 'Demo Cash';
+
+  @override
+  String get paymentMethodCashDemoSubtitle =>
+      'Simulated counter/cash payment confirmation';
+
+  @override
+  String get demoOutcomeSelectorTitle => 'Demo Simulation Outcome';
+
+  @override
+  String get demoOutcomeSuccess => 'Success';
+
+  @override
+  String get demoOutcomeFailed => 'Failed';
+
+  @override
+  String get demoOutcomeCancelled => 'Cancelled';
+
+  @override
+  String get paymentSummaryTitle => 'Payment Summary';
+
+  @override
+  String get totalAmountLabel => 'Total Amount';
+
+  @override
+  String get confirmDemoPaymentButton => 'Confirm Demo Payment';
+
+  @override
+  String get cancelPaymentButton => 'Cancel Payment';
+
+  @override
+  String get paymentProcessingTitle => 'Processing';
+
+  @override
+  String get processingYourPaymentTitle => 'Processing Your Payment...';
+
+  @override
+  String get processingYourPaymentSubtitle =>
+      'Please wait while we confirm your booking locally.';
+
+  @override
+  String get processingStepValidatingPayment => 'Validating Demo Payment';
+
+  @override
+  String get processingStepCreatingBooking => 'Creating Booking';
+
+  @override
+  String get processingStepIssuingTickets => 'Issuing Tickets & Confirmation';
+
+  @override
+  String get paymentSuccessfulTitle => 'Payment Successful!';
+
+  @override
+  String get paymentSuccessfulSubtitle =>
+      'Your booking has been confirmed successfully.';
+
+  @override
+  String get bookingIdLabel => 'Booking ID';
+
+  @override
+  String get journeyDetailsTitle => 'Journey Details';
+
+  @override
+  String get issuedTicketNumbersTitle => 'Issued Ticket Numbers';
+
+  @override
+  String get guestLookupHintNotice =>
+      'Save your Ticket Number and Mobile Number to find your ticket anytime in My Tickets.';
+
+  @override
+  String get eTicketViewerPendingNotice =>
+      'Your tickets and encrypted QR tokens are saved. Full E-Ticket QR & PDF viewer will be available in the next step.';
+
+  @override
+  String get goToMyTicketsButton => 'Go to My Tickets';
+
+  @override
+  String get backToHomeButton => 'Back to Home';
+
+  @override
+  String get bookingFailedTitle => 'Booking Failed';
+
+  @override
+  String get paymentFailedTitle => 'Payment Failed!';
+
+  @override
+  String get paymentCancelledTitle => 'Payment Cancelled';
+
+  @override
+  String get paymentFailedSubtitle =>
+      'Your demo payment did not succeed. Please try again.';
+
+  @override
+  String get paymentCancelledSubtitle =>
+      'You cancelled the demo payment. No booking or ticket was confirmed.';
+
+  @override
+  String get paymentFailedDetailBanner =>
+      'Error: Simulated payment failure. Your seat hold remains unchanged if still within the 5-minute window.';
+
+  @override
+  String get paymentCancelledDetailBanner =>
+      'Cancelled: No charges were made and no tickets were issued.';
+
+  @override
+  String get paymentAmountMismatchError =>
+      'Payable amount changed. Please review your booking again.';
+
+  @override
+  String get paymentIdempotencyConflictError =>
+      'This payment request conflicts with an earlier payment attempt.';
+
+  @override
+  String get tryAgainButton => 'Try Again';
+
+  @override
+  String get goToHomeButton => 'Go to Home';
+
+  @override
+  String get demoPaymentInvalidArgsError =>
+      'Payment session data is incomplete. Please return to Seat Selection.';
+
+  @override
+  String get bookingNotificationConfirmedTitle => 'Booking Confirmed';
+
+  @override
+  String bookingNotificationConfirmedBody(Object bookingNumber, num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tickets',
+      one: '1 ticket',
+    );
+    return 'Your demo booking $bookingNumber is confirmed with $_temp0.';
+  }
+
+  @override
+  String get eTicketTitle => 'E-Ticket';
+
+  @override
+  String get viewETicketButton => 'View E-Ticket';
+
+  @override
+  String get showQrToBusStaffNotice =>
+      'Show this QR code to the bus staff during boarding.';
+
+  @override
+  String get haveASafeJourneyBanner => 'Have a Safe Journey with JatraNova!';
+
+  @override
+  String get downloadTicketButton => 'Download Ticket';
+
+  @override
+  String get downloadPdfButton => 'Download PDF';
+
+  @override
+  String get shareTicketTooltip => 'Share Ticket PDF';
+
+  @override
+  String get qrCodeSemanticLabel =>
+      'Boarding QR code for this ticket. Show to bus staff for verification.';
+
+  @override
+  String get qrUnavailableTitle => 'QR Code Unavailable';
+
+  @override
+  String get qrRevokedOrMissingMessage =>
+      'This ticket no longer has an active QR code and cannot be used for boarding.';
+
+  @override
+  String get qrDecryptFailedMessage =>
+      'Unable to decrypt this ticket\'s local QR code on this device. No replacement token was generated.';
+
+  @override
+  String get qrNotEligibleStatusMessage =>
+      'An active boarding QR code is only shown for confirmed, valid issued tickets.';
+
+  @override
+  String get ticketAccessDeniedError =>
+      'You do not have permission to view this ticket.';
+
+  @override
+  String get ticketNotFoundTitle => 'Ticket Not Found';
+
+  @override
+  String get ticketNotFoundSubtitle =>
+      'We could not find a matching ticket record on this device.';
+
+  @override
+  String pdfExportSuccessNotice(String filePath) {
+    return 'E-Ticket PDF saved locally: $filePath';
+  }
+
+  @override
+  String get pdfExportFailedError =>
+      'Could not export E-Ticket PDF locally. Please try again.';
+
+  @override
+  String pdfShareUnavailableNotice(String filePath) {
+    return 'E-Ticket PDF saved to $filePath. OS share sheet is unavailable without share_plus.';
+  }
+
+  @override
+  String get bookingCopiedNotice => 'Booking ID copied to clipboard';
+
+  @override
+  String get copyBookingIdTooltip => 'Copy Booking ID';
+
+  @override
+  String get demoTicketNotice => 'Demo E-Ticket (Local Offline Data)';
+
+  @override
+  String get eTicketPerPassengerNote =>
+      '1 Master E-Ticket per seat-occupying passenger';
+
+  @override
+  String get pdfAsciiFallbackNote =>
+      'Note: Exported PDF uses English ASCII text where Bangla font embedding is unavailable.';
 }

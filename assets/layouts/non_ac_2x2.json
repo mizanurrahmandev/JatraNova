@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "layout_id": "demo_non_ac_2x2",
+  "layout_revision": 1,
+  "version": "1.0.0",
+  "coach_type_key": "non_ac",
+  "operator_id": null,
+  "localized_names": {
+    "en": "Non-AC 2+2 Standard Coach",
+    "bn": "নন-এসি ২+২ স্ট্যান্ডার্ড কোচ"
+  },
+  "renderer_kind": "grid",
+  "metadata": {
+    "demo_only": true,
+    "seat_arrangement": "2+2",
+    "seat_count": 16
+  },
+  "decks": [
+    {
+      "id": "deck_main_2x2",
+      "deck_order": 0,
+      "label_key": "main_deck",
+      "localized_labels": {
+        "en": "Main Deck",
+        "bn": "মূল ডেক"
+      },
+      "render_mode": "grid",
+      "grid_config": {
+        "rows": 5,
+        "columns": 5,
+        "column_weights": [1.0, 1.0, 0.55, 1.0, 1.0],
+        "row_gap": 10.0,
+        "column_gap": 8.0
+      },
+      "elements": [
+        { "id": "el_door", "type": "door", "is_bookable": false, "row": 0, "column": 0 },
+        { "id": "el_empty_0_1", "type": "empty", "is_bookable": false, "row": 0, "column": 1 },
+        { "id": "el_aisle_0", "type": "aisle", "is_bookable": false, "row": 0, "column": 2 },
+        { "id": "el_empty_0_3", "type": "empty", "is_bookable": false, "row": 0, "column": 3 },
+        { "id": "el_driver", "type": "driver", "is_bookable": false, "row": 0, "column": 4 },
+
+        { "id": "s_A1", "type": "seat", "is_bookable": true, "seat_code": "A1", "seat_category": "standard", "row": 1, "column": 0 },
+        { "id": "s_B1", "type": "seat", "is_bookable": true, "seat_code": "B1", "seat_category": "standard", "row": 1, "column": 1 },
+        { "id": "el_aisle_1", "type": "aisle", "is_bookable": false, "row": 1, "column": 2 },
+        { "id": "s_C1", "type": "seat", "is_bookable": true, "seat_code": "C1", "seat_category": "standard", "row": 1, "column": 3 },
+        { "id": "s_D1", "type": "seat", "is_bookable": true, "seat_code": "D1", "seat_category": "standard", "row": 1, "column": 4 },
+
+        { "id": "s_A2", "type": "seat", "is_bookable": true, "seat_code": "A2", "seat_category": "standard", "row": 2, "column": 0 },
+        { "id": "s_B2", "type": "seat", "is_bookable": true, "seat_code": "B2", "seat_category": "standard", "row": 2, "column": 1 },
+        { "id": "el_aisle_2", "type": "aisle", "is_bookable": false, "row": 2, "column": 2 },
+        { "id": "s_C2", "type": "seat", "is_bookable": true, "seat_code": "C2", "seat_category": "standard", "row": 2, "column": 3 },
+        { "id": "s_D2", "type": "seat", "is_bookable": true, "seat_code": "D2", "seat_category": "standard", "row": 2, "column": 4 },
+
+        { "id": "s_A3", "type": "seat", "is_bookable": true, "seat_code": "A3", "seat_category": "standard", "row": 3, "column": 0 },
+        { "id": "s_B3", "type": "seat", "is_bookable": true, "seat_code": "B3", "seat_category": "standard", "row": 3, "column": 1 },
+        { "id": "el_aisle_3", "type": "aisle", "is_bookable": false, "row": 3, "column": 2 },
+        { "id": "s_C3", "type": "seat", "is_bookable": true, "seat_code": "C3", "seat_category": "standard", "row": 3, "column": 3 },
+        { "id": "s_D3", "type": "seat", "is_bookable": true, "seat_code": "D3", "seat_category": "standard", "row": 3, "column": 4 },
+
+        { "id": "s_A4", "type": "seat", "is_bookable": true, "seat_code": "A4", "seat_category": "standard", "row": 4, "column": 0 },
+        { "id": "s_B4", "type": "seat", "is_bookable": true, "seat_code": "B4", "seat_category": "standard", "row": 4, "column": 1 },
+        { "id": "el_aisle_4", "type": "aisle", "is_bookable": false, "row": 4, "column": 2 },
+        { "id": "s_C4", "type": "seat", "is_bookable": true, "seat_code": "C4", "seat_category": "standard", "row": 4, "column": 3 },
+        { "id": "s_D4", "type": "seat", "is_bookable": true, "seat_code": "D4", "seat_category": "standard", "row": 4, "column": 4 }
+      ]
+    }
+  ]
+}

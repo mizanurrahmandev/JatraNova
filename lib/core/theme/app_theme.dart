@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:jatra_nova/core/theme/app_colors.dart';
 import 'package:jatra_nova/core/theme/app_text_styles.dart';
 
@@ -8,6 +9,35 @@ import 'package:jatra_nova/core/theme/app_text_styles.dart';
 /// elevation, no shadow), consistent button and input definitions, and
 /// theme-aware [AppTextStyles] typography across light and dark modes.
 abstract final class AppTheme {
+  /// Edge-to-edge translucent Android/iOS system bars for Light Theme.
+  static const SystemUiOverlayStyle lightSystemUiOverlayStyle =
+      SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.dark,
+        statusBarBrightness: Brightness.light,
+        systemNavigationBarColor: AppColors.lightSurface,
+        systemNavigationBarDividerColor: AppColors.lightDivider,
+        systemNavigationBarIconBrightness: Brightness.dark,
+      );
+
+  /// Edge-to-edge translucent Android/iOS system bars for Dark Theme.
+  static const SystemUiOverlayStyle darkSystemUiOverlayStyle =
+      SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+        systemNavigationBarColor: AppColors.darkSurface,
+        systemNavigationBarDividerColor: AppColors.darkDivider,
+        systemNavigationBarIconBrightness: Brightness.light,
+      );
+
+  /// Resolves the system bar overlay style for [brightness].
+  static SystemUiOverlayStyle systemUiOverlayStyleFor(Brightness brightness) {
+    return brightness == Brightness.dark
+        ? darkSystemUiOverlayStyle
+        : lightSystemUiOverlayStyle;
+  }
+
   static ThemeData get light => _buildTheme(
     brightness: Brightness.light,
     colorScheme: const ColorScheme.light(
@@ -98,10 +128,20 @@ abstract final class AppTheme {
     required Color outlinedButtonForeground,
     required Color navSelectedIndicator,
   }) {
+    final isDark = brightness == Brightness.dark;
     final textTheme = AppTextStyles.textTheme(brightness: brightness);
     final buttonTextStyle =
         textTheme.labelLarge ??
         const TextStyle(fontSize: 15, fontWeight: FontWeight.w600);
+    final systemOverlayStyle = isDark
+        ? darkSystemUiOverlayStyle
+        : lightSystemUiOverlayStyle;
+    final chipSelectedBackground = isDark
+        ? AppColors.darkNavSelectedPill
+        : AppColors.languageCardSelectedFill;
+    final chipSelectedForeground = isDark
+        ? AppColors.darkTextPrimary
+        : AppColors.primary;
 
     return ThemeData(
       useMaterial3: true,
@@ -116,6 +156,7 @@ abstract final class AppTheme {
         scrolledUnderElevation: 0,
         elevation: 0,
         centerTitle: true,
+        systemOverlayStyle: systemOverlayStyle,
         titleTextStyle: TextStyle(
           color: textPrimary,
           fontSize: 18,
@@ -227,6 +268,51 @@ abstract final class AppTheme {
         surfaceTintColor: Colors.transparent,
         indicatorColor: navSelectedIndicator,
         elevation: 0,
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: colorScheme.surfaceContainerHighest,
+        selectedColor: chipSelectedBackground,
+        secondarySelectedColor: chipSelectedBackground,
+        disabledColor: disabledBackground,
+        checkmarkColor: chipSelectedForeground,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        pressElevation: 0,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        labelStyle: textTheme.labelMedium?.copyWith(color: textPrimary),
+        secondaryLabelStyle: textTheme.labelMedium?.copyWith(
+          color: chipSelectedForeground,
+          fontWeight: FontWeight.w600,
+        ),
+        side: BorderSide(color: cardBorder),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: colorScheme.surface,
+        modalBackgroundColor: colorScheme.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        modalElevation: 0,
+        dragHandleColor: textMuted.withValues(alpha: 0.4),
+        dragHandleSize: const Size(40, 4),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: isDark
+            ? AppColors.darkSurfaceSecondary
+            : AppColors.primary,
+        contentTextStyle: textTheme.bodyMedium?.copyWith(
+          color: AppColors.white,
+        ),
+        actionTextColor: AppColors.accent,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(color: isDark ? cardBorder : Colors.transparent),
+        ),
       ),
     );
   }

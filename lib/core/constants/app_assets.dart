@@ -60,4 +60,12 @@ abstract final class AppAssets {
     busPhoto5,
     busPhoto6,
   ];
+
+  // ── Bus Layout JSON Blueprints ───────────────────────────────────────
+
+  static const String layoutNonAc2x2 = 'assets/layouts/non_ac_2x2.json';
+  static const String layoutAcBusiness2x1 =
+      'assets/layouts/ac_business_2x1.json';
+  static const String layoutAcSleeperMultiDeck =
+      'assets/layouts/ac_sleeper_multi_deck.json';
 }

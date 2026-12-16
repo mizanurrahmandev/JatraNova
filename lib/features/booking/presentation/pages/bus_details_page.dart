@@ -202,6 +202,7 @@ class _BusDetailsView extends StatelessWidget {
                               leg1TripId: trip.tripId,
                               requiredSeatCount: seatCount,
                               infantCount: infantCount,
+                              passengerBreakdown: args.criteria.passengers,
                             ),
                           ),
                         ),

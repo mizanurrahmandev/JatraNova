@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 import 'package:jatra_nova/core/error/failure.dart';
@@ -53,15 +54,25 @@ class SeatSelectionBloc extends Bloc<SeatSelectionEvent, SeatSelectionState> {
   final IBookingClock _clock;
 
   Timer? _countdownTimer;
+  int _loadGeneration = 0;
 
   Future<void> _onStarted(
     SeatSelectionStarted event,
     Emitter<SeatSelectionState> emit,
   ) async {
+    final generation = ++_loadGeneration;
     _stopCountdown();
+    final bd = event.passengerBreakdown;
+    final breakdownValid =
+        bd == null ||
+        (bd.isValid &&
+            bd.seatCount == event.requiredSeatCount &&
+            bd.infants == event.infantCount);
+
     if (event.requiredSeatCount < PassengerSeatPolicy.minAdults ||
         event.requiredSeatCount >
             PassengerSeatPolicy.maxSeatOccupyingPassengers ||
+        !breakdownValid ||
         (event.isConnecting &&
             (event.leg2TripId == null || event.leg2TripId!.trim().isEmpty))) {
       emit(
@@ -84,6 +95,7 @@ class SeatSelectionBloc extends Bloc<SeatSelectionEvent, SeatSelectionState> {
         leg2TripId: () => event.leg2TripId,
         requiredSeatCount: event.requiredSeatCount,
         infantCount: event.infantCount,
+        passengerBreakdown: () => event.passengerBreakdown,
         languageCode: event.languageCode,
         fatalFailure: () => null,
         bannerFailure: () => null,
@@ -93,20 +105,22 @@ class SeatSelectionBloc extends Bloc<SeatSelectionEvent, SeatSelectionState> {
     );
 
     if (event.isConnecting) {
-      await _loadConnecting(event, emit);
+      await _loadConnecting(event, emit, generation: generation);
     } else {
-      await _loadDirect(event, emit);
+      await _loadDirect(event, emit, generation: generation);
     }
   }
 
   Future<void> _loadDirect(
     SeatSelectionStarted event,
-    Emitter<SeatSelectionState> emit,
-  ) async {
+    Emitter<SeatSelectionState> emit, {
+    required int generation,
+  }) async {
     final tripResult = await _getTripDetailsUsecase(
       tripId: event.leg1TripId,
       languageCode: event.languageCode,
     );
+    if (generation != _loadGeneration || isClosed) return;
     final TripDetailsEntity? trip = tripResult.fold((_) => null, (t) => t);
     if (trip == null) {
       emit(
@@ -121,6 +135,7 @@ class SeatSelectionBloc extends Bloc<SeatSelectionEvent, SeatSelectionState> {
     final seatMapResult = await _getTripSeatMapUsecase(
       tripId: event.leg1TripId,
     );
+    if (generation != _loadGeneration || isClosed) return;
     final TripSeatMapEntity? seatMap = seatMapResult.fold(
       (_) => null,
       (m) => m,
@@ -135,9 +150,10 @@ class SeatSelectionBloc extends Bloc<SeatSelectionEvent, SeatSelectionState> {
       return;
     }
 
-    final layoutResult = _busLayoutCatalog.resolveLayoutForCoachType(
+    final layoutResult = await _busLayoutCatalog.resolveLayoutForCoachType(
       trip.busType,
     );
+    if (generation != _loadGeneration || isClosed) return;
     final BusLayout? layout = layoutResult.fold((_) => null, (l) => l);
     if (layout == null) {
       emit(
@@ -196,14 +212,16 @@ class SeatSelectionBloc extends Bloc<SeatSelectionEvent, SeatSelectionState> {
 
   Future<void> _loadConnecting(
     SeatSelectionStarted event,
-    Emitter<SeatSelectionState> emit,
-  ) async {
+    Emitter<SeatSelectionState> emit, {
+    required int generation,
+  }) async {
     final leg2Id = event.leg2TripId!;
     final connResult = await _getConnectionDetailsUsecase(
       leg1TripId: event.leg1TripId,
       leg2TripId: leg2Id,
       languageCode: event.languageCode,
     );
+    if (generation != _loadGeneration || isClosed) return;
     final ConnectionDetailsEntity? conn = connResult.fold(
       (_) => null,
       (c) => c,
@@ -219,7 +237,9 @@ class SeatSelectionBloc extends Bloc<SeatSelectionEvent, SeatSelectionState> {
     }
 
     final leg1MapRes = await _getTripSeatMapUsecase(tripId: event.leg1TripId);
+    if (generation != _loadGeneration || isClosed) return;
     final leg2MapRes = await _getTripSeatMapUsecase(tripId: leg2Id);
+    if (generation != _loadGeneration || isClosed) return;
     final TripSeatMapEntity? leg1Map = leg1MapRes.fold((_) => null, (m) => m);
     final TripSeatMapEntity? leg2Map = leg2MapRes.fold((_) => null, (m) => m);
     if (leg1Map == null || leg2Map == null) {
@@ -234,12 +254,15 @@ class SeatSelectionBloc extends Bloc<SeatSelectionEvent, SeatSelectionState> {
       return;
     }
 
-    final leg1LayoutRes = _busLayoutCatalog.resolveLayoutForCoachType(
-      conn.leg1.busType,
+    final layoutResults = await Future.wait<Either<Failure, BusLayout>>(
+      <Future<Either<Failure, BusLayout>>>[
+        _busLayoutCatalog.resolveLayoutForCoachType(conn.leg1.busType),
+        _busLayoutCatalog.resolveLayoutForCoachType(conn.leg2.busType),
+      ],
     );
-    final leg2LayoutRes = _busLayoutCatalog.resolveLayoutForCoachType(
-      conn.leg2.busType,
-    );
+    if (generation != _loadGeneration || isClosed) return;
+    final leg1LayoutRes = layoutResults[0];
+    final leg2LayoutRes = layoutResults[1];
     final BusLayout? leg1Layout = leg1LayoutRes.fold((_) => null, (l) => l);
     final BusLayout? leg2Layout = leg2LayoutRes.fold((_) => null, (l) => l);
     if (leg1Layout == null || leg2Layout == null) {
@@ -722,7 +745,9 @@ class SeatSelectionBloc extends Bloc<SeatSelectionEvent, SeatSelectionState> {
     required Emitter<SeatSelectionState> emit,
     required bool pruneUnavailableSelections,
   }) async {
+    final generation = _loadGeneration;
     final leg1MapRes = await _getTripSeatMapUsecase(tripId: state.leg1TripId);
+    if (generation != _loadGeneration || isClosed) return;
     final TripSeatMapEntity? leg1Map = leg1MapRes.fold((_) => null, (m) => m);
     if (leg1Map == null) {
       emit(

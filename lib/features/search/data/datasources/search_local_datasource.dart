@@ -1,5 +1,6 @@
 import 'package:injectable/injectable.dart';
 import 'package:jatra_nova/core/database/db_tables.dart';
+import 'package:jatra_nova/features/booking/domain/services/i_booking_clock.dart';
 import 'package:sqflite/sqflite.dart';
 
 abstract class ISearchLocalDataSource {
@@ -24,9 +25,13 @@ abstract class ISearchLocalDataSource {
 
 @Injectable(as: ISearchLocalDataSource)
 class SearchLocalDataSourceImpl implements ISearchLocalDataSource {
-  SearchLocalDataSourceImpl(this._database);
+  SearchLocalDataSourceImpl(this._database, [this._clock]);
 
   final Database _database;
+  final IBookingClock? _clock;
+
+  int _nowUtcMs() =>
+      _clock?.nowUtcMs() ?? DateTime.now().toUtc().millisecondsSinceEpoch;
 
   @override
   Future<List<Map<String, Object?>>> fetchStops() {
@@ -44,7 +49,7 @@ class SearchLocalDataSourceImpl implements ISearchLocalDataSource {
     required int dayEndUtcMs,
     required int requiredSeats,
   }) async {
-    final nowUtcMs = DateTime.now().toUtc().millisecondsSinceEpoch;
+    final nowUtcMs = _nowUtcMs();
     final minDepartureMs = dayStartUtcMs > nowUtcMs ? dayStartUtcMs : nowUtcMs;
 
     return _database.rawQuery(
@@ -110,7 +115,7 @@ class SearchLocalDataSourceImpl implements ISearchLocalDataSource {
     required int dayEndUtcMs,
     required int requiredSeats,
   }) async {
-    final nowUtcMs = DateTime.now().toUtc().millisecondsSinceEpoch;
+    final nowUtcMs = _nowUtcMs();
     final minDepartureMs = dayStartUtcMs > nowUtcMs ? dayStartUtcMs : nowUtcMs;
 
     return _database.rawQuery(

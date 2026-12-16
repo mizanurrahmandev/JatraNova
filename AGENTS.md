@@ -7,7 +7,7 @@ This file provides guidance to AI coding agents (Antigravity, Claude Code, Curso
 **Do:**
 - Follow the feature-first folder structure exactly (`lib/features/<feature>/{data,domain,presentation}`, plus `lib/core` for shared code) for any new feature or file — see Architecture below. Keep each feature's Bloc, events, states, usecases, repository interface and repository implementation inside that feature. Put new files where an equivalent existing feature already lives.
 - Follow the existing data flow for every new operation: data source method (sqflite) → repository method (implements an `I`-prefixed abstract repository from the domain layer, returns `Either<Failure, T>`) → usecase (also `I`-prefixed interface + impl, `@injectable`) → bloc event/state → `result.fold(...)` in the bloc. Never call the database from a bloc, widget or usecase directly.
-- Use the localization system (`AppLocalizations.of(context)!.<key>`) for every user-facing string. Add every new key to **both** `lib/l10n/intl_en.arb` and `lib/l10n/intl_bn.arb` (snake_case keys). Bangla is the default locale.
+- Use the localization system (`AppLocalizations.of(context)!.<key>`) for every user-facing string. Add every new key to **both** `lib/l10n/intl_en.arb` and `lib/l10n/intl_bn.arb` (snake_case keys). English (`en`) is the default first-launch locale; Bangla (`bn`) is selectable and persisted.
 - Use `flutter_bloc` with **Bloc only** for all feature and app-wide state. Every Bloc must have separate `<name>_bloc.dart`, `<name>_event.dart` and `<name>_state.dart` files, with `Equatable` events and states. Do not create or use Cubit anywhere in this project.
 - Register new injectable classes (`@injectable` / `@singleton` / `@Injectable(as: ...)` / `@module`) and rerun build_runner instead of hand-writing DI wiring.
 - Run every multi-step database change (booking, seat hold, payment, handover) inside `db.transaction(...)` so it either fully succeeds or fully rolls back.
@@ -45,7 +45,7 @@ This file provides guidance to AI coding agents (Antigravity, Claude Code, Curso
 
 Because there is no backend, "operator approval" is simulated by a **Demo Operator** screen under `settings`, and "another passenger" is a second seeded demo account. All sample data (trips, fares, operators, users, bookings) is demo data and must be labelled as such in the UI.
 
-**Approved dependencies** (anything else needs the user's OK): `flutter_bloc`, `equatable`, `get_it`, `injectable` (+ `injectable_generator`, `build_runner` as dev), `dartz`, `go_router`, `sqflite`, `path`, `intl`, `flutter_localizations` (SDK), `qr_flutter`, `crypto` (SHA-256 hashing), `cryptography` (AES-256-GCM authenticated encryption), `flutter_secure_storage` (Android Keystore-backed encryption key storage), `shared_preferences`, `uuid`. Dev/test: `bloc_test`, `mocktail`, `sqflite_common_ffi`, `flutter_lints`. Fonts: Inter (English) and Noto Sans Bengali (Bangla), bundled as assets.
+**Approved dependencies** (anything else needs the user's OK): `flutter_bloc`, `equatable`, `get_it`, `injectable` (+ `injectable_generator`, `build_runner` as dev), `dartz`, `go_router`, `sqflite`, `path`, `intl`, `flutter_localizations` (SDK), `flutter_screenutil`, `crypto` (SHA-256 hashing), `cryptography` (AES-256-GCM authenticated encryption), `flutter_secure_storage` (Android Keystore-backed encryption key storage), `shared_preferences`, `uuid`. Dev/test: `bloc_test`, `mocktail`, `sqflite_common_ffi`, `flutter_lints`. Fonts: Inter (English) and Noto Sans Bengali (Bangla), bundled as assets. *(`qr_flutter` and PDF/export packages [`pdf`, `path_provider`, `share_plus`] are not yet in `pubspec.yaml` and remain deferred until E-Ticket QR/PDF UI implementation is approved.)*
 
 ## Commands
 
@@ -80,29 +80,33 @@ lib/
 ├─ main.dart
 ├─ app.dart
 ├─ core/
+│  ├─ constants/     app_assets.dart, app_constants.dart, app_spacing.dart
 │  ├─ database/      app_database.dart, db_tables.dart, migrations/, seed/seed_data.dart
-│  ├─ error/         failure.dart (Failure, FailureType)
 │  ├─ di/            injection.dart, injection.config.dart (generated), service_module.dart
+│  ├─ error/         failure.dart (Failure, FailureType)
+│  ├─ localization/  locale_bloc.dart, locale_event.dart, locale_state.dart, bus_type_l10n.dart
 │  ├─ route/         route_config.dart (AppRoute, RoutePath)
-│  ├─ theme/         app_colors.dart, app_theme.dart, app_text_styles.dart
-│  ├─ utils/         money_formatter.dart, date_formatter.dart, validators.dart, qr_token_generator.dart
-│  └─ widgets/       app_button, app_text_field, app_card, app_bottom_nav, app_modal,
-│                    app_notification_tile, loading_view, empty_view, error_view
+│  ├─ theme/         app_colors.dart, app_theme.dart, app_text_styles.dart, theme_bloc.dart
+│  ├─ utils/         preferences_service.dart, session_bloc.dart, app_exit_handler.dart
+│  └─ widgets/       app_card, app_primary_button, app_secondary_button, app_bottom_nav_bar,
+│                    app_status_badge, confirmation_dialog, login_required_dialog,
+│                    main_shell_page, profile_menu_card, loading_view, empty_view, error_view
 ├─ l10n/             intl_en.arb, intl_bn.arb (+ generated app_localizations*.dart)
 └─ features/
-   ├─ auth/                 splash, login, register, session
-   ├─ home/                 home screen, popular routes
-   ├─ search/               search form, results (direct and connecting lists)
-   ├─ trips/                bus details
-   ├─ seat_selection/       seat map, seat holds
-   ├─ booking/              passenger details, booking summary, master booking
-   ├─ payment/              demo payment, confirmation
-   ├─ tickets/              e-ticket (QR), my tickets
-   ├─ handover/             Ticket Handover (innovation 1)
+   ├─ authentication/       login, register, welcome, forgot password
+   ├─ booking/              Bus Details, Connection Details, Seat Selection,
+   │                        Dynamic Bus Layout Engine, booking domain/data & drafts
    ├─ connecting_journey/   Same-Operator Connecting Journey (innovation 2)
-   ├─ notifications/        notification list
-   └─ settings/             profile, language, Demo Operator
+   ├─ handover/             Ticket Handover / Ticket Exchange (innovation 1)
+   ├─ home/                 home screen, integrated Bus Search, popular routes/buses
+   ├─ onboarding/           splash, onboarding slides, language selection
+   ├─ saved_passengers/     Friends & Family passenger profiles
+   ├─ search/               search criteria/results (direct & connecting), pickers, filter/sort
+   ├─ settings/             profile, personal info, theme/language settings, Demo Operator
+   └─ tickets/              my tickets, guest ticket lookup, QR token security services
 ```
+
+> **Feature ownership note:** `lib/features/booking/` owns **Bus Details**, **Connection Details**, **Seat Selection**, the **Dynamic Bus Layout Engine** (`entities/bus_layout.dart`, `data/parsers/`, `data/services/`, `domain/validators/`, `presentation/widgets/seat_layout/`), and booking domain/data integration. Do not create separate `trips/` or `seat_selection/` feature folders. Physical layout JSON blueprints live in `assets/layouts/` (`non_ac_2x2.json`, `ac_business_2x1.json`, `ac_sleeper_multi_deck.json`).
 
 Inside every feature, follow this structure. Keep the same pattern for small and large features; do not move feature files into global `src/data`, `src/domain` or `src/presentation` folders.
 
@@ -133,7 +137,7 @@ Naming and dependency rules:
 - Repository contract: `I<Name>Repository` in `domain/repositories/`; implementation: `<Name>RepositoryImpl` in `data/repositories/`.
 - Usecase contract: `I<Action>Usecase` in `domain/usecases/`; implementation: `<Action>UsecaseImpl` in `domain/usecases/`.
 - Each Bloc has its own event and state files. Use `Bloc`, not `Cubit`.
-- **Strict feature ownership:** a feature's files must stay inside that same feature. For example, Home Bloc files belong in `lib/features/home/presentation/bloc/`; Auth Bloc files belong in `lib/features/auth/presentation/bloc/`. Apply this rule to every feature (Search files in `search/`, Booking files in `booking/`, Tickets files in `tickets/`, and so on).
+- **Strict feature ownership:** a feature's files must stay inside that same feature. For example, Home Bloc files belong in `lib/features/home/presentation/bloc/`; Auth Bloc files belong in `lib/features/authentication/presentation/bloc/`; Seat Selection and Bus/Connection Details files belong in `lib/features/booking/`. Apply this rule to every feature (`search/`, `booking/`, `tickets/`, `saved_passengers/`, etc.).
 - Do not create a central `lib/bloc/`, `lib/events/`, `lib/states/`, `lib/usecases/` or `lib/repositories/` folder for feature-specific code. Do not put Home/Auth or other feature-specific Bloc files in another feature's folder.
 - A feature's data layer implements its domain repository contract. The domain layer must not import the data or presentation layer.
 - Keep feature-specific files inside their owning feature. Put only genuinely shared infrastructure and reusable components in `lib/core/`.
@@ -154,6 +158,14 @@ Data flow uses `dartz`'s `Either<Failure, T>` end to end instead of throwing: th
 - Data sources are the **only** place that touches `Database`. They return raw rows or models, never entities with business rules applied.
 - Seed data: demo operators (`bus_operators`, with `exchange_cutoff_minutes DEFAULT 120`), normalized `stops` and point-to-point `routes` including Dhaka → Rajshahi/Sylhet/Chattogram and a connecting pair Dhaka → Rangpur → Bogura on the same operator, `trips` for the next 7 days generated relative to the first launch (with `trip_seats` generated per trip; `available_seats` is derived from `trip_seats`), two demo users (for example Rahim and Karim, `avatar_key DEFAULT 'initials'`), and `connection_rules` (`min_buffer_minutes DEFAULT 30`, `max_buffer_minutes DEFAULT 240`). Keep seed code in `core/database/seed/` only.
 
+### Dynamic Bus Layout Engine (`Layout-1A`–`Layout-1C.7`, Decision Log Section 15)
+
+- **JSON Layout Assets (`assets/layouts/`):** Coach blueprints are bundled under `assets/layouts/` (`non_ac_2x2.json`, `ac_business_2x1.json`, `ac_sleeper_multi_deck.json`), registered in both `AppAssets` and `pubspec.yaml`, and parsed via `BusLayoutJsonParser` into deeply immutable `BusLayout` / `DeckLayout` / `LayoutElement` domain entities. Physical layout geometry must remain strictly decoupled from live trip inventory (`trip_seats`), fares, holds, and booking ownership (`BusLayoutValidator.mapSeatsToTrip` enforces 1-to-1 `seatCode` ↔ `trip_seats.seat_number` mapping). SQLite remains at `databaseVersion = 3` (no `bus_layouts`/`trips.layout_id` schema tables; operator-managed layouts and dynamic inventory beyond the 16-seat demo model remain deferred).
+- **Catalog Resolution:** `@LazySingleton(as: IBusLayoutCatalog) JsonFirstBusLayoutCatalogImpl` is the production asynchronous `IBusLayoutCatalog`. Validated layouts are cached immutably in memory and concurrent in-flight requests are deduplicated (`SeatSelectionBloc` guards async loads with `_loadGeneration`). `DemoBusLayoutCatalogImpl` is **only** the approved fallback when a registered demo coach type's bundled JSON asset is genuinely missing (`layout_asset_missing`). Malformed JSON, parser failures (`parse_*`), validation failures, and bundle unavailability must fail closed without fallback; unsupported coach types return `FailureType.notFound`.
+- **Renderer Architecture:** Decks dispatch through `DeckLayoutRendererRegistry` (`grid`, `position`, `hybrid`) and elements through `LayoutElementRendererRegistry` (`'seat'`/`'sleeper'` vs decorative builders with locale-aware labels via `BookingL10nMapper`). Unknown non-bookable decorative elements render safely as non-interactive `GenericDecorElementWidget`; unsupported bookable element types fail closed (`unsupported_bookable_element` / `UnsupportedBookableElementWidget`).
+- **Hybrid Layout Invariants:** `DeckRenderMode.hybrid` (`HybridDeckRenderer`) renders **Grid Base + Freeform Decorative Overlay**. Bookable elements must use grid coordinates (`bookable_element_must_be_grid`); freeform elements are decorative only; mixed or missing coordinates fail validation. Grid and overlay share the exact same `HybridDeckGeometry` (`DeckLayout.canvasSize`-anchored) and uniform coordinate transformation (`scale = renderWidth / canvasWidth`). Freeform decorative elements must never overlap bookable grid seats; preserve 2D SAT rotated OBB collision checks (`LayoutRotationGeometry`) and rotated hit-test framing (`PositionDeckRenderer`).
+- **Responsive Rendering & ScreenUtil Exception:** Preserve the `Layout-1C.6` bounded-metrics architecture. Practical `48.0` logical px minimum seat sizing policy applies across renderers, subject to documented geometry-cap exceptions (`DeckResponsiveSizing.maxBookableScaleFactor = 2.5` for tiny canonical boxes and `GridDeckRenderer` `maxBoostGridWidth = 480.0` under extreme weight/aspect skew). Position and Hybrid decks cap width at `480.0` logical px on tablets (expanding only via `max(480.0, minRenderWidth)` when required for `48px` seats) and center horizontally; Grid caps skew boost at `480.0` (`68.0` base reference unit max). Never expand hitboxes into neighboring seats, preserve horizontal scrolling when a deck exceeds viewport width, and do **not** introduce an unapproved global tablet page-width policy. Seat layout tiles, deck renderers, and `SeatSelectionPage` use constraint-aware `LayoutBuilder` / `MediaQuery.sizeOf` metrics (`_SeatTileMetrics`, `DeckResponsiveSizing`, `_SeatSelectionMetrics`) rather than ScreenUtil `.w`/`.h`/`.sp`/`.r` scaling (see Conventions).
+
 ### Seat holds and booking
 
 - A seat hold on `trip_seats` supports four statuses (`available`, `held`, `booked`, `blocked` — where `blocked` is a seat unavailable for passenger booking). Holds set `status = 'held'`, `hold_expiry` (UTC epoch ms `INTEGER`), and **exactly one** owner identity (`hold_user_id` for signed-in users OR `hold_session_id` for guests persisted via `IGuestSessionStore` in `shared_preferences`; `hold_user_id` and `hold_session_id` cannot both be populated). `available`, `booked`, and `blocked` seats have no hold owner or expiry (`available` and `blocked` also have no `booking_id`). There is no background server, so expiry is **lazy**: in the same transaction that reads or books seats, treat rows with `hold_expiry < now` as free and clear them first. The countdown timer in the UI is only visual; SQLite is the authoritative source of truth. Persistent JSON booking drafts (`BookingDraftEntity` via `IBookingDraftRepository` in `shared_preferences`, no `booking_drafts` SQLite table; passenger PII in `shared_preferences` is an accepted unencrypted demo limitation) and auth-to-guest transition (`HandleBookingAuthToGuestTransitionUsecaseImpl`, which never transfers `hold_user_id` holds to guest) are implemented in Step 2D; booking confirmation, Demo Payment, and ticket issuance remain pending.
@@ -168,7 +180,7 @@ Data flow uses `dartz`'s `Either<Failure, T>` end to end instead of throwing: th
 
 ### Localization
 
-Uses Flutter's built-in `gen-l10n` (config in `l10n.yaml`), not `easy_localization`. Sources are `lib/l10n/intl_en.arb` and `lib/l10n/intl_bn.arb`; Bangla is the default locale and the user can switch in Settings at any time (no restart). Use `intl` for date, number and BDT (`৳`) formatting so it follows the locale; Bangla digits are an optional setting. Stops, routes and operators store both `name_bn` and `name_en`; pick the right one by locale in the repository or mapper, not in widgets. Errors map to localized text through `FailureType`, never through raw messages.
+Uses Flutter's built-in `gen-l10n` (config in `l10n.yaml`), not `easy_localization`. Sources are `lib/l10n/intl_en.arb` and `lib/l10n/intl_bn.arb`; English (`en`) is the default first-launch locale, and Bangla (`bn`) is selectable on first launch and in Settings at any time (no restart). Use `intl` for date, number and BDT (`৳`) formatting so it follows the locale; Bangla digits are an optional setting. Stops, routes and operators store both `name_bn` and `name_en`; pick the right one by locale in the repository or mapper, not in widgets. Errors map to localized text through `FailureType`, never through raw messages.
 
 ### Error handling
 
@@ -196,6 +208,7 @@ Establish and follow this pattern: repository and data source tests use `sqflite
 - Themes and typography live in `AppTheme` (`lib/core/theme/app_theme.dart`) and `AppTextStyles` (`lib/core/theme/app_text_styles.dart`). Prefer `Theme.of(context).colorScheme`, `Theme.of(context).textTheme`, and `AppTextStyles.*(context)` helpers over hardcoded styles; cards default to solid surface, crisp 1px border (`outline`), `elevation: 0`, and zero shadow.
 - Asset paths live in `AppAssets` (`lib/core/constants/app_assets.dart`). Always use `AppAssets.<constant>` for image, illustration, and background references. Never hardcode asset path strings inside widgets or pages. When a new asset is added, register it in both `AppAssets` and `pubspec.yaml`.
 - Standard layout spacing values live in `AppSpacing` (`lib/core/constants/app_spacing.dart`). Use `AppSpacing` constants (xs/sm/md/lg/xl/xxl/xxxl) for standard gaps between elements. Use the pre-built `SizedBox` helpers (`AppSpacing.verticalMd`, `AppSpacing.horizontalXl`, etc.) where ScreenUtil responsive scaling is not required. Preserve custom dimensions only when justified by the reference design. Do not replace intentional design-specific dimensions (image sizes, button heights, border radii, ScreenUtil `.h`/`.w` responsive values) with spacing constants.
+- **ScreenUtil Exception (`Layout-1C.6`):** While `ScreenUtilInit` remains initialized at the application root for general screens, the Dynamic Bus Layout Engine and Seat Selection responsive rendering (`SeatLayoutTileWidget`, `DeckResponsiveSizing`, `GridDeckRenderer`, `PositionDeckRenderer`, `HybridDeckRenderer`, `MultiDeckBusLayoutRenderer`, and `SeatSelectionPage`) intentionally use constraint-aware `LayoutBuilder` / `MediaQuery.sizeOf` bounded metrics instead of unconditional `.w`, `.h`, `.sp`, and `.r` scaling to avoid tablet bloat and preserve `>= 48px` seat targets and `480px` deck caps. Remaining shared-widget ScreenUtil cleanup is deferred.
 - UI: Light, Dark, and System theme support, card-based layouts with rounded corners, large tap targets, 3-item bottom navigation (Home, My Tickets, Profile) with Bus Search integrated on Home. Shared widgets (button, text field, card, bottom nav, modal, notification tile) are built once in `lib/core/widgets` and reused by every feature.
 - Debug logging uses `dart:developer`'s `log(...)`. No `print`.
 - Comments explain *why*, not *what*. Keep functions small and keep business rules in usecases or pure functions, not in widgets or data sources.

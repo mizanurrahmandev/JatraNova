@@ -15,10 +15,15 @@ class TicketsBloc extends Bloc<TicketsEvent, TicketsState> {
   TicketsBloc(this._lookupGuestTicketUsecase)
     : super(const TicketsState.initial()) {
     on<GuestTicketLookupSubmitted>(_onLookupSubmitted);
+    on<GuestTicketLocaleRefreshed>(_onLocaleRefreshed);
     on<GuestTicketLookupReset>(_onLookupReset);
   }
 
   final ILookupGuestTicketUsecase _lookupGuestTicketUsecase;
+
+  String? _lastTicketNumber;
+  String? _lastMobileNumber;
+  String? _lastLanguageCode;
 
   Future<void> _onLookupSubmitted(
     GuestTicketLookupSubmitted event,
@@ -73,20 +78,79 @@ class TicketsBloc extends Bloc<TicketsEvent, TicketsState> {
               emit(const TicketsState.failure());
               return;
             }
+            _lastTicketNumber = event.ticketNumber;
+            _lastMobileNumber = event.mobileNumber;
+            _lastLanguageCode = event.languageCode;
             emit(TicketsState.found(ticket));
           case GuestTicketLookupStatus.revokedExchanged:
+            _lastTicketNumber = null;
+            _lastMobileNumber = null;
+            _lastLanguageCode = null;
             emit(const TicketsState.revokedExchanged());
           case GuestTicketLookupStatus.notFound:
+            _lastTicketNumber = null;
+            _lastMobileNumber = null;
+            _lastLanguageCode = null;
             emit(const TicketsState.notFound());
         }
       },
     );
   }
 
+  Future<void> _onLocaleRefreshed(
+    GuestTicketLocaleRefreshed event,
+    Emitter<TicketsState> emit,
+  ) async {
+    if (state.isLoading ||
+        state.status != TicketsLookupStatus.found ||
+        state.ticket == null ||
+        _lastTicketNumber == null ||
+        _lastMobileNumber == null ||
+        _lastLanguageCode == event.languageCode) {
+      return;
+    }
+
+    emit(const TicketsState.loading());
+
+    final result = await _lookupGuestTicketUsecase(
+      ticketNumber: _lastTicketNumber!,
+      mobileNumber: _lastMobileNumber!,
+      languageCode: event.languageCode,
+    );
+
+    result.fold((_) => emit(const TicketsState.failure()), (
+      GuestTicketLookupResult lookupResult,
+    ) {
+      switch (lookupResult.status) {
+        case GuestTicketLookupStatus.found:
+          final ticket = lookupResult.ticket;
+          if (ticket == null) {
+            emit(const TicketsState.failure());
+            return;
+          }
+          _lastLanguageCode = event.languageCode;
+          emit(TicketsState.found(ticket));
+        case GuestTicketLookupStatus.revokedExchanged:
+          _lastTicketNumber = null;
+          _lastMobileNumber = null;
+          _lastLanguageCode = null;
+          emit(const TicketsState.revokedExchanged());
+        case GuestTicketLookupStatus.notFound:
+          _lastTicketNumber = null;
+          _lastMobileNumber = null;
+          _lastLanguageCode = null;
+          emit(const TicketsState.notFound());
+      }
+    });
+  }
+
   void _onLookupReset(
     GuestTicketLookupReset event,
     Emitter<TicketsState> emit,
   ) {
+    _lastTicketNumber = null;
+    _lastMobileNumber = null;
+    _lastLanguageCode = null;
     emit(const TicketsState.initial());
   }
 }

@@ -6,6 +6,7 @@ import 'package:jatra_nova/core/di/injection.dart';
 import 'package:jatra_nova/core/localization/locale_bloc.dart';
 import 'package:jatra_nova/core/localization/locale_event.dart';
 import 'package:jatra_nova/core/route/route_config.dart';
+import 'package:jatra_nova/core/theme/app_theme.dart';
 import 'package:jatra_nova/core/theme/theme_bloc.dart';
 import 'package:jatra_nova/core/theme/theme_event.dart';
 import 'package:jatra_nova/core/utils/preferences_service.dart';
@@ -329,6 +330,57 @@ void main() {
             }
           }
         }
+      },
+    );
+
+    testWidgets(
+      'avatar choice chip uses readable selected label colors in light and dark themes',
+      (tester) async {
+        await pumpToAuthenticatedProfile(tester);
+        await openEditProfileFromProfile(tester);
+
+        getIt<LocaleBloc>().add(const LocaleChanged('en'));
+        getIt<ThemeBloc>().add(const ThemeChanged(ThemeMode.dark));
+        await tester.pump();
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 200)),
+        );
+        await tester.pumpAndSettle();
+
+        final initialsChip = find.byKey(
+          const Key('edit_profile_avatar_${ProfileAvatarPresets.initials}'),
+        );
+        expect(initialsChip, findsOneWidget);
+        final darkText = tester.widget<Text>(
+          find.descendant(of: initialsChip, matching: find.text('Initials')),
+        );
+        expect(
+          darkText.style?.color,
+          anyOf(
+            AppTheme.dark.colorScheme.onPrimaryContainer,
+            AppTheme.dark.colorScheme.onSurface,
+          ),
+        );
+
+        // Switch to Light Theme at runtime and verify contrast.
+        getIt<ThemeBloc>().add(const ThemeChanged(ThemeMode.light));
+        await tester.pump();
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 200)),
+        );
+        await tester.pumpAndSettle();
+
+        final lightText = tester.widget<Text>(
+          find.descendant(of: initialsChip, matching: find.text('Initials')),
+        );
+        expect(
+          lightText.style?.color,
+          anyOf(
+            AppTheme.light.colorScheme.onPrimaryContainer,
+            AppTheme.light.colorScheme.onSurface,
+          ),
+        );
+        expect(tester.takeException(), isNull);
       },
     );
   });

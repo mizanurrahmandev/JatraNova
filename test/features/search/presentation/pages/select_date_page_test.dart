@@ -10,6 +10,7 @@ import 'package:jatra_nova/core/di/injection.dart';
 import 'package:jatra_nova/core/localization/locale_bloc.dart';
 import 'package:jatra_nova/core/localization/locale_event.dart';
 import 'package:jatra_nova/core/route/route_config.dart';
+import 'package:jatra_nova/core/theme/app_colors.dart';
 import 'package:jatra_nova/core/theme/app_theme.dart';
 import 'package:jatra_nova/core/utils/preferences_service.dart';
 import 'package:jatra_nova/core/utils/session_bloc.dart';
@@ -167,6 +168,70 @@ void main() {
 
       expect(find.text('তারিখ নির্বাচন করুন'), findsOneWidget);
       expect(find.text('নিশ্চিত করুন'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'uses dark scaffold and higher-contrast disabled chevron in dark theme',
+    (tester) async {
+      setViewport(tester);
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      await tester.pumpWidget(
+        BlocProvider<LocaleBloc>.value(
+          value: getIt<LocaleBloc>(),
+          child: ScreenUtilInit(
+            designSize: const Size(
+              AppConstants.designWidth,
+              AppConstants.designHeight,
+            ),
+            minTextAdapt: true,
+            splitScreenMode: true,
+            builder: (_, _) => MaterialApp(
+              theme: AppTheme.light,
+              darkTheme: AppTheme.dark,
+              themeMode: ThemeMode.dark,
+              locale: const Locale('en'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: SelectDatePage(initialDate: today),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final scaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
+      expect(scaffold.backgroundColor, AppColors.darkScaffold);
+
+      // In the current month, previous-month chevron is disabled.
+      final prevChevron = tester.widget<Icon>(
+        find.descendant(
+          of: find.byKey(const Key('select_date_prev_month_button')),
+          matching: find.byType(Icon),
+        ),
+      );
+      expect(
+        prevChevron.color,
+        AppTheme.dark.colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+      );
+
+      if (today.day > 1) {
+        final pastDayKey = Key(
+          'calendar_day_${today.year}_${today.month}_${today.day - 1}',
+        );
+        final pastDayText = tester.widget<Text>(
+          find.descendant(
+            of: find.byKey(pastDayKey),
+            matching: find.byType(Text),
+          ),
+        );
+        expect(
+          pastDayText.style?.color,
+          AppTheme.dark.colorScheme.onSurfaceVariant.withValues(alpha: 0.65),
+        );
+      }
       expect(tester.takeException(), isNull);
     },
   );

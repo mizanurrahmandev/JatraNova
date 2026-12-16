@@ -912,65 +912,130 @@ Policies must be readable before the user continues.
 
 ## 14. Seat Selection
 
-Purpose: Let the passenger choose the required number of available
-seats.
+Purpose: Let the passenger view the physical coach deck/seat arrangement and
+choose or hold the required number of available seats for the selected trip.
 
 Recommended layout:
 
-Show a compact trip summary at the top.
+Show a compact trip summary card at the top (route, bus name, required seat
+count badge, and separate accompanying infant count chip when `infants > 0`,
+plus Refresh action in the AppBar).
 
-Show driver position and a visual seat layout in the centre.
+Show an active 5-minute demo seat-hold timer banner and, once acquired, a
+hold-confirmed status banner beneath the summary card.
 
-Use a legend to explain seat statuses.
+Show the six-state seat availability legend above the deck container.
 
-Show selected seat numbers and fare summary near the bottom.
+Render the coach layout via the Dynamic Bus Layout Engine (including deck tabs
+on multi-deck coaches and decorative elements such as driver, door, stairs,
+toilet, and aisle alongside seats).
 
-Keep Continue fixed at the bottom.
+Show selected seat numbers and estimated total fare summary in a persistent
+bottom bar with **Confirm Seats & Hold** (plus **Release Hold** when an active
+caller hold exists).
 
 UI components:
 
-Trip summary
+Trip summary card (route, bus name, required seat count, infant badge if any)
 
-Driver position
+AppBar Refresh button (`SeatSelectionRefreshRequested`)
 
-Seat layout
+Demo seat-hold timer banner (when active)
 
-Seat numbers
+Hold-confirmed status banner (`SeatSelectionStatus.holdConfirmed`, when held)
 
-Legend: Available, Selected, Booked, Unavailable
+Six-state Seat Availability Legend:
 
-Selected seats summary
+1. Available — free seat in SQLite `trip_seats` (selectable)
+2. Selected — chosen locally by the current user for this selection (tap again to deselect)
+3. Held by you (`Your Hold`) — temporarily locked in SQLite `trip_seats` under the caller's own `hold_user_id` or `hold_session_id` (resumed on back-navigation and releaseable)
+4. Held by another (`Held`) — temporarily locked in SQLite `trip_seats` by another user/session with an unexpired hold (disabled)
+5. Booked — permanently assigned to a confirmed booking in SQLite `trip_seats` (disabled)
+6. Blocked — unavailable for passenger booking in SQLite `trip_seats` (disabled)
 
-Fare per seat
+Dynamic bus layout area (Grid, Position, Hybrid, or Multi-Deck container)
 
-Total fare
+Localized deck tabs (`ChoiceChip`, multi-deck layouts only) and coach decorative elements
 
-Continue button
+Selected seats summary & estimated total fare
 
-Demo seat-hold timer
+Confirm Seats & Hold button (primary action)
+
+Release Hold button (secondary action shown while an active hold exists)
+
+Full-screen Loading, fail-closed Error View with Retry, and inline conflict/expiry banners
 
 User actions and expected behaviour:
 
-Tap an Available seat to select it; tap a Selected seat to remove it.
+**Seat selection & availability rules:**
 
-Booked and Unavailable seats are disabled.
+Tap an Available (or resumed self-held) seat to add/remove it in local UI
+selection state; selected count cannot exceed the required seat-occupying
+passenger count (`adults + children`, max 4).
 
-The number of selected seats cannot exceed the passenger count.
+Held-by-another, Booked, and Blocked seats are disabled and cannot be selected.
 
-Update selected seats and total fare immediately.
+Updating local selection updates the selected seats summary and estimated fare
+immediately without writing to SQLite until **Confirm Seats & Hold** is tapped.
 
-Continue is enabled only when the selected seat count matches the
-passenger count.
+**Dynamic Bus Layout rendering (`BLE-01`–`BLE-11`):**
+
+Physical coach layouts are resolved asynchronously from bundled JSON assets
+under `assets/layouts/` (`non_ac_2x2.json`, `ac_business_2x1.json`,
+`ac_sleeper_multi_deck.json`) through the JSON-first catalog
+(`JsonFirstBusLayoutCatalogImpl`). Fallback to `DemoBusLayoutCatalogImpl` is
+used only when a known demo coach asset file is missing (`layout_asset_missing`);
+malformed JSON, parser/validation errors, and unsupported coach types fail
+closed with an Error View and Retry option.
+
+Layouts are parsed (`BusLayoutJsonParser`) and validated (`BusLayoutValidator`)
+before rendering, and every bookable `seatCode` maps strictly 1-to-1 to SQLite
+`trip_seats.seat_number` (`BusLayoutValidator.mapSeatsToTrip`). Physical layout
+geometry and live SQLite inventory/hold/fare state are strictly separated.
+
+Supported deck renderers (`DeckLayoutRendererRegistry`) are:
+- **Grid** (`GridDeckRenderer` — weighted columns, gaps, aspect ratio, row/column spans)
+- **Position** (`PositionDeckRenderer` — normalized canvas `(x, y, width, height, rotationDeg)` with orientation support)
+- **Hybrid** (`HybridDeckRenderer` — **Grid Base + Freeform Decorative Overlay** sharing one logical canvas transform; bookable seats must use grid coordinates and freeform elements are strictly non-bookable decorative elements that must not overlap grid seats)
+- **Multi-Deck Container** (`MultiDeckBusLayoutRenderer` — orders decks by `deckOrder`, renders localized deck selection tabs, and delegates each deck to `DeckLayoutRendererRegistry`)
+
+**Multi-deck and decorative elements:**
+
+Multi-deck coaches (such as AC Sleeper) expose localized deck selection tabs and
+preserve the active deck index per leg.
+
+Decorative elements (`driver`, `door`, `stairs`, `toilet`, `aisle`, `empty`) can
+render alongside bookable seats (`seat`, `sleeper`) using `LayoutElementRendererRegistry`,
+with localized deck/element labels resolved via `BookingL10nMapper`. Unknown
+decorative elements render safely as non-interactive elements, whereas
+unsupported bookable element types fail closed and never render as selectable
+seats.
 
 Business rules and validation:
 
-A five-minute (`300,000 ms`) seat hold applies to selected seats using lazy database expiry (`BK-04`).
+**Seat hold & confirmation boundary (`BK-04`, `BK-05`):**
 
-Returning to Seat Selection from Passenger Information, Booking Review, or Demo Payment preserves the remaining countdown without resetting it (`BK-04`).
-
-When a hold expires, the Booking Draft and entered Passenger Information are preserved, but confirmation is blocked until the user returns to Seat Selection to pick available seats and acquire fresh holds (`BK-05`).
-
-Re-check availability against the current local demo records before continuing and transactionally right before booking confirmation.
+- **Selecting locally vs. acquiring a hold:** Tapping a seat only updates local
+  selection; tapping **Confirm Seats & Hold** executes a SQLite transaction
+  (covering both legs atomically on connecting journeys) to set `'held'` for
+  5 minutes (`300,000 ms`) under the caller's `hold_user_id` (signed-in) or
+  `hold_session_id` (guest), releasing any previously self-held seats that were
+  deselected.
+- **Restoring, releasing, or expiring a hold:** Returning to Seat Selection
+  resumes active self-held seats and preserves the remaining SQLite countdown
+  without resetting `hold_expiry` (`BK-04`). Tapping **Release Hold** clears
+  the caller's holds in SQLite; lazy expiry (`hold_expiry < now`) clears
+  expired holds automatically on subsequent reads/transactions, while the
+  `SharedPreferences` Booking Draft foundation preserves journey and entered
+  passenger info with cleared seats (`BK-05`, Step 2D).
+- **Hold-confirmed vs. final booking confirmation boundary:** The currently
+  implemented Seat Selection confirmation state (`SeatSelectionStatus.holdConfirmed`
+  and its hold-confirmed banner) confirms only a **temporary 5-minute SQLite
+  seat hold**, **not** a completed booking or issued ticket.
+- **Pending downstream checkout UI:** Passenger Information UI, Booking Review
+  UI, Demo Payment UI/transaction, Booking Confirmation UI, and E-Ticket
+  Viewer/QR/PDF UI remain **pending** until approved and provided with
+  reference screenshots.
 
 ## 15. Passenger Information
 
@@ -1887,9 +1952,9 @@ Leg 2 tab
 
 Bus details per leg
 
-Separate seat layout
+Separate dynamic bus layout per leg (Grid, Position, Hybrid, or Multi-Deck with per-leg active deck preservation)
 
-Seat legend
+Six-state Seat Availability Legend (Available, Selected, Held by you, Held by another, Booked, Blocked)
 
 Selected seat summary
 
@@ -1905,7 +1970,7 @@ A passenger should have one selected seat on Leg 1 and one on Leg 2.
 
 If either leg lacks enough available seats, block the combined booking.
 
-Keep the seat selection for one leg when the user switches tabs, unless it becomes invalid. Hold selected seats across **both** Leg 1 and Leg 2 under one 5-minute (`300,000 ms`) window, preserving the remaining countdown on backward navigation (`BK-04`) and preserving the Booking Draft across hold expiry (`BK-05`).
+Keep the seat selection and active deck tab for each leg when the user switches Leg 1 / Leg 2 tabs, unless a seat becomes unavailable. Hold selected seats across **both** Leg 1 and Leg 2 atomically under one 5-minute (`300,000 ms`) window (currently producing the temporary hold-confirmed state in Seat Selection while Passenger Information, Booking Review, Demo Payment, Confirmation, and E-Ticket UI remain pending), preserving the remaining countdown on backward navigation (`BK-04`) and preserving the Booking Draft across hold expiry (`BK-05`).
 
 ## 35. Connecting Journey Checkout
 
@@ -2310,8 +2375,7 @@ Each leg retains its own trip, departure, seat, and ticket information.
 | Connecting Journey Card \| Connecting results \| Prominent 2-Leg
   badge, both legs, transfer, waiting time, combined fare. \|
 
-| Seat Tile \| Seat layouts \| Available, selected, booked, unavailable
-  states. \|
+| Seat Tile \| Seat layouts \| Available, Selected, Held by you, Held by another, Booked, and Blocked states; dynamic JSON layout rendering. \|
 
 | Status Badge \| Booking, payment, handover, ticket \| Use clear text
   labels, not colour alone. \|

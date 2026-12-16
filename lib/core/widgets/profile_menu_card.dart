@@ -15,16 +15,19 @@ class ProfileMenuCard extends StatelessWidget {
     required this.children,
     this.header,
     this.padding,
+    this.borderRadius,
   });
 
   final Widget? header;
   final List<Widget> children;
   final EdgeInsetsGeometry? padding;
+  final double? borderRadius;
 
   @override
   Widget build(BuildContext context) {
     return AppCard(
       padding: padding ?? EdgeInsets.zero,
+      borderRadius: borderRadius,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

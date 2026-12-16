@@ -461,11 +461,11 @@ class _AvatarChoiceChip extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: selected
-              ? colorScheme.primaryContainer.withValues(alpha: 0.7)
-              : colorScheme.surfaceContainerHighest.withValues(alpha: 0.45),
+              ? colorScheme.primaryContainer
+              : colorScheme.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(14.r),
           border: Border.all(
-            color: selected ? colorScheme.primary : colorScheme.outlineVariant,
+            color: selected ? colorScheme.primary : colorScheme.outline,
             width: selected ? 1.8 : 1.0,
           ),
         ),
@@ -484,7 +484,9 @@ class _AvatarChoiceChip extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.labelSmall?.copyWith(
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                color: selected ? colorScheme.primary : colorScheme.onSurface,
+                color: selected
+                    ? colorScheme.onPrimaryContainer
+                    : colorScheme.onSurface,
               ),
             ),
           ],

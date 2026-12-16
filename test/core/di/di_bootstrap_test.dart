@@ -31,9 +31,15 @@ import 'package:jatra_nova/features/booking/domain/usecases/i_release_seat_holds
 import 'package:jatra_nova/features/booking/domain/usecases/i_restore_booking_draft_usecase.dart';
 import 'package:jatra_nova/features/booking/domain/usecases/i_save_booking_draft_usecase.dart';
 import 'package:jatra_nova/features/booking/domain/usecases/i_verify_seat_holds_usecase.dart';
+import 'package:jatra_nova/features/booking/presentation/bloc/booking_review_bloc.dart';
 import 'package:jatra_nova/features/booking/presentation/bloc/bus_details_bloc.dart';
 import 'package:jatra_nova/features/booking/presentation/bloc/connection_details_bloc.dart';
+import 'package:jatra_nova/features/booking/presentation/bloc/passenger_info_bloc.dart';
 import 'package:jatra_nova/features/booking/presentation/bloc/seat_selection_bloc.dart';
+import 'package:jatra_nova/features/payment/data/datasources/demo_payment_local_datasource.dart';
+import 'package:jatra_nova/features/payment/domain/repositories/i_demo_payment_repository.dart';
+import 'package:jatra_nova/features/payment/domain/usecases/i_execute_demo_payment_usecase.dart';
+import 'package:jatra_nova/features/payment/presentation/bloc/demo_payment_bloc.dart';
 import 'package:jatra_nova/features/saved_passengers/data/datasources/saved_passenger_local_datasource.dart';
 import 'package:jatra_nova/features/saved_passengers/domain/repositories/i_saved_passenger_repository.dart';
 import 'package:jatra_nova/features/saved_passengers/domain/usecases/i_add_saved_passenger_usecase.dart';
@@ -44,11 +50,14 @@ import 'package:jatra_nova/features/saved_passengers/domain/usecases/i_update_sa
 import 'package:jatra_nova/features/saved_passengers/presentation/bloc/saved_passengers_bloc.dart';
 import 'package:jatra_nova/features/search/presentation/bloc/search_bloc.dart';
 import 'package:jatra_nova/features/tickets/data/services/secure_key_value_store.dart';
+import 'package:jatra_nova/features/tickets/domain/services/i_e_ticket_pdf_exporter.dart';
 import 'package:jatra_nova/features/tickets/domain/services/i_qr_key_dependency_checker.dart';
 import 'package:jatra_nova/features/tickets/domain/services/i_qr_master_key_store.dart';
 import 'package:jatra_nova/features/tickets/domain/services/i_qr_token_cipher.dart';
 import 'package:jatra_nova/features/tickets/domain/services/i_qr_token_generator.dart';
 import 'package:jatra_nova/features/tickets/domain/services/i_qr_token_service.dart';
+import 'package:jatra_nova/features/tickets/domain/usecases/i_load_e_ticket_usecase.dart';
+import 'package:jatra_nova/features/tickets/presentation/bloc/e_ticket_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -128,6 +137,27 @@ void main() {
       expect(getIt<ConnectionDetailsBloc>(), isA<ConnectionDetailsBloc>());
       expect(getIt.isRegistered<SeatSelectionBloc>(), isTrue);
       expect(getIt<SeatSelectionBloc>(), isA<SeatSelectionBloc>());
+      expect(getIt.isRegistered<PassengerInfoBloc>(), isTrue);
+      expect(getIt<PassengerInfoBloc>(), isA<PassengerInfoBloc>());
+      expect(
+        identical(getIt<PassengerInfoBloc>(), getIt<PassengerInfoBloc>()),
+        isFalse,
+      );
+      expect(getIt.isRegistered<BookingReviewBloc>(), isTrue);
+      expect(getIt<BookingReviewBloc>(), isA<BookingReviewBloc>());
+      expect(
+        identical(getIt<BookingReviewBloc>(), getIt<BookingReviewBloc>()),
+        isFalse,
+      );
+      expect(getIt.isRegistered<IDemoPaymentLocalDataSource>(), isTrue);
+      expect(getIt.isRegistered<IDemoPaymentRepository>(), isTrue);
+      expect(getIt.isRegistered<IExecuteDemoPaymentUsecase>(), isTrue);
+      expect(getIt.isRegistered<DemoPaymentBloc>(), isTrue);
+      expect(getIt<DemoPaymentBloc>(), isA<DemoPaymentBloc>());
+      expect(
+        identical(getIt<DemoPaymentBloc>(), getIt<DemoPaymentBloc>()),
+        isFalse,
+      );
       expect(getIt.isRegistered<FlutterSecureStorage>(), isTrue);
       expect(getIt.isRegistered<ISecureKeyValueStore>(), isTrue);
       expect(getIt.isRegistered<IQrKeyDependencyChecker>(), isTrue);
@@ -140,6 +170,11 @@ void main() {
         identical(getIt<IQrTokenService>(), getIt<IQrTokenService>()),
         isTrue,
       );
+      expect(getIt.isRegistered<IETicketPdfExporter>(), isTrue);
+      expect(getIt.isRegistered<ILoadETicketUsecase>(), isTrue);
+      expect(getIt.isRegistered<ETicketBloc>(), isTrue);
+      expect(getIt<ETicketBloc>(), isA<ETicketBloc>());
+      expect(identical(getIt<ETicketBloc>(), getIt<ETicketBloc>()), isFalse);
       expect(getIt.isRegistered<AppRoute>(), isTrue);
     },
   );

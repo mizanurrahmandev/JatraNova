@@ -26,6 +26,7 @@ class AppDatabase {
   DatabaseFactory? _factoryOverride;
   String? _pathOverride;
   bool _seedOnCreate = true;
+  int? _seedNowUtcMsOverride;
 
   /// Configures database factory/path overrides (primarily for `sqflite_common_ffi`
   /// in-memory tests). Resets any open instance cleanly.
@@ -33,11 +34,13 @@ class AppDatabase {
     DatabaseFactory? databaseFactory,
     String? databasePath,
     bool seedOnCreate = true,
+    int? seedNowUtcMs,
   }) async {
     await instance.close();
     instance._factoryOverride = databaseFactory;
     instance._pathOverride = databasePath;
     instance._seedOnCreate = seedOnCreate;
+    instance._seedNowUtcMsOverride = seedNowUtcMs;
   }
 
   /// Restores default platform `sqflite` configuration after tests.
@@ -46,6 +49,7 @@ class AppDatabase {
     instance._factoryOverride = null;
     instance._pathOverride = null;
     instance._seedOnCreate = true;
+    instance._seedNowUtcMsOverride = null;
   }
 
   /// Returns the singleton [Database], initializing once safely under concurrent
@@ -98,7 +102,7 @@ class AppDatabase {
     await MigrationV2.up(db);
     await MigrationV3.up(db);
     if (_seedOnCreate) {
-      await SeedData.seed(db);
+      await SeedData.seed(db, nowUtcMs: _seedNowUtcMsOverride);
     }
   }
 

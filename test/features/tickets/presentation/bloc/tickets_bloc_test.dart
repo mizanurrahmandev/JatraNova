@@ -316,5 +316,119 @@ void main() {
         ),
       ).called(1);
     });
+
+    test(
+      'refreshes found ticket on GuestTicketLocaleRefreshed only when locale changes',
+      () async {
+        final bnTicket = GuestTicketEntity(
+          ticketNumber: sampleTicket.ticketNumber,
+          bookingNumber: sampleTicket.bookingNumber,
+          bookingType: sampleTicket.bookingType,
+          bookingStatus: sampleTicket.bookingStatus,
+          ticketStatus: sampleTicket.ticketStatus,
+          holderName: sampleTicket.holderName,
+          holderMobile: sampleTicket.holderMobile,
+          originalTicketPriceMinor: sampleTicket.originalTicketPriceMinor,
+          issuedAt: sampleTicket.issuedAt,
+          hasActiveQrToken: sampleTicket.hasActiveQrToken,
+          legs: <GuestTicketLegEntity>[
+            GuestTicketLegEntity(
+              legOrder: 1,
+              busName: 'ডেমো এক্সপ্রেস',
+              busType: 'ac_business',
+              operatorName: 'গ্রিন লাইন ডেমো',
+              originName: 'ঢাকা',
+              destinationName: 'চট্টগ্রাম',
+              boardingPoint: 'গাবতলী',
+              dropOffPoint: 'দামপাড়া',
+              departureAt: sampleTicket.legs.first.departureAt,
+              arrivalAt: sampleTicket.legs.first.arrivalAt,
+              seatNumber: 'A1',
+              boardingStatus: TicketLegBoardingStatus.pending,
+            ),
+          ],
+        );
+
+        when(
+          () => usecase(
+            ticketNumber: 'JTN-2026-0001',
+            mobileNumber: '01711223344',
+            languageCode: 'en',
+          ),
+        ).thenAnswer(
+          (_) async => Right<Failure, GuestTicketLookupResult>(
+            GuestTicketLookupResult.found(sampleTicket),
+          ),
+        );
+        when(
+          () => usecase(
+            ticketNumber: 'JTN-2026-0001',
+            mobileNumber: '01711223344',
+            languageCode: 'bn',
+          ),
+        ).thenAnswer(
+          (_) async => Right<Failure, GuestTicketLookupResult>(
+            GuestTicketLookupResult.found(bnTicket),
+          ),
+        );
+
+        final bloc = TicketsBloc(usecase);
+        addTearDown(bloc.close);
+
+        // No-op when initial (no lookup yet).
+        bloc.add(const GuestTicketLocaleRefreshed('bn'));
+        await Future<void>.delayed(Duration.zero);
+        verifyNever(
+          () => usecase(
+            ticketNumber: any(named: 'ticketNumber'),
+            mobileNumber: any(named: 'mobileNumber'),
+            languageCode: any(named: 'languageCode'),
+          ),
+        );
+
+        bloc.add(
+          const GuestTicketLookupSubmitted(
+            ticketNumber: 'JTN-2026-0001',
+            mobileNumber: '01711223344',
+            languageCode: 'en',
+          ),
+        );
+        await expectLater(
+          bloc.stream,
+          emitsInOrder(<TicketsState>[
+            const TicketsState.loading(),
+            TicketsState.found(sampleTicket),
+          ]),
+        );
+
+        // Same language refresh is a no-op.
+        bloc.add(const GuestTicketLocaleRefreshed('en'));
+        await Future<void>.delayed(Duration.zero);
+        verify(
+          () => usecase(
+            ticketNumber: 'JTN-2026-0001',
+            mobileNumber: '01711223344',
+            languageCode: 'en',
+          ),
+        ).called(1);
+
+        // Switching to Bangla refreshes once and preserves coordinates.
+        bloc.add(const GuestTicketLocaleRefreshed('bn'));
+        await expectLater(
+          bloc.stream,
+          emitsInOrder(<TicketsState>[
+            const TicketsState.loading(),
+            TicketsState.found(bnTicket),
+          ]),
+        );
+        verify(
+          () => usecase(
+            ticketNumber: 'JTN-2026-0001',
+            mobileNumber: '01711223344',
+            languageCode: 'bn',
+          ),
+        ).called(1);
+      },
+    );
   });
 }

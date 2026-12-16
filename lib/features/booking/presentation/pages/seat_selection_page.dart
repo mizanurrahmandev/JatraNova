@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:jatra_nova/core/constants/app_spacing.dart';
 import 'package:jatra_nova/core/di/injection.dart';
 import 'package:jatra_nova/core/error/failure.dart';
 import 'package:jatra_nova/core/localization/locale_bloc.dart';
+import 'package:jatra_nova/core/route/route_config.dart';
 import 'package:jatra_nova/core/theme/app_colors.dart';
 import 'package:jatra_nova/core/widgets/app_primary_button.dart';
 import 'package:jatra_nova/core/widgets/app_secondary_button.dart';
@@ -19,6 +19,7 @@ import 'package:jatra_nova/features/booking/presentation/bloc/seat_selection_sta
 import 'package:jatra_nova/features/booking/domain/entities/booking_route_args.dart';
 import 'package:jatra_nova/features/booking/presentation/widgets/booking_l10n_mapper.dart';
 import 'package:jatra_nova/features/booking/presentation/widgets/seat_layout/bus_layout_renderer.dart';
+import 'package:jatra_nova/features/search/domain/entities/passenger_breakdown.dart';
 import 'package:jatra_nova/l10n/app_localizations.dart';
 
 /// Seat Selection screen powered by the Hybrid Seat Layout Engine and
@@ -40,6 +41,7 @@ class SeatSelectionPage extends StatelessWidget {
             leg2TripId: args.leg2TripId,
             requiredSeatCount: args.requiredSeatCount,
             infantCount: args.infantCount,
+            passengerBreakdown: args.passengerBreakdown,
             languageCode: languageCode,
           ),
         ),
@@ -69,6 +71,7 @@ class _SeatSelectionView extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
     final localeCode = context.watch<LocaleBloc>().state.locale.languageCode;
+    final metrics = _SeatSelectionMetrics.of(context);
 
     return Scaffold(
       appBar: AppBar(
@@ -98,7 +101,16 @@ class _SeatSelectionView extends StatelessWidget {
           ),
         ],
       ),
-      body: BlocBuilder<SeatSelectionBloc, SeatSelectionState>(
+      body: BlocListener<SeatSelectionBloc, SeatSelectionState>(
+        listenWhen: (SeatSelectionState prev, SeatSelectionState curr) =>
+            prev.isSubmitting &&
+            !curr.isSubmitting &&
+            curr.status == SeatSelectionStatus.holdConfirmed &&
+            curr.hasActiveHold,
+        listener: (BuildContext context, SeatSelectionState state) {
+          _openPassengerInformation(context, state);
+        },
+        child: BlocBuilder<SeatSelectionBloc, SeatSelectionState>(
         builder: (BuildContext context, SeatSelectionState state) {
           if (state.isInitialLoading) {
             return const LoadingView(key: Key('seat_selection_loading_view'));
@@ -120,6 +132,7 @@ class _SeatSelectionView extends StatelessWidget {
                   leg2TripId: args.leg2TripId,
                   requiredSeatCount: args.requiredSeatCount,
                   infantCount: args.infantCount,
+                  passengerBreakdown: args.passengerBreakdown,
                   languageCode: localeCode,
                 ),
               ),
@@ -158,12 +171,17 @@ class _SeatSelectionView extends StatelessWidget {
                 const LinearProgressIndicator(minHeight: 2),
               Expanded(
                 child: SingleChildScrollView(
-                  padding: EdgeInsets.all(AppSpacing.lg.w),
+                  key: const Key('seat_selection_scroll_view'),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: metrics.pageHorizontalPadding,
+                    vertical: metrics.pageVerticalPadding,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
                       ProfileMenuCard(
-                        padding: EdgeInsets.all(AppSpacing.md.w),
+                        padding: EdgeInsets.all(metrics.cardPadding),
+                        borderRadius: _SeatSelectionMetrics.cardRadius,
                         children: <Widget>[
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -176,7 +194,7 @@ class _SeatSelectionView extends StatelessWidget {
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
-                              SizedBox(height: 2.h),
+                              const SizedBox(height: 2.0),
                               Text(
                                 activeTrip.busName,
                                 style: theme.textTheme.bodySmall?.copyWith(
@@ -185,15 +203,15 @@ class _SeatSelectionView extends StatelessWidget {
                               ),
                               AppSpacing.verticalSm,
                               Wrap(
-                                spacing: AppSpacing.sm.w,
-                                runSpacing: AppSpacing.xs.h,
+                                spacing: AppSpacing.sm,
+                                runSpacing: AppSpacing.xs,
                                 children: <Widget>[
                                   _SummaryChip(
                                     label: l10n.selectSeatsPrompt(
                                       state.requiredSeatCount,
                                     ),
                                     bg: colorScheme.primaryContainer,
-                                    fg: colorScheme.primary,
+                                    fg: colorScheme.onPrimaryContainer,
                                   ),
                                   if (state.infantCount > 0)
                                     _SummaryChip(
@@ -218,22 +236,24 @@ class _SeatSelectionView extends StatelessWidget {
                         AppSpacing.verticalMd,
                         Container(
                           key: const Key('seat_selection_hold_timer_banner'),
-                          padding: EdgeInsets.symmetric(
-                            horizontal: AppSpacing.md.w,
-                            vertical: AppSpacing.sm.h,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.md,
+                            vertical: AppSpacing.sm,
                           ),
                           decoration: BoxDecoration(
                             color: isDark
                                 ? AppColors.successSurfaceDark
                                 : AppColors.successSurfaceLight,
-                            borderRadius: BorderRadius.circular(14.r),
+                            borderRadius: BorderRadius.circular(
+                              _SeatSelectionMetrics.bannerRadius,
+                            ),
                             border: Border.all(color: AppColors.accent),
                           ),
                           child: Row(
                             children: <Widget>[
                               Icon(
                                 Icons.timer_outlined,
-                                size: 20.sp,
+                                size: _SeatSelectionMetrics.bannerIconSize,
                                 color: isDark
                                     ? AppColors.accent
                                     : AppColors.primary,
@@ -266,15 +286,17 @@ class _SeatSelectionView extends StatelessWidget {
                           key: const Key(
                             'seat_selection_hold_confirmed_banner',
                           ),
-                          padding: EdgeInsets.symmetric(
-                            horizontal: AppSpacing.md.w,
-                            vertical: AppSpacing.sm.h,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.md,
+                            vertical: AppSpacing.sm,
                           ),
                           decoration: BoxDecoration(
                             color: isDark
                                 ? AppColors.darkNavSelectedPill
                                 : AppColors.homeIconBgBlue,
-                            borderRadius: BorderRadius.circular(14.r),
+                            borderRadius: BorderRadius.circular(
+                              _SeatSelectionMetrics.bannerRadius,
+                            ),
                             border: Border.all(
                               color: AppColors.secondary.withValues(alpha: 0.4),
                             ),
@@ -283,13 +305,13 @@ class _SeatSelectionView extends StatelessWidget {
                             children: <Widget>[
                               Icon(
                                 Icons.check_circle_outline_rounded,
-                                size: 20.sp,
-                                color: AppColors.secondary,
+                                size: _SeatSelectionMetrics.bannerIconSize,
+                                color: colorScheme.onPrimaryContainer,
                               ),
                               AppSpacing.horizontalSm,
                               Expanded(
                                 child: Text(
-                                  l10n.holdAcquiredPassengerPendingNotice,
+                                  l10n.seatHoldActiveContinueNotice,
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     color: colorScheme.onSurface,
                                     fontWeight: FontWeight.w600,
@@ -304,9 +326,9 @@ class _SeatSelectionView extends StatelessWidget {
                         AppSpacing.verticalMd,
                         Container(
                           key: const Key('seat_selection_notice_banner'),
-                          padding: EdgeInsets.symmetric(
-                            horizontal: AppSpacing.md.w,
-                            vertical: AppSpacing.sm.h,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.md,
+                            vertical: AppSpacing.sm,
                           ),
                           decoration: BoxDecoration(
                             color: isErrorBanner
@@ -316,7 +338,9 @@ class _SeatSelectionView extends StatelessWidget {
                                 : (isDark
                                       ? AppColors.darkSurfaceSecondary
                                       : AppColors.lightSurfaceSecondary),
-                            borderRadius: BorderRadius.circular(14.r),
+                            borderRadius: BorderRadius.circular(
+                              _SeatSelectionMetrics.bannerRadius,
+                            ),
                             border: Border.all(
                               color: isErrorBanner
                                   ? colorScheme.error.withValues(alpha: 0.45)
@@ -372,7 +396,9 @@ class _SeatSelectionView extends StatelessWidget {
                       const _SeatLegendBar(),
                       AppSpacing.verticalMd,
                       ProfileMenuCard(
-                        padding: EdgeInsets.all(AppSpacing.md.w),
+                        key: const Key('seat_selection_deck_card'),
+                        padding: EdgeInsets.all(metrics.cardPadding),
+                        borderRadius: _SeatSelectionMetrics.cardRadius,
                         children: <Widget>[
                           BusLayoutRendererFactory.forLayout(
                             activeLayout,
@@ -407,13 +433,16 @@ class _SeatSelectionView extends StatelessWidget {
                 ),
               ),
               _SeatSelectionBottomBar(
+                key: const Key('seat_selection_bottom_bar'),
                 state: state,
                 localeCode: localeCode,
                 l10n: l10n,
+                metrics: metrics,
               ),
             ],
           );
         },
+      ),
       ),
     );
   }
@@ -453,10 +482,13 @@ class _SummaryChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: AppSpacing.sm.w, vertical: 4.h),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: 4.0,
+      ),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(999.r),
+        borderRadius: BorderRadius.circular(999.0),
       ),
       child: Text(
         label,
@@ -493,17 +525,19 @@ class _LegTabButton extends StatelessWidget {
       color: selected
           ? AppColors.connectingAccent
           : (isDark ? AppColors.darkSurface : AppColors.white),
-      borderRadius: BorderRadius.circular(14.r),
+      borderRadius: BorderRadius.circular(_SeatSelectionMetrics.bannerRadius),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14.r),
+        borderRadius: BorderRadius.circular(_SeatSelectionMetrics.bannerRadius),
         child: Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: AppSpacing.md.w,
-            vertical: AppSpacing.sm.h,
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm,
           ),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14.r),
+            borderRadius: BorderRadius.circular(
+              _SeatSelectionMetrics.bannerRadius,
+            ),
             border: Border.all(
               color: selected
                   ? AppColors.connectingAccent
@@ -551,8 +585,8 @@ class _SeatLegendBar extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     return Wrap(
-      spacing: AppSpacing.md.w,
-      runSpacing: AppSpacing.xs.h,
+      spacing: AppSpacing.md,
+      runSpacing: AppSpacing.xs,
       children: <Widget>[
         _LegendItem(
           label: l10n.legendAvailable,
@@ -615,15 +649,15 @@ class _LegendItem extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         Container(
-          width: 14.r,
-          height: 14.r,
+          width: 14.0,
+          height: 14.0,
           decoration: BoxDecoration(
             color: color,
-            borderRadius: BorderRadius.circular(4.r),
+            borderRadius: BorderRadius.circular(4.0),
             border: Border.all(color: borderColor, width: 1.3),
           ),
         ),
-        SizedBox(width: 5.w),
+        const SizedBox(width: 6.0),
         Text(
           label,
           style: theme.textTheme.labelSmall?.copyWith(
@@ -638,14 +672,17 @@ class _LegendItem extends StatelessWidget {
 
 class _SeatSelectionBottomBar extends StatelessWidget {
   const _SeatSelectionBottomBar({
+    super.key,
     required this.state,
     required this.localeCode,
     required this.l10n,
+    required this.metrics,
   });
 
   final SeatSelectionState state;
   final String localeCode;
   final AppLocalizations l10n;
+  final _SeatSelectionMetrics metrics;
 
   @override
   Widget build(BuildContext context) {
@@ -668,10 +705,10 @@ class _SeatSelectionBottomBar extends StatelessWidget {
 
     return Container(
       padding: EdgeInsets.fromLTRB(
-        AppSpacing.lg.w,
-        AppSpacing.md.h,
-        AppSpacing.lg.w,
-        AppSpacing.lg.h,
+        metrics.pageHorizontalPadding,
+        metrics.bottomBarTopPadding,
+        metrics.pageHorizontalPadding,
+        metrics.bottomBarBottomPadding,
       ),
       decoration: BoxDecoration(
         color: colorScheme.surface,
@@ -698,6 +735,7 @@ class _SeatSelectionBottomBar extends StatelessWidget {
                       ),
                       Text(
                         selectedSummary,
+                        key: const Key('seat_selection_summary_text'),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodyMedium?.copyWith(
@@ -714,6 +752,7 @@ class _SeatSelectionBottomBar extends StatelessWidget {
                     state.estimatedTotalFareMinor,
                     localeCode,
                   ),
+                  key: const Key('seat_selection_total_fare'),
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w800,
                     color: colorScheme.primary,
@@ -722,17 +761,29 @@ class _SeatSelectionBottomBar extends StatelessWidget {
               ],
             ),
             AppSpacing.verticalMd,
-            AppPrimaryButton(
-              key: const Key('seat_selection_confirm_hold_button'),
-              label: l10n.confirmSeatsHoldButton,
-              leadingIcon: Icons.lock_clock_outlined,
-              isLoading: state.isSubmitting,
-              onPressed: state.isSelectionComplete && !state.isSubmitting
-                  ? () => context.read<SeatSelectionBloc>().add(
-                      const SeatSelectionConfirmHoldRequested(),
-                    )
-                  : null,
-            ),
+            if (state.hasActiveHold &&
+                state.status == SeatSelectionStatus.holdConfirmed)
+              AppPrimaryButton(
+                key: const Key('seat_selection_continue_passenger_info_button'),
+                label: l10n.continueToPassengerDetailsButton,
+                leadingIcon: Icons.arrow_forward_rounded,
+                isLoading: state.isSubmitting,
+                onPressed: state.isSubmitting
+                    ? null
+                    : () => _openPassengerInformation(context, state),
+              )
+            else
+              AppPrimaryButton(
+                key: const Key('seat_selection_confirm_hold_button'),
+                label: l10n.confirmSeatsHoldButton,
+                leadingIcon: Icons.lock_clock_outlined,
+                isLoading: state.isSubmitting,
+                onPressed: state.isSelectionComplete && !state.isSubmitting
+                    ? () => context.read<SeatSelectionBloc>().add(
+                        const SeatSelectionConfirmHoldRequested(),
+                      )
+                    : null,
+              ),
             if (state.hasActiveHold) ...<Widget>[
               AppSpacing.verticalSm,
               AppSecondaryButton(
@@ -748,6 +799,90 @@ class _SeatSelectionBottomBar extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+Future<void> _openPassengerInformation(
+  BuildContext context,
+  SeatSelectionState state,
+) async {
+  final router = GoRouter.maybeOf(context);
+  if (router == null) {
+    return;
+  }
+  final breakdown =
+      state.passengerBreakdown ??
+      PassengerBreakdown(
+        adults: state.requiredSeatCount,
+        children: 0,
+        infants: state.infantCount,
+      );
+  final passengerInfoArgs = PassengerInfoArgs(
+    isConnecting: state.isConnecting,
+    leg1TripId: state.leg1TripId,
+    leg2TripId: state.leg2TripId,
+    passengerBreakdown: breakdown,
+    leg1SelectedSeatIds: state.selectedLeg1SeatIds,
+    leg2SelectedSeatIds: state.selectedLeg2SeatIds,
+  );
+  if (!passengerInfoArgs.isValid) {
+    return;
+  }
+  await router.push(RoutePath.passengerInfo, extra: passengerInfoArgs);
+  if (context.mounted) {
+    context.read<SeatSelectionBloc>().add(
+      const SeatSelectionRefreshRequested(),
+    );
+  }
+}
+
+/// Bounded viewport-responsive spacing for [SeatSelectionPage] preventing `.w`
+/// / `.h` / `.r` bloat on tablets and large displays while giving narrow phones
+/// extra deck room and matching the `375×812` baseline geometry.
+class _SeatSelectionMetrics {
+  const _SeatSelectionMetrics({
+    required this.pageHorizontalPadding,
+    required this.pageVerticalPadding,
+    required this.cardPadding,
+    required this.bottomBarTopPadding,
+    required this.bottomBarBottomPadding,
+  });
+
+  static const double cardRadius = 16.0;
+  static const double bannerRadius = 14.0;
+  static const double bannerIconSize = 20.0;
+
+  final double pageHorizontalPadding;
+  final double pageVerticalPadding;
+  final double cardPadding;
+  final double bottomBarTopPadding;
+  final double bottomBarBottomPadding;
+
+  factory _SeatSelectionMetrics.of(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    final width = size.width;
+    final height = size.height;
+    final isCompactWidth = width < 360.0;
+    final isTabletWidth = width >= 600.0;
+    final isShortHeight = height < 500.0;
+
+    return _SeatSelectionMetrics(
+      pageHorizontalPadding: isCompactWidth
+          ? AppSpacing.md
+          : (isTabletWidth ? AppSpacing.xl : AppSpacing.lg),
+      pageVerticalPadding: isCompactWidth || isShortHeight
+          ? AppSpacing.md
+          : AppSpacing.lg,
+      cardPadding: isCompactWidth
+          ? 10.0
+          : (isTabletWidth ? AppSpacing.lg : AppSpacing.md),
+      bottomBarTopPadding: isCompactWidth || isShortHeight
+          ? AppSpacing.sm
+          : AppSpacing.md,
+      bottomBarBottomPadding: isShortHeight
+          ? AppSpacing.sm
+          : (isTabletWidth ? AppSpacing.lg : AppSpacing.md),
     );
   }
 }

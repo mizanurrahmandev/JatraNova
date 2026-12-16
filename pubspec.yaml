@@ -64,3 +64,6 @@ flutter:
     - assets/illustrations/email_illustration.png
     - assets/illustrations/bus_illustration.png
     - assets/illustrations/search_bus_illustration.jpg
+    - assets/layouts/non_ac_2x2.json
+    - assets/layouts/ac_business_2x1.json
+    - assets/layouts/ac_sleeper_multi_deck.json

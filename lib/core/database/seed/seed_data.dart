@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:jatra_nova/core/database/db_tables.dart';
 import 'package:jatra_nova/features/authentication/data/models/user_model.dart';
 import 'package:jatra_nova/features/authentication/data/services/salted_sha256_password_hasher.dart';
@@ -156,14 +157,21 @@ abstract final class SeedData {
       return;
     }
 
-    final baseDayStart = _utcStartOfNextDayMs(nowUtcMs);
+    final anchorLocal = DateTime.fromMillisecondsSinceEpoch(
+      nowUtcMs,
+      isUtc: true,
+    ).toLocal();
     const int seatsPerTrip = 16;
 
     for (var day = 0; day < 7; day++) {
-      final dayMs = baseDayStart + Duration(days: day).inMilliseconds;
+      final localDay = DateTime(
+        anchorLocal.year,
+        anchorLocal.month,
+        anchorLocal.day + 1 + day,
+      );
       final dayTrips = _buildDemoTripsForDay(
         day: day,
-        dayStartUtcMs: dayMs,
+        localDay: localDay,
         totalSeats: seatsPerTrip,
       );
       for (final trip in dayTrips) {
@@ -192,10 +200,37 @@ abstract final class SeedData {
     }
   }
 
-  static int _utcStartOfNextDayMs(int nowUtcMs) {
-    final now = DateTime.fromMillisecondsSinceEpoch(nowUtcMs, isUtc: true);
-    final nextDay = DateTime.utc(now.year, now.month, now.day + 1);
-    return nextDay.millisecondsSinceEpoch;
+  /// Computes the UTC epoch milliseconds corresponding to `00:00` of the
+  /// next **local calendar day** after [nowUtcMs].
+  ///
+  /// When [timeZoneOffset] is omitted, uses the host platform's local timezone
+  /// cleanly via [DateTime.toLocal] / [DateTime.toUtc]. An explicit
+  /// [timeZoneOffset] is accepted only for timezone-boundary tests.
+  @visibleForTesting
+  static int computeNextLocalDayStartUtcMs(
+    int nowUtcMs, {
+    Duration? timeZoneOffset,
+  }) {
+    if (timeZoneOffset != null) {
+      final shifted = DateTime.fromMillisecondsSinceEpoch(
+        nowUtcMs,
+        isUtc: true,
+      ).add(timeZoneOffset);
+      return DateTime.utc(
+        shifted.year,
+        shifted.month,
+        shifted.day + 1,
+      ).subtract(timeZoneOffset).millisecondsSinceEpoch;
+    }
+    final anchorLocal = DateTime.fromMillisecondsSinceEpoch(
+      nowUtcMs,
+      isUtc: true,
+    ).toLocal();
+    return DateTime(
+      anchorLocal.year,
+      anchorLocal.month,
+      anchorLocal.day + 1,
+    ).toUtc().millisecondsSinceEpoch;
   }
 
   static String _seatCodeForIndex(int index) {
@@ -363,11 +398,16 @@ abstract final class SeedData {
 
   static List<Map<String, Object?>> _buildDemoTripsForDay({
     required int day,
-    required int dayStartUtcMs,
+    required DateTime localDay,
     required int totalSeats,
   }) {
-    int atHour(int h, [int m = 0]) =>
-        dayStartUtcMs + Duration(hours: h, minutes: m).inMilliseconds;
+    int atHour(int h, [int m = 0]) => DateTime(
+      localDay.year,
+      localDay.month,
+      localDay.day,
+      h,
+      m,
+    ).toUtc().millisecondsSinceEpoch;
 
     return <Map<String, Object?>>[
       <String, Object?>{

@@ -137,6 +137,13 @@ This document defines the aligned local SQLite design for JatraNova Passenger Ap
     -   `CHECK((status != 'blocked') OR (hold_user_id IS NULL AND hold_session_id IS NULL AND hold_expiry IS NULL AND booking_id IS NULL))`
 -   Index: `idx_trip_seats_trip_status ON trip_seats(trip_id, status, hold_expiry)`. Hold TTL is **5 minutes (`300,000 ms`)** per `BK-04`, preserved without reset on back-navigation; re-check availability using lazy expiry (`hold_expiry < now`) inside `db.transaction` before holding or confirming seats across 1-leg direct or 2-leg connecting journeys (`BK-05`).
 
+#### Physical Bus Layout Assets vs. `trips` & `trip_seats` Boundary (`BLE-11`)
+
+-   **Schema stays at `v3` (20 tables):** SQLite remains at `databaseVersion = 3` with the existing 20-table schema. No layout-specific SQLite tables (`bus_layouts`, `deck_layouts`, `layout_elements`) exist, and no `trips.layout_id` column has been added.
+-   **JSON assets hold physical geometry only:** Coach layout blueprints (`non_ac_2x2.json`, `ac_business_2x1.json`, `ac_sleeper_multi_deck.json`) live as bundled JSON assets under `assets/layouts/` and contain strictly physical layout structure, coordinates, deck definitions, and localized labels — never live availability, fares, booking status, or hold ownership.
+-   **Coach-type resolution & strict 1-to-1 seat mapping:** `JsonFirstBusLayoutCatalogImpl` resolves the physical layout asynchronously from `trips.bus_type` (`'non_ac'`, `'ac_business'`, `'ac_sleeper'`), and `BusLayoutValidator.mapSeatsToTrip` enforces strict 1-to-1 mapping between every bookable JSON `seatCode` (`seat_code`) and `trip_seats.seat_number` for that trip.
+-   **SQLite authority unchanged:** SQLite `trip_seats` remains the single authoritative source of truth for live seat availability, temporary hold ownership (`hold_user_id` / `hold_session_id`), `hold_expiry`, and permanent booking assignment (`booking_id`).
+
 ### 9. `bookings`
 -   `id TEXT PRIMARY KEY`
 -   `booking_number TEXT NOT NULL UNIQUE`

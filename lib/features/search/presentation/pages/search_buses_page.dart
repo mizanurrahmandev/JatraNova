@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
@@ -180,262 +179,301 @@ class _SearchBusesView extends StatelessWidget {
           },
         ),
       ],
-      child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
-        child: Scaffold(
-          backgroundColor: isDark
-              ? colorScheme.surface
-              : AppColors.onboardingBackgroundFallback,
-          body: Stack(
-            fit: StackFit.expand,
-            children: <Widget>[
-              if (!isDark)
-                Image.asset(
-                  AppAssets.searchBackground,
-                  key: const Key('search_buses_background'),
-                  fit: BoxFit.cover,
-                  alignment: Alignment.center,
-                ),
-              SafeArea(
-                child: BlocBuilder<SearchBloc, SearchState>(
-                  builder: (BuildContext context, SearchState state) {
-                    if (state.status == SearchStatus.initial ||
-                        state.status == SearchStatus.loading) {
-                      return Center(
-                        child: CircularProgressIndicator(
-                          color: colorScheme.primary,
-                        ),
-                      );
-                    }
+      child: Scaffold(
+        backgroundColor: theme.scaffoldBackgroundColor,
+        body: Stack(
+          fit: StackFit.expand,
+          children: <Widget>[
+            if (!isDark)
+              Image.asset(
+                AppAssets.searchBackground,
+                key: const Key('search_buses_background'),
+                fit: BoxFit.cover,
+                alignment: Alignment.center,
+              ),
+            SafeArea(
+              child: BlocBuilder<SearchBloc, SearchState>(
+                builder: (BuildContext context, SearchState state) {
+                  if (state.status == SearchStatus.initial ||
+                      state.status == SearchStatus.loading) {
+                    return Center(
+                      child: CircularProgressIndicator(
+                        color: colorScheme.primary,
+                      ),
+                    );
+                  }
 
-                    if (state.status == SearchStatus.failure) {
-                      return Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(AppSpacing.xl),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              Text(
-                                l10n.errorGeneric,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  color: headingColor,
-                                  fontSize: 16.sp,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                  if (state.status == SearchStatus.failure) {
+                    return Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppSpacing.xl),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            Text(
+                              l10n.errorGeneric,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: headingColor,
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.w600,
                               ),
-                              AppSpacing.verticalLg,
-                              ElevatedButton(
-                                onPressed: () => context.read<SearchBloc>().add(
-                                  SearchStarted(languageCode: localeCode),
-                                ),
-                                child: Text(l10n.retry),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    }
-
-                    final dateText = state.journeyDate != null
-                        ? DateFormat(
-                            'EEE, MMM d, y',
-                            localeCode,
-                          ).format(state.journeyDate!)
-                        : '';
-                    final passengerText = _formatPassengerSummary(l10n, state);
-
-                    return LayoutBuilder(
-                      builder: (BuildContext context, BoxConstraints constraints) {
-                        return SingleChildScrollView(
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(
-                              minHeight: constraints.maxHeight,
                             ),
-                            child: IntrinsicHeight(
-                              child: Column(
-                                children: <Widget>[
-                                  // Top Header Bar
-                                  Padding(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 10.w,
-                                      vertical: 6.h,
-                                    ),
-                                    child: Row(
-                                      children: <Widget>[
-                                        IconButton(
-                                          key: const Key(
-                                            'search_buses_back_button',
-                                          ),
-                                          onPressed: () => _handleBack(context),
-                                          icon: Icon(
-                                            Icons.arrow_back_ios_new_rounded,
-                                            size: 22.sp,
-                                            color: headingColor,
-                                          ),
-                                        ),
-                                        Expanded(
-                                          child: Text(
-                                            l10n.searchBuses,
-                                            textAlign: TextAlign.center,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: TextStyle(
-                                              color: headingColor,
-                                              fontSize: 21.sp,
-                                              fontWeight: FontWeight.w800,
-                                              letterSpacing: -0.3,
-                                            ),
-                                          ),
-                                        ),
-                                        IconButton(
-                                          key: const Key(
-                                            'search_buses_filter_button',
-                                          ),
-                                          onPressed: () => _showSnack(
-                                            context,
-                                            l10n.searchSubScreenPendingNotice,
-                                          ),
-                                          icon: Icon(
-                                            Icons.tune_rounded,
-                                            size: 24.sp,
-                                            color: headingColor,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
+                            AppSpacing.verticalLg,
+                            ElevatedButton(
+                              onPressed: () => context.read<SearchBloc>().add(
+                                SearchStarted(languageCode: localeCode),
+                              ),
+                              child: Text(l10n.retry),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }
+
+                  final dateText = state.journeyDate != null
+                      ? DateFormat(
+                          'EEE, MMM d, y',
+                          localeCode,
+                        ).format(state.journeyDate!)
+                      : '';
+                  final passengerText = _formatPassengerSummary(l10n, state);
+
+                  return LayoutBuilder(
+                    builder: (BuildContext context, BoxConstraints constraints) {
+                      return SingleChildScrollView(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: constraints.maxHeight,
+                          ),
+                          child: IntrinsicHeight(
+                            child: Column(
+                              children: <Widget>[
+                                // Top Header Bar
+                                Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 10.w,
+                                    vertical: 6.h,
                                   ),
-                                  AppSpacing.verticalSm,
-                                  // Search Criteria Card
-                                  Padding(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 20.w,
-                                    ),
-                                    child: _SearchCriteriaCard(
-                                      fromValue:
-                                          state.originStop?.name ??
-                                          l10n.selectOriginTitle,
-                                      toValue:
-                                          state.destinationStop?.name ??
-                                          l10n.selectDestinationTitle,
-                                      dateValue: dateText,
-                                      passengersValue: passengerText,
-                                      onFromTap: () => _openSelectLocation(
-                                        context,
-                                        state,
-                                        SelectLocationField.from,
-                                      ),
-                                      onToTap: () => _openSelectLocation(
-                                        context,
-                                        state,
-                                        SelectLocationField.to,
-                                      ),
-                                      onDateTap: () =>
-                                          _openSelectDate(context, state),
-                                      onPassengersTap: () =>
-                                          _openPassengers(context, state),
-                                    ),
-                                  ),
-                                  SizedBox(height: 20.h),
-                                  // Primary Search CTA Button
-                                  Padding(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 20.w,
-                                    ),
-                                    child: SizedBox(
-                                      width: double.infinity,
-                                      height: 54.h,
-                                      child: ElevatedButton(
+                                  child: Row(
+                                    children: <Widget>[
+                                      IconButton(
                                         key: const Key(
-                                          'search_buses_submit_button',
+                                          'search_buses_back_button',
                                         ),
-                                        onPressed: () => context
-                                            .read<SearchBloc>()
-                                            .add(const SearchSubmitted()),
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor: isDark
-                                              ? colorScheme.primary
-                                              : AppColors.onboardingButtonNavy,
-                                          foregroundColor: AppColors.white,
-                                          elevation: 0,
-                                          shape: const StadiumBorder(),
+                                        onPressed: () => _handleBack(context),
+                                        icon: Icon(
+                                          Icons.arrow_back_ios_new_rounded,
+                                          size: 22.sp,
+                                          color: headingColor,
                                         ),
+                                      ),
+                                      Expanded(
                                         child: Text(
                                           l10n.searchBuses,
+                                          textAlign: TextAlign.center,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
                                           style: TextStyle(
-                                            fontSize: 17.sp,
-                                            fontWeight: FontWeight.w600,
+                                            color: headingColor,
+                                            fontSize: 21.sp,
+                                            fontWeight: FontWeight.w800,
+                                            letterSpacing: -0.3,
                                           ),
+                                        ),
+                                      ),
+                                      IconButton(
+                                        key: const Key(
+                                          'search_buses_filter_button',
+                                        ),
+                                        onPressed: () => _showSnack(
+                                          context,
+                                          l10n.searchSubScreenPendingNotice,
+                                        ),
+                                        icon: Icon(
+                                          Icons.tune_rounded,
+                                          size: 24.sp,
+                                          color: headingColor,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                AppSpacing.verticalSm,
+                                // Search Criteria Card
+                                Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 20.w,
+                                  ),
+                                  child: _SearchCriteriaCard(
+                                    fromValue:
+                                        state.originStop?.name ??
+                                        l10n.selectOriginTitle,
+                                    toValue:
+                                        state.destinationStop?.name ??
+                                        l10n.selectDestinationTitle,
+                                    dateValue: dateText,
+                                    passengersValue: passengerText,
+                                    onFromTap: () => _openSelectLocation(
+                                      context,
+                                      state,
+                                      SelectLocationField.from,
+                                    ),
+                                    onToTap: () => _openSelectLocation(
+                                      context,
+                                      state,
+                                      SelectLocationField.to,
+                                    ),
+                                    onDateTap: () =>
+                                        _openSelectDate(context, state),
+                                    onPassengersTap: () =>
+                                        _openPassengers(context, state),
+                                  ),
+                                ),
+                                SizedBox(height: 20.h),
+                                // Primary Search CTA Button
+                                Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 20.w,
+                                  ),
+                                  child: SizedBox(
+                                    width: double.infinity,
+                                    height: 54.h,
+                                    child: ElevatedButton(
+                                      key: const Key(
+                                        'search_buses_submit_button',
+                                      ),
+                                      onPressed: () => context
+                                          .read<SearchBloc>()
+                                          .add(const SearchSubmitted()),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: isDark
+                                            ? colorScheme.primary
+                                            : AppColors.onboardingButtonNavy,
+                                        foregroundColor: AppColors.white,
+                                        elevation: 0,
+                                        shape: const StadiumBorder(),
+                                      ),
+                                      child: Text(
+                                        l10n.searchBuses,
+                                        style: TextStyle(
+                                          fontSize: 17.sp,
+                                          fontWeight: FontWeight.w600,
                                         ),
                                       ),
                                     ),
                                   ),
-                                  SizedBox(height: 10.h),
-                                  // Supplied Bus Illustration (edge-to-edge)
-                                  Expanded(
-                                    child: ConstrainedBox(
-                                      constraints: BoxConstraints(
-                                        minHeight: 150.h,
-                                        maxHeight: 230.h,
-                                      ),
-                                      child: SizedBox(
-                                        width: double.infinity,
-                                        child: ShaderMask(
-                                          shaderCallback: (Rect bounds) {
-                                            return const LinearGradient(
-                                              begin: Alignment.topCenter,
-                                              end: Alignment.bottomCenter,
-                                              colors: <Color>[
-                                                Colors.transparent,
-                                                Colors.black,
-                                              ],
-                                              stops: <double>[0.0, 0.22],
-                                            ).createShader(bounds);
-                                          },
-                                          blendMode: BlendMode.dstIn,
-                                          child: Image.asset(
-                                            AppAssets.searchBusIllustration,
-                                            key: const Key(
-                                              'search_buses_illustration',
+                                ),
+                                SizedBox(height: 10.h),
+                                // Supplied Bus Illustration (edge-to-edge in Light Mode,
+                                // muted framed presentation in Dark Mode)
+                                Expanded(
+                                  child: ConstrainedBox(
+                                    constraints: BoxConstraints(
+                                      minHeight: 150.h,
+                                      maxHeight: 230.h,
+                                    ),
+                                    child: isDark
+                                        ? Padding(
+                                            padding: EdgeInsets.symmetric(
+                                              horizontal: 20.w,
                                             ),
+                                            child: Container(
+                                              key: const Key(
+                                                'search_buses_illustration_dark_frame',
+                                              ),
+                                              width: double.infinity,
+                                              decoration: BoxDecoration(
+                                                color: colorScheme.surface,
+                                                borderRadius:
+                                                    BorderRadius.circular(20.r),
+                                                border: Border.all(
+                                                  color: colorScheme.outline,
+                                                ),
+                                              ),
+                                              child: ClipRRect(
+                                                borderRadius:
+                                                    BorderRadius.circular(19.r),
+                                                child: ColorFiltered(
+                                                  colorFilter:
+                                                      const ColorFilter.mode(
+                                                        AppColors.darkTextMuted,
+                                                        BlendMode.modulate,
+                                                      ),
+                                                  child: Image.asset(
+                                                    AppAssets
+                                                        .searchBusIllustration,
+                                                    key: const Key(
+                                                      'search_buses_illustration',
+                                                    ),
+                                                    width: double.infinity,
+                                                    fit: BoxFit.cover,
+                                                    alignment:
+                                                        Alignment.bottomCenter,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          )
+                                        : SizedBox(
                                             width: double.infinity,
-                                            fit: BoxFit.cover,
-                                            alignment: Alignment.bottomCenter,
+                                            child: ShaderMask(
+                                              shaderCallback: (Rect bounds) {
+                                                return const LinearGradient(
+                                                  begin: Alignment.topCenter,
+                                                  end: Alignment.bottomCenter,
+                                                  colors: <Color>[
+                                                    Colors.transparent,
+                                                    Colors.black,
+                                                  ],
+                                                  stops: <double>[0.0, 0.22],
+                                                ).createShader(bounds);
+                                              },
+                                              blendMode: BlendMode.dstIn,
+                                              child: Image.asset(
+                                                AppAssets.searchBusIllustration,
+                                                key: const Key(
+                                                  'search_buses_illustration',
+                                                ),
+                                                width: double.infinity,
+                                                fit: BoxFit.cover,
+                                                alignment:
+                                                    Alignment.bottomCenter,
+                                              ),
+                                            ),
                                           ),
-                                        ),
-                                      ),
+                                  ),
+                                ),
+                                SizedBox(height: 12.h),
+                                Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 24.w,
+                                  ),
+                                  child: Text(
+                                    l10n.searchTagline,
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      color: headingColor,
+                                      fontSize: 25.sp,
+                                      fontWeight: FontWeight.w800,
+                                      height: 1.15,
+                                      letterSpacing: -0.4,
                                     ),
                                   ),
-                                  SizedBox(height: 12.h),
-                                  Padding(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 24.w,
-                                    ),
-                                    child: Text(
-                                      l10n.searchTagline,
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        color: headingColor,
-                                        fontSize: 25.sp,
-                                        fontWeight: FontWeight.w800,
-                                        height: 1.15,
-                                        letterSpacing: -0.4,
-                                      ),
-                                    ),
-                                  ),
-                                  SizedBox(height: 36.h),
-                                ],
-                              ),
+                                ),
+                                SizedBox(height: 36.h),
+                              ],
                             ),
                           ),
-                        );
-                      },
-                    );
-                  },
-                ),
+                        ),
+                      );
+                    },
+                  );
+                },
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -468,11 +506,9 @@ class _SearchCriteriaCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final cardBg = isDark
-        ? theme.colorScheme.surfaceContainerHighest
-        : AppColors.white;
+    final cardBg = isDark ? theme.colorScheme.surface : AppColors.white;
     final dividerColor = isDark
-        ? theme.colorScheme.outlineVariant
+        ? theme.colorScheme.outline
         : AppColors.homeSurfaceBorder;
 
     return Container(

@@ -4,21 +4,27 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:injectable/injectable.dart';
 import 'package:jatra_nova/core/constants/app_spacing.dart';
+import 'package:jatra_nova/core/error/failure.dart';
 import 'package:jatra_nova/core/utils/session_bloc.dart';
 import 'package:jatra_nova/core/utils/session_state.dart';
+import 'package:jatra_nova/core/widgets/error_view.dart';
 import 'package:jatra_nova/core/widgets/main_shell_page.dart';
 import 'package:jatra_nova/features/authentication/presentation/pages/forgot_password_page.dart';
 import 'package:jatra_nova/features/authentication/presentation/pages/login_page.dart';
 import 'package:jatra_nova/features/authentication/presentation/pages/register_page.dart';
 import 'package:jatra_nova/features/authentication/presentation/pages/welcome_page.dart';
 import 'package:jatra_nova/features/booking/domain/entities/booking_route_args.dart';
+import 'package:jatra_nova/features/booking/presentation/pages/booking_review_page.dart';
 import 'package:jatra_nova/features/booking/presentation/pages/bus_details_page.dart';
 import 'package:jatra_nova/features/booking/presentation/pages/connection_details_page.dart';
+import 'package:jatra_nova/features/booking/presentation/pages/passenger_information_page.dart';
 import 'package:jatra_nova/features/booking/presentation/pages/seat_selection_page.dart';
 import 'package:jatra_nova/features/home/presentation/pages/home_page.dart';
 import 'package:jatra_nova/features/onboarding/presentation/pages/language_selection_page.dart';
 import 'package:jatra_nova/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:jatra_nova/features/onboarding/presentation/pages/splash_page.dart';
+import 'package:jatra_nova/features/payment/domain/entities/demo_payment_args.dart';
+import 'package:jatra_nova/features/payment/presentation/pages/demo_payment_page.dart';
 import 'package:jatra_nova/features/saved_passengers/presentation/pages/add_saved_passenger_page.dart';
 import 'package:jatra_nova/features/saved_passengers/presentation/pages/edit_saved_passenger_page.dart';
 import 'package:jatra_nova/features/saved_passengers/presentation/pages/saved_passengers_page.dart';
@@ -34,6 +40,8 @@ import 'package:jatra_nova/features/search/presentation/pages/select_location_pa
 import 'package:jatra_nova/features/settings/presentation/pages/edit_profile_page.dart';
 import 'package:jatra_nova/features/settings/presentation/pages/personal_information_page.dart';
 import 'package:jatra_nova/features/settings/presentation/pages/profile_page.dart';
+import 'package:jatra_nova/features/tickets/domain/entities/e_ticket_entities.dart';
+import 'package:jatra_nova/features/tickets/presentation/pages/e_ticket_page.dart';
 import 'package:jatra_nova/features/tickets/presentation/pages/my_tickets_page.dart';
 import 'package:jatra_nova/l10n/app_localizations.dart';
 
@@ -259,6 +267,54 @@ class AppRoute {
         ),
         GoRoute(
           parentNavigatorKey: _rootNavigatorKey,
+          path: RoutePath.passengerInfo,
+          builder: (BuildContext context, GoRouterState state) {
+            final l10n = AppLocalizations.of(context)!;
+            final extra = state.extra;
+            if (extra is PassengerInfoArgs && extra.isValid) {
+              return PassengerInformationPage(args: extra);
+            }
+            return _InvalidRouteArgsPage(title: l10n.passengerDetailsTitle);
+          },
+        ),
+        GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
+          path: RoutePath.bookingReview,
+          builder: (BuildContext context, GoRouterState state) {
+            final l10n = AppLocalizations.of(context)!;
+            final extra = state.extra;
+            if (extra is BookingReviewArgs && extra.isValid) {
+              return BookingReviewPage(args: extra);
+            }
+            return _InvalidRouteArgsPage(title: l10n.bookingReviewTitle);
+          },
+        ),
+        GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
+          path: RoutePath.demoPayment,
+          builder: (BuildContext context, GoRouterState state) {
+            final l10n = AppLocalizations.of(context)!;
+            final extra = state.extra;
+            if (extra is DemoPaymentArgs && extra.isValid) {
+              return DemoPaymentPage(args: extra);
+            }
+            return _InvalidRouteArgsPage(title: l10n.demoPaymentTitle);
+          },
+        ),
+        GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
+          path: RoutePath.eTicket,
+          builder: (BuildContext context, GoRouterState state) {
+            final l10n = AppLocalizations.of(context)!;
+            final extra = state.extra;
+            if (extra is ETicketViewerArgs && extra.isValid) {
+              return ETicketPage(args: extra);
+            }
+            return _InvalidRouteArgsPage(title: l10n.eTicketTitle);
+          },
+        ),
+        GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
           path: RoutePath.editProfile,
           builder: (BuildContext context, _) => const EditProfilePage(),
         ),
@@ -462,6 +518,39 @@ class _TemporaryDestinationPage extends StatelessWidget {
   }
 }
 
+class _InvalidRouteArgsPage extends StatelessWidget {
+  const _InvalidRouteArgsPage({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(title),
+        leading: IconButton(
+          key: const Key('invalid_route_args_back_button'),
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () {
+            final router = GoRouter.maybeOf(context);
+            if (router != null && router.canPop()) {
+              router.pop();
+            } else {
+              router?.go(RoutePath.guestHome);
+            }
+          },
+        ),
+      ),
+      body: ErrorView(
+        key: const Key('invalid_route_args_error_view'),
+        failureType: FailureType.validation,
+        message: l10n.errorValidation,
+      ),
+    );
+  }
+}
+
 class _BlocRefreshListenable extends ChangeNotifier {
   _BlocRefreshListenable(Stream<dynamic> stream) {
     _subscription = stream.asBroadcastStream().listen((_) => notifyListeners());
@@ -498,6 +587,10 @@ abstract final class RoutePath {
   static const String busDetails = '/bus-details';
   static const String connectionDetails = '/connection-details';
   static const String seatSelection = '/seat-selection';
+  static const String passengerInfo = '/passenger-info';
+  static const String bookingReview = '/booking-review';
+  static const String demoPayment = '/demo-payment';
+  static const String eTicket = '/e-ticket';
   static const String myTickets = '/my-tickets';
   static const String profile = '/profile';
   static const String editProfile = '/profile/edit';

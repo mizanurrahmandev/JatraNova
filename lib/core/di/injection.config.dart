@@ -10,6 +10,7 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
+import 'package:flutter/services.dart' as _i281;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart' as _i558;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
@@ -59,10 +60,14 @@ import 'package:jatra_nova/features/booking/data/repositories/booking_repository
     as _i227;
 import 'package:jatra_nova/features/booking/data/services/booking_hold_owner_provider_impl.dart'
     as _i993;
+import 'package:jatra_nova/features/booking/data/services/bundled_layout_asset_loader.dart'
+    as _i453;
 import 'package:jatra_nova/features/booking/data/services/demo_bus_layout_catalog_impl.dart'
     as _i400;
 import 'package:jatra_nova/features/booking/data/services/guest_session_store_impl.dart'
     as _i210;
+import 'package:jatra_nova/features/booking/data/services/json_first_bus_layout_catalog_impl.dart'
+    as _i574;
 import 'package:jatra_nova/features/booking/data/services/system_booking_clock.dart'
     as _i291;
 import 'package:jatra_nova/features/booking/domain/repositories/i_booking_draft_repository.dart'
@@ -121,10 +126,14 @@ import 'package:jatra_nova/features/booking/domain/usecases/save_booking_draft_u
     as _i781;
 import 'package:jatra_nova/features/booking/domain/usecases/verify_seat_holds_usecase_impl.dart'
     as _i316;
+import 'package:jatra_nova/features/booking/presentation/bloc/booking_review_bloc.dart'
+    as _i896;
 import 'package:jatra_nova/features/booking/presentation/bloc/bus_details_bloc.dart'
     as _i791;
 import 'package:jatra_nova/features/booking/presentation/bloc/connection_details_bloc.dart'
     as _i632;
+import 'package:jatra_nova/features/booking/presentation/bloc/passenger_info_bloc.dart'
+    as _i470;
 import 'package:jatra_nova/features/booking/presentation/bloc/seat_selection_bloc.dart'
     as _i926;
 import 'package:jatra_nova/features/home/data/datasources/home_local_datasource.dart'
@@ -143,6 +152,18 @@ import 'package:jatra_nova/features/onboarding/presentation/bloc/onboarding_bloc
     as _i95;
 import 'package:jatra_nova/features/onboarding/presentation/bloc/splash_bloc.dart'
     as _i1039;
+import 'package:jatra_nova/features/payment/data/datasources/demo_payment_local_datasource.dart'
+    as _i430;
+import 'package:jatra_nova/features/payment/data/repositories/demo_payment_repository_impl.dart'
+    as _i446;
+import 'package:jatra_nova/features/payment/domain/repositories/i_demo_payment_repository.dart'
+    as _i117;
+import 'package:jatra_nova/features/payment/domain/usecases/execute_demo_payment_usecase_impl.dart'
+    as _i407;
+import 'package:jatra_nova/features/payment/domain/usecases/i_execute_demo_payment_usecase.dart'
+    as _i538;
+import 'package:jatra_nova/features/payment/presentation/bloc/demo_payment_bloc.dart'
+    as _i917;
 import 'package:jatra_nova/features/saved_passengers/data/datasources/saved_passenger_local_datasource.dart'
     as _i892;
 import 'package:jatra_nova/features/saved_passengers/data/repositories/saved_passenger_repository_impl.dart'
@@ -211,6 +232,8 @@ import 'package:jatra_nova/features/tickets/data/repositories/tickets_repository
     as _i774;
 import 'package:jatra_nova/features/tickets/data/services/aes_gcm_qr_token_cipher_impl.dart'
     as _i1036;
+import 'package:jatra_nova/features/tickets/data/services/e_ticket_pdf_exporter_impl.dart'
+    as _i174;
 import 'package:jatra_nova/features/tickets/data/services/qr_key_dependency_checker_impl.dart'
     as _i641;
 import 'package:jatra_nova/features/tickets/data/services/qr_master_key_store_impl.dart'
@@ -223,6 +246,8 @@ import 'package:jatra_nova/features/tickets/data/services/secure_key_value_store
     as _i477;
 import 'package:jatra_nova/features/tickets/domain/repositories/i_tickets_repository.dart'
     as _i261;
+import 'package:jatra_nova/features/tickets/domain/services/i_e_ticket_pdf_exporter.dart'
+    as _i853;
 import 'package:jatra_nova/features/tickets/domain/services/i_qr_key_dependency_checker.dart'
     as _i165;
 import 'package:jatra_nova/features/tickets/domain/services/i_qr_master_key_store.dart'
@@ -233,10 +258,16 @@ import 'package:jatra_nova/features/tickets/domain/services/i_qr_token_generator
     as _i204;
 import 'package:jatra_nova/features/tickets/domain/services/i_qr_token_service.dart'
     as _i701;
+import 'package:jatra_nova/features/tickets/domain/usecases/i_load_e_ticket_usecase.dart'
+    as _i249;
 import 'package:jatra_nova/features/tickets/domain/usecases/i_lookup_guest_ticket_usecase.dart'
     as _i257;
+import 'package:jatra_nova/features/tickets/domain/usecases/load_e_ticket_usecase_impl.dart'
+    as _i505;
 import 'package:jatra_nova/features/tickets/domain/usecases/lookup_guest_ticket_usecase_impl.dart'
     as _i539;
+import 'package:jatra_nova/features/tickets/presentation/bloc/e_ticket_bloc.dart'
+    as _i468;
 import 'package:jatra_nova/features/tickets/presentation/bloc/tickets_bloc.dart'
     as _i774;
 import 'package:shared_preferences/shared_preferences.dart' as _i460;
@@ -261,19 +292,19 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i568.ForgotPasswordBloc>(() => _i568.ForgotPasswordBloc());
     gh.factory<_i779.FilterSortBloc>(() => _i779.FilterSortBloc());
     gh.factory<_i374.PassengersBloc>(() => _i374.PassengersBloc());
-    gh.factory<_i1046.SelectDateBloc>(() => _i1046.SelectDateBloc());
     gh.singleton<_i810.AppDatabase>(
       () => serviceModule.appDatabase,
       dispose: (i) => i.close(),
     );
+    gh.lazySingleton<_i281.AssetBundle>(() => serviceModule.assetBundle);
     gh.lazySingleton<_i558.FlutterSecureStorage>(
       () => serviceModule.flutterSecureStorage,
     );
+    gh.lazySingleton<_i400.DemoBusLayoutCatalogImpl>(
+      () => _i400.DemoBusLayoutCatalogImpl(),
+    );
     gh.lazySingleton<_i485.IPasswordHasher>(
       () => _i3.SaltedSha256PasswordHasher(),
-    );
-    gh.lazySingleton<_i730.IBusLayoutCatalog>(
-      () => _i400.DemoBusLayoutCatalogImpl(),
     );
     gh.lazySingleton<_i23.IAppExitHandler>(() => _i23.AppExitHandlerImpl());
     gh.lazySingleton<_i32.IGuestSessionStore>(
@@ -298,6 +329,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i16.ThemeBloc>(
       () => _i16.ThemeBloc(gh<_i833.IPreferencesService>()),
     );
+    gh.factory<_i1046.SelectDateBloc>(
+      () => _i1046.SelectDateBloc(gh<_i618.IBookingClock>()),
+    );
     gh.lazySingleton<_i164.IBookingDraftLocalDataSource>(
       () =>
           _i164.BookingDraftLocalDataSourceImpl(gh<_i460.SharedPreferences>()),
@@ -307,8 +341,17 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i558.FlutterSecureStorage>(),
       ),
     );
+    gh.lazySingleton<_i853.IETicketPdfExporter>(
+      () => _i174.ETicketPdfExporterImpl(),
+    );
     gh.lazySingleton<_i892.ISavedPassengerLocalDataSource>(
       () => _i892.SavedPassengerLocalDataSourceImpl(gh<_i779.Database>()),
+    );
+    gh.factory<_i152.ISearchLocalDataSource>(
+      () => _i152.SearchLocalDataSourceImpl(
+        gh<_i779.Database>(),
+        gh<_i618.IBookingClock>(),
+      ),
     );
     gh.lazySingleton<_i521.IAuthLocalDataSource>(
       () => _i521.AuthLocalDataSourceImpl(gh<_i779.Database>()),
@@ -319,14 +362,15 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i485.IPasswordHasher>(),
       ),
     );
+    gh.lazySingleton<_i453.BundledLayoutAssetLoader>(
+      () =>
+          _i453.BundledLayoutAssetLoader(assetBundle: gh<_i281.AssetBundle>()),
+    );
     gh.lazySingleton<_i1037.IBookingLocalDataSource>(
       () => _i1037.BookingLocalDataSourceImpl(
         gh<_i779.Database>(),
         gh<_i618.IBookingClock>(),
       ),
-    );
-    gh.factory<_i336.IHomeLocalDataSource>(
-      () => _i336.HomeLocalDataSourceImpl(gh<_i779.Database>()),
     );
     gh.lazySingleton<_i277.ITicketsLocalDataSource>(
       () => _i277.TicketsLocalDataSourceImpl(gh<_i779.Database>()),
@@ -337,20 +381,23 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i913.IAuthRepository>(),
       ),
     );
-    gh.factory<_i518.IHomeRepository>(
-      () => _i679.HomeRepositoryImpl(gh<_i336.IHomeLocalDataSource>()),
-    );
     gh.factory<_i427.IUpdateProfileUsecase>(
       () => _i1018.UpdateProfileUsecaseImpl(gh<_i913.IAuthRepository>()),
     );
     gh.lazySingleton<_i138.IBookingRepository>(
       () => _i227.BookingRepositoryImpl(gh<_i1037.IBookingLocalDataSource>()),
     );
-    gh.factory<_i152.ISearchLocalDataSource>(
-      () => _i152.SearchLocalDataSourceImpl(gh<_i779.Database>()),
+    gh.factory<_i336.IHomeLocalDataSource>(
+      () => _i336.HomeLocalDataSourceImpl(
+        gh<_i779.Database>(),
+        gh<_i618.IBookingClock>(),
+      ),
     );
-    gh.lazySingleton<_i261.ITicketsRepository>(
-      () => _i774.TicketsRepositoryImpl(gh<_i277.ITicketsLocalDataSource>()),
+    gh.lazySingleton<_i730.IBusLayoutCatalog>(
+      () => _i574.JsonFirstBusLayoutCatalogImpl(
+        gh<_i453.BundledLayoutAssetLoader>(),
+        gh<_i400.DemoBusLayoutCatalogImpl>(),
+      ),
     );
     gh.lazySingleton<_i165.IQrKeyDependencyChecker>(
       () => _i641.QrKeyDependencyCheckerImpl(gh<_i779.Database>()),
@@ -361,16 +408,10 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i865.ISearchRepository>(
       () => _i154.SearchRepositoryImpl(gh<_i152.ISearchLocalDataSource>()),
     );
-    gh.factory<_i825.IGetHomeDataUsecase>(
-      () => _i167.GetHomeDataUsecaseImpl(gh<_i518.IHomeRepository>()),
-    );
     gh.lazySingleton<_i208.IBookingDraftRepository>(
       () => _i777.BookingDraftRepositoryImpl(
         gh<_i164.IBookingDraftLocalDataSource>(),
       ),
-    );
-    gh.factory<_i926.HomeBloc>(
-      () => _i926.HomeBloc(gh<_i825.IGetHomeDataUsecase>()),
     );
     gh.factory<_i1046.ISaveBookingDraftUsecase>(
       () => _i781.SaveBookingDraftUsecaseImpl(
@@ -379,9 +420,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i891.IGetSearchStopsUsecase>(
       () => _i896.GetSearchStopsUsecaseImpl(gh<_i865.ISearchRepository>()),
-    );
-    gh.factory<_i257.ILookupGuestTicketUsecase>(
-      () => _i539.LookupGuestTicketUsecaseImpl(gh<_i261.ITicketsRepository>()),
     );
     gh.factory<_i576.ILoginUsecase>(
       () => _i324.LoginUsecaseImpl(gh<_i913.IAuthRepository>()),
@@ -416,12 +454,12 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i324.IGetUserByIdUsecase>(
       () => _i949.GetUserByIdUsecaseImpl(gh<_i913.IAuthRepository>()),
     );
+    gh.factory<_i518.IHomeRepository>(
+      () => _i679.HomeRepositoryImpl(gh<_i336.IHomeLocalDataSource>()),
+    );
     gh.factory<_i553.IGetConnectionDetailsUsecase>(
       () =>
           _i470.GetConnectionDetailsUsecaseImpl(gh<_i138.IBookingRepository>()),
-    );
-    gh.factory<_i774.TicketsBloc>(
-      () => _i774.TicketsBloc(gh<_i257.ILookupGuestTicketUsecase>()),
     );
     gh.lazySingleton<_i1056.SessionBloc>(
       () => _i1056.SessionBloc(
@@ -429,11 +467,20 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i324.IGetUserByIdUsecase>(),
       ),
     );
+    gh.lazySingleton<_i501.SearchBloc>(
+      () => _i501.SearchBloc(
+        gh<_i891.IGetSearchStopsUsecase>(),
+        gh<_i618.IBookingClock>(),
+      ),
+    );
     gh.factory<_i36.IGetSavedPassengersUsecase>(
       () => _i432.GetSavedPassengersUsecaseImpl(
         gh<_i182.ISavedPassengerRepository>(),
         gh<_i1056.SessionBloc>(),
       ),
+    );
+    gh.factory<_i825.IGetHomeDataUsecase>(
+      () => _i167.GetHomeDataUsecaseImpl(gh<_i518.IHomeRepository>()),
     );
     gh.factory<_i191.SearchResultsBloc>(
       () => _i191.SearchResultsBloc(gh<_i529.ISearchBusesUsecase>()),
@@ -454,6 +501,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i427.IUpdateProfileUsecase>(),
       ),
     );
+    gh.lazySingleton<_i430.IDemoPaymentLocalDataSource>(
+      () => _i430.DemoPaymentLocalDataSourceImpl(
+        gh<_i779.Database>(),
+        gh<_i618.IBookingClock>(),
+        gh<_i701.IQrTokenService>(),
+      ),
+    );
     gh.factory<_i716.IDeleteSavedPassengerUsecase>(
       () => _i195.DeleteSavedPassengerUsecaseImpl(
         gh<_i182.ISavedPassengerRepository>(),
@@ -472,8 +526,8 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i448.SelectLocationBloc>(
       () => _i448.SelectLocationBloc(gh<_i891.IGetSearchStopsUsecase>()),
     );
-    gh.lazySingleton<_i501.SearchBloc>(
-      () => _i501.SearchBloc(gh<_i891.IGetSearchStopsUsecase>()),
+    gh.factory<_i926.HomeBloc>(
+      () => _i926.HomeBloc(gh<_i825.IGetHomeDataUsecase>()),
     );
     gh.lazySingleton<_i535.IBookingHoldOwnerProvider>(
       () => _i993.BookingHoldOwnerProviderImpl(
@@ -489,9 +543,21 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i654.LoginBloc>(
       () => _i654.LoginBloc(gh<_i576.ILoginUsecase>()),
     );
+    gh.lazySingleton<_i261.ITicketsRepository>(
+      () => _i774.TicketsRepositoryImpl(
+        gh<_i277.ITicketsLocalDataSource>(),
+        gh<_i701.IQrTokenService>(),
+      ),
+    );
     gh.factory<_i632.ConnectionDetailsBloc>(
       () =>
           _i632.ConnectionDetailsBloc(gh<_i553.IGetConnectionDetailsUsecase>()),
+    );
+    gh.lazySingleton<_i249.ILoadETicketUsecase>(
+      () => _i505.LoadETicketUsecaseImpl(
+        gh<_i261.ITicketsRepository>(),
+        gh<_i1056.SessionBloc>(),
+      ),
     );
     gh.factory<_i870.IReleaseSeatHoldsUsecase>(
       () => _i593.ReleaseSeatHoldsUsecaseImpl(
@@ -531,10 +597,22 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i535.IBookingHoldOwnerProvider>(),
       ),
     );
+    gh.lazySingleton<_i117.IDemoPaymentRepository>(
+      () => _i446.DemoPaymentRepositoryImpl(
+        gh<_i430.IDemoPaymentLocalDataSource>(),
+      ),
+    );
     gh.factory<_i192.IAcquireDirectSeatHoldUsecase>(
       () => _i261.AcquireDirectSeatHoldUsecaseImpl(
         gh<_i138.IBookingRepository>(),
         gh<_i535.IBookingHoldOwnerProvider>(),
+      ),
+    );
+    gh.factory<_i468.ETicketBloc>(
+      () => _i468.ETicketBloc(
+        gh<_i249.ILoadETicketUsecase>(),
+        gh<_i853.IETicketPdfExporter>(),
+        gh<_i1056.SessionBloc>(),
       ),
     );
     gh.factory<_i70.IHandleBookingAuthToGuestTransitionUsecase>(
@@ -545,6 +623,16 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i618.IBookingClock>(),
       ),
     );
+    gh.lazySingleton<_i538.IExecuteDemoPaymentUsecase>(
+      () => _i407.ExecuteDemoPaymentUsecaseImpl(
+        gh<_i117.IDemoPaymentRepository>(),
+        gh<_i535.IBookingHoldOwnerProvider>(),
+        gh<_i355.IClearBookingDraftUsecase>(),
+      ),
+    );
+    gh.factory<_i257.ILookupGuestTicketUsecase>(
+      () => _i539.LookupGuestTicketUsecaseImpl(gh<_i261.ITicketsRepository>()),
+    );
     gh.factory<_i656.SavedPassengersBloc>(
       () => _i656.SavedPassengersBloc(
         gh<_i36.IGetSavedPassengersUsecase>(),
@@ -552,6 +640,22 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i582.IAddSavedPassengerUsecase>(),
         gh<_i88.IUpdateSavedPassengerUsecase>(),
         gh<_i716.IDeleteSavedPassengerUsecase>(),
+      ),
+    );
+    gh.factory<_i774.TicketsBloc>(
+      () => _i774.TicketsBloc(gh<_i257.ILookupGuestTicketUsecase>()),
+    );
+    gh.factory<_i896.BookingReviewBloc>(
+      () => _i896.BookingReviewBloc(
+        gh<_i1056.SessionBloc>(),
+        gh<_i451.IGetTripDetailsUsecase>(),
+        gh<_i553.IGetConnectionDetailsUsecase>(),
+        gh<_i439.IGetTripSeatMapUsecase>(),
+        gh<_i185.IVerifySeatHoldsUsecase>(),
+        gh<_i208.IBookingDraftRepository>(),
+        gh<_i1046.ISaveBookingDraftUsecase>(),
+        gh<_i70.IHandleBookingAuthToGuestTransitionUsecase>(),
+        gh<_i618.IBookingClock>(),
       ),
     );
     gh.factory<_i926.SeatSelectionBloc>(
@@ -572,6 +676,37 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i535.IBookingHoldOwnerProvider>(),
         gh<_i185.IVerifySeatHoldsUsecase>(),
         gh<_i70.IHandleBookingAuthToGuestTransitionUsecase>(),
+        gh<_i618.IBookingClock>(),
+      ),
+    );
+    gh.factory<_i917.DemoPaymentBloc>(
+      () => _i917.DemoPaymentBloc(
+        gh<_i1056.SessionBloc>(),
+        gh<_i538.IExecuteDemoPaymentUsecase>(),
+        gh<_i451.IGetTripDetailsUsecase>(),
+        gh<_i553.IGetConnectionDetailsUsecase>(),
+        gh<_i185.IVerifySeatHoldsUsecase>(),
+        gh<_i208.IBookingDraftRepository>(),
+        gh<_i1046.ISaveBookingDraftUsecase>(),
+        gh<_i70.IHandleBookingAuthToGuestTransitionUsecase>(),
+        gh<_i618.IBookingClock>(),
+      ),
+    );
+    gh.factory<_i470.PassengerInfoBloc>(
+      () => _i470.PassengerInfoBloc(
+        gh<_i1056.SessionBloc>(),
+        gh<_i324.IGetUserByIdUsecase>(),
+        gh<_i36.IGetSavedPassengersUsecase>(),
+        gh<_i451.IGetTripDetailsUsecase>(),
+        gh<_i553.IGetConnectionDetailsUsecase>(),
+        gh<_i439.IGetTripSeatMapUsecase>(),
+        gh<_i185.IVerifySeatHoldsUsecase>(),
+        gh<_i870.IReleaseSeatHoldsUsecase>(),
+        gh<_i208.IBookingDraftRepository>(),
+        gh<_i777.IRestoreBookingDraftUsecase>(),
+        gh<_i1046.ISaveBookingDraftUsecase>(),
+        gh<_i70.IHandleBookingAuthToGuestTransitionUsecase>(),
+        gh<_i535.IBookingHoldOwnerProvider>(),
         gh<_i618.IBookingClock>(),
       ),
     );

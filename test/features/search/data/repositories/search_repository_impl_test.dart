@@ -1,11 +1,22 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jatra_nova/core/database/app_database.dart';
 import 'package:jatra_nova/core/database/db_tables.dart';
+import 'package:jatra_nova/core/database/seed/seed_data.dart';
+import 'package:jatra_nova/features/booking/domain/services/i_booking_clock.dart';
 import 'package:jatra_nova/features/search/data/datasources/search_local_datasource.dart';
 import 'package:jatra_nova/features/search/data/repositories/search_repository_impl.dart';
 import 'package:jatra_nova/features/search/domain/entities/passenger_breakdown.dart';
 import 'package:jatra_nova/features/search/domain/entities/search_criteria.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+class _FixedSearchClock implements IBookingClock {
+  const _FixedSearchClock(this._nowUtcMs);
+
+  final int _nowUtcMs;
+
+  @override
+  int nowUtcMs() => _nowUtcMs;
+}
 
 void main() {
   late SearchRepositoryImpl repository;
@@ -194,4 +205,154 @@ void main() {
       }
     },
   );
+
+  group('Date-time boundary & Bangladesh UTC+6 anchoring', () {
+    test(
+      'SeedData.computeNextLocalDayStartUtcMs handles Bangladesh UTC+6 midnight boundary cleanly even when UTC date differs from local date',
+      () {
+        const bdOffset = Duration(hours: 6);
+
+        // 2026-12-10 23:59:59 +06:00 == 2026-12-10 17:59:59Z (same UTC & BD day Dec 10)
+        // Next BD local day start: 2026-12-11 00:00:00 +06:00 == 2026-12-10 18:00:00Z.
+        final beforeBdMidnightUtcMs = DateTime.utc(
+          2026,
+          12,
+          10,
+          17,
+          59,
+          59,
+        ).millisecondsSinceEpoch;
+        expect(
+          SeedData.computeNextLocalDayStartUtcMs(
+            beforeBdMidnightUtcMs,
+            timeZoneOffset: bdOffset,
+          ),
+          DateTime.utc(2026, 12, 10, 18, 0, 0).millisecondsSinceEpoch,
+        );
+
+        // 2026-12-11 00:00:00 +06:00 == 2026-12-10 18:00:00Z (UTC date is 10, BD date is 11)
+        // Next BD local day start: 2026-12-12 00:00:00 +06:00 == 2026-12-11 18:00:00Z.
+        final atBdMidnightUtcMs = DateTime.utc(
+          2026,
+          12,
+          10,
+          18,
+          0,
+          0,
+        ).millisecondsSinceEpoch;
+        expect(
+          SeedData.computeNextLocalDayStartUtcMs(
+            atBdMidnightUtcMs,
+            timeZoneOffset: bdOffset,
+          ),
+          DateTime.utc(2026, 12, 11, 18, 0, 0).millisecondsSinceEpoch,
+        );
+
+        // 2026-12-11 00:30:00 +06:00 == 2026-12-10 18:30:00Z (window that previously failed)
+        final postMidnightBdUtcMs = DateTime.utc(
+          2026,
+          12,
+          10,
+          18,
+          30,
+          0,
+        ).millisecondsSinceEpoch;
+        expect(
+          SeedData.computeNextLocalDayStartUtcMs(
+            postMidnightBdUtcMs,
+            timeZoneOffset: bdOffset,
+          ),
+          DateTime.utc(2026, 12, 11, 18, 0, 0).millisecondsSinceEpoch,
+        );
+      },
+    );
+
+    test(
+      'fixed post-midnight anchor returns _d0 direct, connecting, and sleeper trips for local tomorrow and respects local day boundaries',
+      () async {
+        final fixedLocalAnchor = DateTime(2026, 12, 11, 0, 30);
+        final fixedAnchorUtcMs = fixedLocalAnchor
+            .toUtc()
+            .millisecondsSinceEpoch;
+        final targetLocalDate = DateTime(2026, 12, 12);
+
+        await AppDatabase.configureForTesting(
+          databaseFactory: databaseFactoryFfi,
+          databasePath: inMemoryDatabasePath,
+          seedNowUtcMs: fixedAnchorUtcMs,
+        );
+        final fixedDb = await AppDatabase.instance.database;
+        final fixedRepo = SearchRepositoryImpl(
+          SearchLocalDataSourceImpl(
+            fixedDb,
+            _FixedSearchClock(fixedAnchorUtcMs),
+          ),
+        );
+
+        final stops = (await fixedRepo.getStops(
+          languageCode: 'en',
+        )).getOrElse(() => throw StateError('Expected Right'));
+        final dhaka = stops.firstWhere((s) => s.id == 'stop_dac');
+        final cgp = stops.firstWhere((s) => s.id == 'stop_cgp');
+        final bogura = stops.firstWhere((s) => s.id == 'stop_bgr');
+        final sylhet = stops.firstWhere((s) => s.id == 'stop_zyl');
+
+        final directRes = (await fixedRepo.searchTrips(
+          criteria: SearchCriteria(
+            originStop: dhaka,
+            destinationStop: cgp,
+            journeyDate: targetLocalDate,
+          ),
+          languageCode: 'en',
+        )).getOrElse(() => throw StateError('Expected Right'));
+        expect(directRes.any((r) => r.id == 'trip_dac_cgp_d0'), isTrue);
+
+        final connRes = (await fixedRepo.searchTrips(
+          criteria: SearchCriteria(
+            originStop: dhaka,
+            destinationStop: bogura,
+            journeyDate: targetLocalDate,
+          ),
+          languageCode: 'en',
+        )).getOrElse(() => throw StateError('Expected Right'));
+        expect(
+          connRes.any((r) => r.id == 'trip_dac_rnp_d0_trip_rnp_bgr_d0'),
+          isTrue,
+        );
+
+        final sleeperRes = (await fixedRepo.searchTrips(
+          criteria: SearchCriteria(
+            originStop: dhaka,
+            destinationStop: sylhet,
+            journeyDate: targetLocalDate,
+          ),
+          languageCode: 'en',
+        )).getOrElse(() => throw StateError('Expected Right'));
+        expect(sleeperRes.any((r) => r.id == 'trip_dac_zyl_d0'), isTrue);
+
+        // Dec 11 (local today) must NOT include any Dec 12 _d0 trips.
+        final todayRes = (await fixedRepo.searchTrips(
+          criteria: SearchCriteria(
+            originStop: dhaka,
+            destinationStop: cgp,
+            journeyDate: DateTime(2026, 12, 11),
+          ),
+          languageCode: 'en',
+        )).getOrElse(() => throw StateError('Expected Right'));
+        expect(todayRes.any((r) => r.id == 'trip_dac_cgp_d0'), isFalse);
+
+        // Dec 13 (local day + 2) must return _d1, not _d0.
+        final dayAfterRes = (await fixedRepo.searchTrips(
+          criteria: SearchCriteria(
+            originStop: dhaka,
+            destinationStop: cgp,
+            journeyDate: DateTime(2026, 12, 13),
+          ),
+          languageCode: 'en',
+        )).getOrElse(() => throw StateError('Expected Right'));
+        expect(dayAfterRes.any((r) => r.id == 'trip_dac_cgp_d0'), isFalse);
+        expect(dayAfterRes.any((r) => r.id == 'trip_dac_cgp_d1'), isTrue);
+      },
+    );
+  });
 }

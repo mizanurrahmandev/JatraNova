@@ -454,6 +454,14 @@
   "dropOffPointLabel": "Drop-off Point",
   "journeyDurationLabel": "Journey Duration",
   "farePerSeatLabel": "Fare per Seat",
+  "farePerSeatWithCapacity": "Fare per Seat ({count, plural, =1{1 Seat} other{{count} Seats}})",
+  "@farePerSeatWithCapacity": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "facilitiesTitle": "Facilities",
   "facilityAc": "AC",
   "facilityWifi": "Wi-Fi",
@@ -575,5 +583,188 @@
   "seatHoldReleasedMessage": "Your active seat hold has been released.",
   "totalFareLabel": "Total Fare",
   "acSleeperLabel": "AC Sleeper",
-  "acBusinessLabel": "AC Business"
+  "acBusinessLabel": "AC Business",
+  "passengerDetailsTitle": "Passenger Details",
+  "passengerSlotPrimaryLabel": "Passenger 1 (Account Holder)",
+  "passengerSlotNumberLabel": "Passenger {index}",
+  "@passengerSlotNumberLabel": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "assignedSeatLabel": "Seat {seat}",
+  "@assignedSeatLabel": {
+    "placeholders": {
+      "seat": {
+        "type": "String"
+      }
+    }
+  },
+  "connectingLegSeatsLabel": "Leg 1: {leg1Seat} • Leg 2: {leg2Seat}",
+  "@connectingLegSeatsLabel": {
+    "placeholders": {
+      "leg1Seat": {
+        "type": "String"
+      },
+      "leg2Seat": {
+        "type": "String"
+      }
+    }
+  },
+  "accountHolderReadOnlyHelper": "Prefilled from your profile (read-only). Update in Edit Profile before booking if needed.",
+  "selectSavedPassengerLabel": "Select Saved Passenger",
+  "changeSavedPassengerLabel": "Change Saved Passenger",
+  "duplicateSavedPassengerError": "Each seat must be assigned to a different saved passenger.",
+  "passengerInfoRequiredError": "Please complete all required passenger details before continuing.",
+  "savedPassengerSelectionRequiredError": "Please select a saved passenger for each additional seat.",
+  "authenticatedPassengerMismatchError": "Passenger 1 details must match your signed-in account profile.",
+  "guestSavedPassengerNotAllowedError": "Guest bookings must use manual passenger details instead of saved profiles.",
+  "seatHoldExpiredTitle": "Seat Hold Expired",
+  "selectSeatsAgainButton": "Select Seats Again",
+  "passengerTypeLabel": "Passenger Type",
+  "adultTypeLabel": "Adult",
+  "childTypeLabel": "Child",
+  "infantsNoSeatBadge": "{count, plural, =1{1 Infant (No seat required)} other{{count} Infants (No seat required)}}",
+  "@infantsNoSeatBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clearSelectionLabel": "Clear",
+  "savedPassengerInUseLabel": "Already assigned",
+  "savedPassengerSnapshotNote": "Saved snapshot preserved from your booking draft.",
+  "seatHoldActiveContinueNotice": "Your 5-minute seat hold is active. Continue to Passenger Details or release your hold.",
+  "continueToPassengerDetailsButton": "Continue to Passenger Details",
+  "passengerInfoDraftRestoredNotice": "Your previously entered passenger details were restored.",
+  "passengerInfoValidatedNotice": "Passenger details verified. Booking Review will be available in the next step.",
+  "unownedSavedPassengerError": "This saved passenger does not belong to your signed-in account.",
+  "guestPassengerHelper": "Enter passenger details manually for this seat.",
+  "selectPassengerRequiredPrompt": "Choose a saved passenger from your profile for this seat.",
+  "bookingReviewTitle": "Booking Review",
+  "fareBreakdownTitle": "Fare Breakdown",
+  "baseFareLabel": "Base Fare",
+  "legFareLabel": "Leg {order} Fare",
+  "@legFareLabel": {
+    "placeholders": {
+      "order": {
+        "type": "int"
+      }
+    }
+  },
+  "seatFareMultiplier": "{seatsLabel} × {unitFare}",
+  "@seatFareMultiplier": {
+    "placeholders": {
+      "seatsLabel": {
+        "type": "String"
+      },
+      "unitFare": {
+        "type": "String"
+      }
+    }
+  },
+  "totalPayableLabel": "Total",
+  "proceedToPaymentButton": "Proceed to Payment",
+  "seatsWithListSummary": "{seatsLabel} ({seatList})",
+  "@seatsWithListSummary": {
+    "placeholders": {
+      "seatsLabel": {
+        "type": "String"
+      },
+      "seatList": {
+        "type": "String"
+      }
+    }
+  },
+  "directJourneyBadge": "Direct Journey",
+  "bookingReviewConnectingNotice": "One Master Booking covers both legs under the same operator with separate seats per leg.",
+  "bookingReviewPaymentPendingNotice": "Booking reviewed. Demo Payment will be available in the next step.",
+  "bookingReviewMissingTripDataError": "Required trip or seat details could not be loaded. Please try again.",
+  "bookingReviewInvalidDraftError": "Booking review data is incomplete or out of sync. Please select your seats again.",
+  "demoPaymentTitle": "Demo Payment",
+  "demoPaymentBannerNotice": "This is a demo payment. No real money will be charged.",
+  "paymentMethodTitle": "Payment Method",
+  "paymentMethodMobileBanking": "Mobile Banking (Demo)",
+  "paymentMethodMobileBankingSubtitle": "Simulated local mobile wallet payment",
+  "paymentMethodCard": "Debit / Credit Card (Demo)",
+  "paymentMethodCardSubtitle": "Simulated card checkout without credentials",
+  "paymentMethodCashDemo": "Demo Cash",
+  "paymentMethodCashDemoSubtitle": "Simulated counter/cash payment confirmation",
+  "demoOutcomeSelectorTitle": "Demo Simulation Outcome",
+  "demoOutcomeSuccess": "Success",
+  "demoOutcomeFailed": "Failed",
+  "demoOutcomeCancelled": "Cancelled",
+  "paymentSummaryTitle": "Payment Summary",
+  "totalAmountLabel": "Total Amount",
+  "confirmDemoPaymentButton": "Confirm Demo Payment",
+  "cancelPaymentButton": "Cancel Payment",
+  "paymentProcessingTitle": "Processing",
+  "processingYourPaymentTitle": "Processing Your Payment...",
+  "processingYourPaymentSubtitle": "Please wait while we confirm your booking locally.",
+  "processingStepValidatingPayment": "Validating Demo Payment",
+  "processingStepCreatingBooking": "Creating Booking",
+  "processingStepIssuingTickets": "Issuing Tickets & Confirmation",
+  "paymentSuccessfulTitle": "Payment Successful!",
+  "paymentSuccessfulSubtitle": "Your booking has been confirmed successfully.",
+  "bookingIdLabel": "Booking ID",
+  "journeyDetailsTitle": "Journey Details",
+  "issuedTicketNumbersTitle": "Issued Ticket Numbers",
+  "guestLookupHintNotice": "Save your Ticket Number and Mobile Number to find your ticket anytime in My Tickets.",
+  "eTicketViewerPendingNotice": "Your tickets and encrypted QR tokens are saved. Full E-Ticket QR & PDF viewer will be available in the next step.",
+  "goToMyTicketsButton": "Go to My Tickets",
+  "backToHomeButton": "Back to Home",
+  "bookingFailedTitle": "Booking Failed",
+  "paymentFailedTitle": "Payment Failed!",
+  "paymentCancelledTitle": "Payment Cancelled",
+  "paymentFailedSubtitle": "Your demo payment did not succeed. Please try again.",
+  "paymentCancelledSubtitle": "You cancelled the demo payment. No booking or ticket was confirmed.",
+  "paymentFailedDetailBanner": "Error: Simulated payment failure. Your seat hold remains unchanged if still within the 5-minute window.",
+  "paymentCancelledDetailBanner": "Cancelled: No charges were made and no tickets were issued.",
+  "paymentAmountMismatchError": "Payable amount changed. Please review your booking again.",
+  "paymentIdempotencyConflictError": "This payment request conflicts with an earlier payment attempt.",
+  "tryAgainButton": "Try Again",
+  "goToHomeButton": "Go to Home",
+  "demoPaymentInvalidArgsError": "Payment session data is incomplete. Please return to Seat Selection.",
+  "bookingNotificationConfirmedTitle": "Booking Confirmed",
+  "bookingNotificationConfirmedBody": "Your demo booking {bookingNumber} is confirmed with {count, plural, =1{1 ticket} other{{count} tickets}}.",
+  "eTicketTitle": "E-Ticket",
+  "viewETicketButton": "View E-Ticket",
+  "showQrToBusStaffNotice": "Show this QR code to the bus staff during boarding.",
+  "haveASafeJourneyBanner": "Have a Safe Journey with JatraNova!",
+  "downloadTicketButton": "Download Ticket",
+  "downloadPdfButton": "Download PDF",
+  "shareTicketTooltip": "Share Ticket PDF",
+  "qrCodeSemanticLabel": "Boarding QR code for this ticket. Show to bus staff for verification.",
+  "qrUnavailableTitle": "QR Code Unavailable",
+  "qrRevokedOrMissingMessage": "This ticket no longer has an active QR code and cannot be used for boarding.",
+  "qrDecryptFailedMessage": "Unable to decrypt this ticket's local QR code on this device. No replacement token was generated.",
+  "qrNotEligibleStatusMessage": "An active boarding QR code is only shown for confirmed, valid issued tickets.",
+  "ticketAccessDeniedError": "You do not have permission to view this ticket.",
+  "ticketNotFoundTitle": "Ticket Not Found",
+  "ticketNotFoundSubtitle": "We could not find a matching ticket record on this device.",
+  "pdfExportSuccessNotice": "E-Ticket PDF saved locally: {filePath}",
+  "@pdfExportSuccessNotice": {
+    "placeholders": {
+      "filePath": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfExportFailedError": "Could not export E-Ticket PDF locally. Please try again.",
+  "pdfShareUnavailableNotice": "E-Ticket PDF saved to {filePath}. OS share sheet is unavailable without share_plus.",
+  "@pdfShareUnavailableNotice": {
+    "placeholders": {
+      "filePath": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingCopiedNotice": "Booking ID copied to clipboard",
+  "copyBookingIdTooltip": "Copy Booking ID",
+  "demoTicketNotice": "Demo E-Ticket (Local Offline Data)",
+  "eTicketPerPassengerNote": "1 Master E-Ticket per seat-occupying passenger",
+  "pdfAsciiFallbackNote": "Note: Exported PDF uses English ASCII text where Bangla font embedding is unavailable."
 }

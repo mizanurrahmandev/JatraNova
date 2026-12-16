@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
@@ -79,305 +78,290 @@ class _PassengersView extends StatelessWidget {
     final mutedColor = isDark
         ? colorScheme.onSurfaceVariant
         : AppColors.homeTextMuted;
-    final cardBg = isDark
-        ? colorScheme.surfaceContainerHighest
-        : AppColors.white;
+    final cardBg = isDark ? colorScheme.surface : AppColors.white;
     final borderColor = isDark
-        ? colorScheme.outlineVariant
+        ? colorScheme.outline
         : AppColors.homeSurfaceBorder;
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
-      child: Scaffold(
-        backgroundColor: isDark
-            ? colorScheme.surface
-            : AppColors.onboardingBackgroundFallback,
-        body: Stack(
-          fit: StackFit.expand,
-          children: <Widget>[
-            if (!isDark)
-              Image.asset(
-                AppAssets.searchBackground,
-                key: const Key('passengers_background'),
-                fit: BoxFit.cover,
-                alignment: Alignment.center,
-              ),
-            SafeArea(
-              child: BlocBuilder<PassengersBloc, PassengersState>(
-                builder: (BuildContext context, PassengersState state) {
-                  final b = state.breakdown;
-                  final numFmt = NumberFormat('#', localeCode);
+    return Scaffold(
+      backgroundColor: theme.scaffoldBackgroundColor,
+      body: Stack(
+        fit: StackFit.expand,
+        children: <Widget>[
+          if (!isDark)
+            Image.asset(
+              AppAssets.searchBackground,
+              key: const Key('passengers_background'),
+              fit: BoxFit.cover,
+              alignment: Alignment.center,
+            ),
+          SafeArea(
+            child: BlocBuilder<PassengersBloc, PassengersState>(
+              builder: (BuildContext context, PassengersState state) {
+                final b = state.breakdown;
+                final numFmt = NumberFormat('#', localeCode);
 
-                  return LayoutBuilder(
-                    builder: (BuildContext context, BoxConstraints constraints) {
-                      return SingleChildScrollView(
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            minHeight: constraints.maxHeight,
-                          ),
-                          child: IntrinsicHeight(
-                            child: Column(
-                              children: <Widget>[
-                                // Header
-                                Padding(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 10.w,
-                                    vertical: 6.h,
-                                  ),
-                                  child: Row(
-                                    children: <Widget>[
-                                      IconButton(
-                                        key: const Key(
-                                          'passengers_back_button',
-                                        ),
-                                        onPressed: () => _handleBack(context),
-                                        icon: Icon(
-                                          Icons.arrow_back_ios_new_rounded,
-                                          size: 22.sp,
+                return LayoutBuilder(
+                  builder: (BuildContext context, BoxConstraints constraints) {
+                    return SingleChildScrollView(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: constraints.maxHeight,
+                        ),
+                        child: IntrinsicHeight(
+                          child: Column(
+                            children: <Widget>[
+                              // Header
+                              Padding(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 10.w,
+                                  vertical: 6.h,
+                                ),
+                                child: Row(
+                                  children: <Widget>[
+                                    IconButton(
+                                      key: const Key('passengers_back_button'),
+                                      onPressed: () => _handleBack(context),
+                                      icon: Icon(
+                                        Icons.arrow_back_ios_new_rounded,
+                                        size: 22.sp,
+                                        color: headingColor,
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: Text(
+                                        l10n.passengersLabel,
+                                        textAlign: TextAlign.center,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
                                           color: headingColor,
+                                          fontSize: 21.sp,
+                                          fontWeight: FontWeight.w800,
+                                          letterSpacing: -0.3,
                                         ),
                                       ),
-                                      Expanded(
-                                        child: Text(
-                                          l10n.passengersLabel,
-                                          textAlign: TextAlign.center,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                            color: headingColor,
-                                            fontSize: 21.sp,
-                                            fontWeight: FontWeight.w800,
-                                            letterSpacing: -0.3,
-                                          ),
+                                    ),
+                                    SizedBox(width: 48.w),
+                                  ],
+                                ),
+                              ),
+                              AppSpacing.verticalMd,
+                              // Counter Card
+                              Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 20.w),
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 16.w,
+                                    vertical: 8.h,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: cardBg,
+                                    borderRadius: BorderRadius.circular(24.r),
+                                    border: Border.all(color: borderColor),
+                                    boxShadow: isDark
+                                        ? null
+                                        : <BoxShadow>[
+                                            BoxShadow(
+                                              color: AppColors
+                                                  .onboardingHeadingNavy
+                                                  .withValues(alpha: 0.06),
+                                              blurRadius: 18,
+                                              offset: const Offset(0, 8),
+                                            ),
+                                          ],
+                                  ),
+                                  child: Column(
+                                    children: <Widget>[
+                                      _PassengerCounterRow(
+                                        icon: Icons.person_rounded,
+                                        title: l10n.adultsLabel,
+                                        subtitle: l10n.adultsAgeRange,
+                                        countText: numFmt.format(b.adults),
+                                        countKey: const Key(
+                                          'adults_count_text',
                                         ),
+                                        minusKey: const Key(
+                                          'adults_minus_button',
+                                        ),
+                                        plusKey: const Key(
+                                          'adults_plus_button',
+                                        ),
+                                        onMinus: state.canDecrementAdults
+                                            ? () => context
+                                                  .read<PassengersBloc>()
+                                                  .add(
+                                                    const PassengersAdultsDecremented(),
+                                                  )
+                                            : null,
+                                        onPlus: state.canIncrementAdults
+                                            ? () => context
+                                                  .read<PassengersBloc>()
+                                                  .add(
+                                                    const PassengersAdultsIncremented(),
+                                                  )
+                                            : null,
                                       ),
-                                      SizedBox(width: 48.w),
+                                      Divider(color: borderColor, height: 1),
+                                      _PassengerCounterRow(
+                                        icon: Icons.boy_rounded,
+                                        title: l10n.childrenLabel,
+                                        subtitle: l10n.childrenAgeRange,
+                                        countText: numFmt.format(b.children),
+                                        countKey: const Key(
+                                          'children_count_text',
+                                        ),
+                                        minusKey: const Key(
+                                          'children_minus_button',
+                                        ),
+                                        plusKey: const Key(
+                                          'children_plus_button',
+                                        ),
+                                        onMinus: state.canDecrementChildren
+                                            ? () => context
+                                                  .read<PassengersBloc>()
+                                                  .add(
+                                                    const PassengersChildrenDecremented(),
+                                                  )
+                                            : null,
+                                        onPlus: state.canIncrementChildren
+                                            ? () => context
+                                                  .read<PassengersBloc>()
+                                                  .add(
+                                                    const PassengersChildrenIncremented(),
+                                                  )
+                                            : null,
+                                      ),
+                                      Divider(color: borderColor, height: 1),
+                                      _PassengerCounterRow(
+                                        icon: Icons.child_care_rounded,
+                                        title: l10n.infantsLabel,
+                                        subtitle: l10n.infantsAgeRange,
+                                        countText: numFmt.format(b.infants),
+                                        countKey: const Key(
+                                          'infants_count_text',
+                                        ),
+                                        minusKey: const Key(
+                                          'infants_minus_button',
+                                        ),
+                                        plusKey: const Key(
+                                          'infants_plus_button',
+                                        ),
+                                        onMinus: state.canDecrementInfants
+                                            ? () => context
+                                                  .read<PassengersBloc>()
+                                                  .add(
+                                                    const PassengersInfantsDecremented(),
+                                                  )
+                                            : null,
+                                        onPlus: state.canIncrementInfants
+                                            ? () => context
+                                                  .read<PassengersBloc>()
+                                                  .add(
+                                                    const PassengersInfantsIncremented(),
+                                                  )
+                                            : null,
+                                      ),
                                     ],
                                   ),
                                 ),
-                                AppSpacing.verticalMd,
-                                // Counter Card
-                                Padding(
+                              ),
+                              AppSpacing.verticalLg,
+                              // Breakdown & Limit Feedback Card
+                              Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 20.w),
+                                child: Container(
+                                  width: double.infinity,
                                   padding: EdgeInsets.symmetric(
-                                    horizontal: 20.w,
+                                    horizontal: 16.w,
+                                    vertical: 14.h,
                                   ),
-                                  child: Container(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 16.w,
-                                      vertical: 8.h,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: cardBg,
-                                      borderRadius: BorderRadius.circular(24.r),
-                                      border: Border.all(color: borderColor),
-                                      boxShadow: isDark
-                                          ? null
-                                          : <BoxShadow>[
-                                              BoxShadow(
-                                                color: AppColors
-                                                    .onboardingHeadingNavy
-                                                    .withValues(alpha: 0.06),
-                                                blurRadius: 18,
-                                                offset: const Offset(0, 8),
-                                              ),
-                                            ],
-                                    ),
-                                    child: Column(
-                                      children: <Widget>[
-                                        _PassengerCounterRow(
-                                          icon: Icons.person_rounded,
-                                          title: l10n.adultsLabel,
-                                          subtitle: l10n.adultsAgeRange,
-                                          countText: numFmt.format(b.adults),
-                                          countKey: const Key(
-                                            'adults_count_text',
-                                          ),
-                                          minusKey: const Key(
-                                            'adults_minus_button',
-                                          ),
-                                          plusKey: const Key(
-                                            'adults_plus_button',
-                                          ),
-                                          onMinus: state.canDecrementAdults
-                                              ? () => context
-                                                    .read<PassengersBloc>()
-                                                    .add(
-                                                      const PassengersAdultsDecremented(),
-                                                    )
-                                              : null,
-                                          onPlus: state.canIncrementAdults
-                                              ? () => context
-                                                    .read<PassengersBloc>()
-                                                    .add(
-                                                      const PassengersAdultsIncremented(),
-                                                    )
-                                              : null,
-                                        ),
-                                        Divider(color: borderColor, height: 1),
-                                        _PassengerCounterRow(
-                                          icon: Icons.boy_rounded,
-                                          title: l10n.childrenLabel,
-                                          subtitle: l10n.childrenAgeRange,
-                                          countText: numFmt.format(b.children),
-                                          countKey: const Key(
-                                            'children_count_text',
-                                          ),
-                                          minusKey: const Key(
-                                            'children_minus_button',
-                                          ),
-                                          plusKey: const Key(
-                                            'children_plus_button',
-                                          ),
-                                          onMinus: state.canDecrementChildren
-                                              ? () => context
-                                                    .read<PassengersBloc>()
-                                                    .add(
-                                                      const PassengersChildrenDecremented(),
-                                                    )
-                                              : null,
-                                          onPlus: state.canIncrementChildren
-                                              ? () => context
-                                                    .read<PassengersBloc>()
-                                                    .add(
-                                                      const PassengersChildrenIncremented(),
-                                                    )
-                                              : null,
-                                        ),
-                                        Divider(color: borderColor, height: 1),
-                                        _PassengerCounterRow(
-                                          icon: Icons.child_care_rounded,
-                                          title: l10n.infantsLabel,
-                                          subtitle: l10n.infantsAgeRange,
-                                          countText: numFmt.format(b.infants),
-                                          countKey: const Key(
-                                            'infants_count_text',
-                                          ),
-                                          minusKey: const Key(
-                                            'infants_minus_button',
-                                          ),
-                                          plusKey: const Key(
-                                            'infants_plus_button',
-                                          ),
-                                          onMinus: state.canDecrementInfants
-                                              ? () => context
-                                                    .read<PassengersBloc>()
-                                                    .add(
-                                                      const PassengersInfantsDecremented(),
-                                                    )
-                                              : null,
-                                          onPlus: state.canIncrementInfants
-                                              ? () => context
-                                                    .read<PassengersBloc>()
-                                                    .add(
-                                                      const PassengersInfantsIncremented(),
-                                                    )
-                                              : null,
-                                        ),
-                                      ],
-                                    ),
+                                  decoration: BoxDecoration(
+                                    color: cardBg,
+                                    borderRadius: BorderRadius.circular(18.r),
+                                    border: Border.all(color: borderColor),
                                   ),
-                                ),
-                                AppSpacing.verticalLg,
-                                // Breakdown & Limit Feedback Card
-                                Padding(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 20.w,
-                                  ),
-                                  child: Container(
-                                    width: double.infinity,
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 16.w,
-                                      vertical: 14.h,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: cardBg.withValues(alpha: 0.92),
-                                      borderRadius: BorderRadius.circular(18.r),
-                                      border: Border.all(color: borderColor),
-                                    ),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: <Widget>[
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: <Widget>[
+                                      Text(
+                                        _formatBreakdownSummary(l10n, b),
+                                        key: const Key(
+                                          'passengers_summary_text',
+                                        ),
+                                        style: TextStyle(
+                                          color: headingColor,
+                                          fontSize: 15.sp,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                      if (state.isSeatLimitReached ||
+                                          state.isInfantLimitReached) ...<
+                                        Widget
+                                      >[
+                                        AppSpacing.verticalXs,
                                         Text(
-                                          _formatBreakdownSummary(l10n, b),
+                                          state.isSeatLimitReached
+                                              ? l10n.maxSeatsLimitNote
+                                              : l10n.infantsLimitNote,
                                           key: const Key(
-                                            'passengers_summary_text',
+                                            'passengers_limit_feedback_text',
                                           ),
                                           style: TextStyle(
-                                            color: headingColor,
-                                            fontSize: 15.sp,
-                                            fontWeight: FontWeight.w700,
+                                            color: mutedColor,
+                                            fontSize: 12.5.sp,
+                                            fontWeight: FontWeight.w500,
                                           ),
                                         ),
-                                        if (state.isSeatLimitReached ||
-                                            state.isInfantLimitReached) ...<
-                                          Widget
-                                        >[
-                                          AppSpacing.verticalXs,
-                                          Text(
-                                            state.isSeatLimitReached
-                                                ? l10n.maxSeatsLimitNote
-                                                : l10n.infantsLimitNote,
-                                            key: const Key(
-                                              'passengers_limit_feedback_text',
-                                            ),
-                                            style: TextStyle(
-                                              color: mutedColor,
-                                              fontSize: 12.5.sp,
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                          ),
-                                        ],
                                       ],
-                                    ),
+                                    ],
                                   ),
                                 ),
-                                const Spacer(),
-                                AppSpacing.verticalXl,
-                                // Apply CTA Button
-                                Padding(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 20.w,
-                                  ),
-                                  child: SizedBox(
-                                    width: double.infinity,
-                                    height: 54.h,
-                                    child: ElevatedButton(
-                                      key: const Key('passengers_apply_button'),
-                                      onPressed: b.isValid
-                                          ? () => _handleApply(context, b)
-                                          : null,
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: isDark
-                                            ? colorScheme.primary
-                                            : AppColors.onboardingButtonNavy,
-                                        foregroundColor: AppColors.white,
-                                        elevation: 0,
-                                        shape: const StadiumBorder(),
-                                      ),
-                                      child: Text(
-                                        l10n.apply,
-                                        style: TextStyle(
-                                          fontSize: 17.sp,
-                                          fontWeight: FontWeight.w600,
-                                        ),
+                              ),
+                              const Spacer(),
+                              AppSpacing.verticalXl,
+                              // Apply CTA Button
+                              Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 20.w),
+                                child: SizedBox(
+                                  width: double.infinity,
+                                  height: 54.h,
+                                  child: ElevatedButton(
+                                    key: const Key('passengers_apply_button'),
+                                    onPressed: b.isValid
+                                        ? () => _handleApply(context, b)
+                                        : null,
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: isDark
+                                          ? colorScheme.primary
+                                          : AppColors.onboardingButtonNavy,
+                                      foregroundColor: AppColors.white,
+                                      elevation: 0,
+                                      shape: const StadiumBorder(),
+                                    ),
+                                    child: Text(
+                                      l10n.apply,
+                                      style: TextStyle(
+                                        fontSize: 17.sp,
+                                        fontWeight: FontWeight.w600,
                                       ),
                                     ),
                                   ),
                                 ),
-                                SizedBox(height: 36.h),
-                              ],
-                            ),
+                              ),
+                              SizedBox(height: 36.h),
+                            ],
                           ),
                         ),
-                      );
-                    },
-                  );
-                },
-              ),
+                      ),
+                    );
+                  },
+                );
+              },
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -491,12 +475,19 @@ class _CircleCounterButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final enabled = onTap != null;
-    final activeColor = AppColors.secondary;
-    final disabledColor = AppColors.homeTextMuted.withValues(alpha: 0.35);
+    final activeColor = isDark ? colorScheme.primary : AppColors.secondary;
+    final disabledColor = isDark
+        ? AppColors.darkDisabledForeground.withValues(alpha: 0.65)
+        : AppColors.homeTextMuted.withValues(alpha: 0.55);
 
     return Material(
-      color: Colors.transparent,
+      color: !enabled && isDark
+          ? AppColors.darkSurfaceSecondary
+          : Colors.transparent,
       shape: const CircleBorder(),
       child: InkWell(
         key: buttonKey,

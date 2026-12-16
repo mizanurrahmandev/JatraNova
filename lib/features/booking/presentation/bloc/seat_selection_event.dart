@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:jatra_nova/features/search/domain/entities/passenger_breakdown.dart';
 
 abstract class SeatSelectionEvent extends Equatable {
   const SeatSelectionEvent();
@@ -14,6 +15,7 @@ class SeatSelectionStarted extends SeatSelectionEvent {
     this.leg2TripId,
     required this.requiredSeatCount,
     this.infantCount = 0,
+    this.passengerBreakdown,
     required this.languageCode,
   });
 
@@ -22,6 +24,7 @@ class SeatSelectionStarted extends SeatSelectionEvent {
   final String? leg2TripId;
   final int requiredSeatCount;
   final int infantCount;
+  final PassengerBreakdown? passengerBreakdown;
   final String languageCode;
 
   @override
@@ -31,6 +34,7 @@ class SeatSelectionStarted extends SeatSelectionEvent {
     leg2TripId,
     requiredSeatCount,
     infantCount,
+    passengerBreakdown,
     languageCode,
   ];
 }

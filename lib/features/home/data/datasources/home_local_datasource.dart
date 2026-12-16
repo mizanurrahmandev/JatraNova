@@ -1,5 +1,6 @@
 import 'package:injectable/injectable.dart';
 import 'package:jatra_nova/core/database/db_tables.dart';
+import 'package:jatra_nova/features/booking/domain/services/i_booking_clock.dart';
 import 'package:sqflite/sqflite.dart';
 
 /// Raw SQLite query results for the Home Screen.
@@ -23,13 +24,15 @@ abstract class IHomeLocalDataSource {
 
 @Injectable(as: IHomeLocalDataSource)
 class HomeLocalDataSourceImpl implements IHomeLocalDataSource {
-  HomeLocalDataSourceImpl(this._database);
+  HomeLocalDataSourceImpl(this._database, [this._clock]);
 
   final Database _database;
+  final IBookingClock? _clock;
 
   @override
   Future<HomeLocalSnapshot> fetchHomeSnapshot({String? userId}) async {
-    final nowUtcMs = DateTime.now().toUtc().millisecondsSinceEpoch;
+    final nowUtcMs =
+        _clock?.nowUtcMs() ?? DateTime.now().toUtc().millisecondsSinceEpoch;
 
     final stops = await _database.query(
       DbTables.stops,

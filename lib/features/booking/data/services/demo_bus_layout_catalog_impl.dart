@@ -5,17 +5,22 @@ import 'package:jatra_nova/features/booking/domain/entities/bus_layout.dart';
 import 'package:jatra_nova/features/booking/domain/services/i_bus_layout_catalog.dart';
 import 'package:jatra_nova/features/booking/domain/validators/bus_layout_validator.dart';
 
-/// Typed local demo layout catalog for the existing seeded SQLite coach types
-/// (`non_ac`, `ac_business`, `ac_sleeper`), mapping each coach type cleanly to
-/// the 16 seeded `trip_seats` (`A1`–`D4`) without modifying SQLite schema.
+/// Hardcoded local compatibility catalog for existing seeded demo coach types
+/// (`non_ac`, `ac_business`, `ac_sleeper`), mapping each coach type to the 16
+/// seeded `trip_seats` (`A1`–`D4`).
 ///
-/// NOTE: Does not represent persisted database-managed layouts; future dynamic
-/// layouts require `bus_layouts`, `deck_layouts`, and `layout_elements` tables
-/// (plus `trips.layout_id` and `layout_version`).
-@LazySingleton(as: IBusLayoutCatalog)
+/// Used in production only as the explicit compatibility fallback when a known
+/// demo bus type's bundled JSON asset is genuinely missing.
+@lazySingleton
 class DemoBusLayoutCatalogImpl implements IBusLayoutCatalog {
   @override
-  Either<Failure, BusLayout> resolveLayoutForCoachType(String busType) {
+  Future<Either<Failure, BusLayout>> resolveLayoutForCoachType(
+    String busType,
+  ) async => resolveLayoutForCoachTypeSync(busType);
+
+  /// Synchronous resolver retained for explicit compatibility fallback and
+  /// deterministic legacy unit/widget tests.
+  Either<Failure, BusLayout> resolveLayoutForCoachTypeSync(String busType) {
     final key = busType.trim().toLowerCase();
     final BusLayout? candidate = switch (key) {
       'non_ac' => standardGrid2x2DemoLayout,

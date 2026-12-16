@@ -1,9 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jatra_nova/app.dart';
+import 'package:jatra_nova/core/database/app_database.dart';
+import 'package:jatra_nova/core/di/injection.dart';
+import 'package:jatra_nova/core/localization/locale_bloc.dart';
+import 'package:jatra_nova/core/localization/locale_event.dart';
 import 'package:jatra_nova/core/theme/app_colors.dart';
 import 'package:jatra_nova/core/theme/app_text_styles.dart';
 import 'package:jatra_nova/core/theme/app_theme.dart';
+import 'package:jatra_nova/core/theme/theme_bloc.dart';
+import 'package:jatra_nova/core/theme/theme_event.dart';
+import 'package:jatra_nova/core/utils/preferences_service.dart';
+import 'package:jatra_nova/core/utils/session_bloc.dart';
+import 'package:jatra_nova/core/utils/session_event.dart';
 import 'package:jatra_nova/l10n/app_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
   group('AppColors canonical tokens & backward-compatible aliases', () {
@@ -194,6 +207,84 @@ void main() {
       expect(AppTheme.light.dialogTheme.elevation, 0);
       expect(AppTheme.dark.dialogTheme.elevation, 0);
     });
+
+    test(
+      'configures ChipThemeData, BottomSheetThemeData, SnackBarThemeData, and SystemUiOverlayStyle in Light and Dark',
+      () {
+        final lightChip = AppTheme.light.chipTheme;
+        expect(lightChip.backgroundColor, AppColors.lightSurfaceSecondary);
+        expect(lightChip.selectedColor, AppColors.languageCardSelectedFill);
+        expect(lightChip.side?.color, AppColors.lightCardBorder);
+        expect(lightChip.labelStyle?.color, AppColors.lightTextPrimary);
+        expect(lightChip.elevation, 0);
+
+        final darkChip = AppTheme.dark.chipTheme;
+        expect(darkChip.backgroundColor, AppColors.darkSurfaceSecondary);
+        expect(darkChip.selectedColor, AppColors.darkNavSelectedPill);
+        expect(darkChip.side?.color, AppColors.darkCardBorder);
+        expect(darkChip.labelStyle?.color, AppColors.darkTextPrimary);
+        expect(darkChip.elevation, 0);
+
+        final lightSheet = AppTheme.light.bottomSheetTheme;
+        expect(lightSheet.backgroundColor, AppColors.lightSurface);
+        expect(lightSheet.modalBackgroundColor, AppColors.lightSurface);
+        expect(lightSheet.elevation, 0);
+        expect(lightSheet.modalElevation, 0);
+
+        final darkSheet = AppTheme.dark.bottomSheetTheme;
+        expect(darkSheet.backgroundColor, AppColors.darkSurface);
+        expect(darkSheet.modalBackgroundColor, AppColors.darkSurface);
+        expect(darkSheet.elevation, 0);
+        expect(darkSheet.modalElevation, 0);
+
+        final lightSnack = AppTheme.light.snackBarTheme;
+        expect(lightSnack.behavior, SnackBarBehavior.floating);
+        expect(lightSnack.backgroundColor, AppColors.primary);
+        expect(lightSnack.contentTextStyle?.color, AppColors.white);
+        expect(lightSnack.actionTextColor, AppColors.accent);
+        expect(lightSnack.elevation, 0);
+
+        final darkSnack = AppTheme.dark.snackBarTheme;
+        expect(darkSnack.behavior, SnackBarBehavior.floating);
+        expect(darkSnack.backgroundColor, AppColors.darkSurfaceSecondary);
+        expect(darkSnack.contentTextStyle?.color, AppColors.white);
+        expect(darkSnack.actionTextColor, AppColors.accent);
+        expect(darkSnack.elevation, 0);
+
+        expect(
+          AppTheme.light.appBarTheme.systemOverlayStyle,
+          AppTheme.lightSystemUiOverlayStyle,
+        );
+        expect(
+          AppTheme.dark.appBarTheme.systemOverlayStyle,
+          AppTheme.darkSystemUiOverlayStyle,
+        );
+        expect(
+          AppTheme.systemUiOverlayStyleFor(
+            Brightness.light,
+          ).statusBarIconBrightness,
+          Brightness.dark,
+        );
+        expect(
+          AppTheme.systemUiOverlayStyleFor(
+            Brightness.dark,
+          ).statusBarIconBrightness,
+          Brightness.light,
+        );
+        expect(
+          AppTheme.systemUiOverlayStyleFor(
+            Brightness.light,
+          ).systemNavigationBarColor,
+          AppColors.lightSurface,
+        );
+        expect(
+          AppTheme.systemUiOverlayStyleFor(
+            Brightness.dark,
+          ).systemNavigationBarColor,
+          AppColors.darkSurface,
+        );
+      },
+    );
   });
 
   group('AppTextStyles & EN/BN compatibility', () {
@@ -307,6 +398,73 @@ void main() {
             }
           }
         }
+      },
+    );
+  });
+
+  group('JatraNovaApp centralized system UI overlay', () {
+    setUpAll(() {
+      sqfliteFfiInit();
+    });
+
+    setUp(() async {
+      await getIt.reset();
+      await AppDatabase.configureForTesting(
+        databaseFactory: databaseFactoryFfi,
+        databasePath: inMemoryDatabasePath,
+      );
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      await configureInjection();
+      await getIt<IPreferencesService>().setOnboardingCompleted(true);
+      getIt<LocaleBloc>().add(const LocaleInitialized());
+      getIt<ThemeBloc>().add(const ThemeInitialized());
+      getIt<SessionBloc>().add(const SessionRestored());
+    });
+
+    tearDown(() async {
+      await getIt.reset();
+      await AppDatabase.resetConfiguration();
+    });
+
+    testWidgets(
+      'updates root AnnotatedRegion SystemUiOverlayStyle on runtime Light/Dark/System switches',
+      (WidgetTester tester) async {
+        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+        tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+
+        await tester.pumpWidget(const JatraNovaApp());
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 1600));
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 250)),
+        );
+        await tester.pumpAndSettle();
+
+        AnnotatedRegion<SystemUiOverlayStyle> rootRegion() =>
+            tester.widget<AnnotatedRegion<SystemUiOverlayStyle>>(
+              find.byType(AnnotatedRegion<SystemUiOverlayStyle>).first,
+            );
+
+        expect(rootRegion().value, AppTheme.lightSystemUiOverlayStyle);
+
+        getIt<ThemeBloc>().add(const ThemeChanged(ThemeMode.dark));
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await tester.pumpAndSettle();
+        expect(rootRegion().value, AppTheme.darkSystemUiOverlayStyle);
+
+        getIt<ThemeBloc>().add(const ThemeChanged(ThemeMode.system));
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await tester.pumpAndSettle();
+        expect(rootRegion().value, AppTheme.darkSystemUiOverlayStyle);
+
+        tester.platformDispatcher.platformBrightnessTestValue =
+            Brightness.light;
+        await tester.pumpAndSettle();
+        expect(rootRegion().value, AppTheme.lightSystemUiOverlayStyle);
       },
     );
   });

@@ -3,6 +3,7 @@ import 'package:jatra_nova/core/error/failure.dart';
 import 'package:jatra_nova/features/booking/domain/entities/bus_layout.dart';
 import 'package:jatra_nova/features/booking/domain/entities/trip_details_entity.dart';
 import 'package:jatra_nova/features/booking/domain/entities/trip_seat_entity.dart';
+import 'package:jatra_nova/features/search/domain/entities/passenger_breakdown.dart';
 
 enum SeatSelectionStatus { initial, loading, loaded, holdConfirmed, failure }
 
@@ -14,6 +15,7 @@ class SeatSelectionState extends Equatable {
     this.leg2TripId,
     this.requiredSeatCount = 1,
     this.infantCount = 0,
+    this.passengerBreakdown,
     this.languageCode = 'en',
     this.leg1Trip,
     this.leg2Trip,
@@ -45,6 +47,7 @@ class SeatSelectionState extends Equatable {
   final String? leg2TripId;
   final int requiredSeatCount;
   final int infantCount;
+  final PassengerBreakdown? passengerBreakdown;
   final String languageCode;
   final TripDetailsEntity? leg1Trip;
   final TripDetailsEntity? leg2Trip;
@@ -109,6 +112,7 @@ class SeatSelectionState extends Equatable {
     String? Function()? leg2TripId,
     int? requiredSeatCount,
     int? infantCount,
+    PassengerBreakdown? Function()? passengerBreakdown,
     String? languageCode,
     TripDetailsEntity? Function()? leg1Trip,
     TripDetailsEntity? Function()? leg2Trip,
@@ -140,6 +144,9 @@ class SeatSelectionState extends Equatable {
       leg2TripId: leg2TripId != null ? leg2TripId() : this.leg2TripId,
       requiredSeatCount: requiredSeatCount ?? this.requiredSeatCount,
       infantCount: infantCount ?? this.infantCount,
+      passengerBreakdown: passengerBreakdown != null
+          ? passengerBreakdown()
+          : this.passengerBreakdown,
       languageCode: languageCode ?? this.languageCode,
       leg1Trip: leg1Trip != null ? leg1Trip() : this.leg1Trip,
       leg2Trip: leg2Trip != null ? leg2Trip() : this.leg2Trip,
@@ -182,6 +189,7 @@ class SeatSelectionState extends Equatable {
     leg2TripId,
     requiredSeatCount,
     infantCount,
+    passengerBreakdown,
     languageCode,
     leg1Trip,
     leg2Trip,

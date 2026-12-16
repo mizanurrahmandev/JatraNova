@@ -1,5 +1,9 @@
+import 'dart:ui' show Locale;
+
 import 'package:intl/intl.dart';
 import 'package:jatra_nova/core/error/failure.dart';
+import 'package:jatra_nova/core/localization/bus_type_l10n.dart';
+import 'package:jatra_nova/features/booking/domain/entities/bus_layout.dart';
 import 'package:jatra_nova/features/booking/domain/entities/trip_seat_entity.dart';
 import 'package:jatra_nova/l10n/app_localizations.dart';
 
@@ -41,13 +45,7 @@ abstract final class BookingL10nMapper {
   }
 
   static String resolveBusType(AppLocalizations l10n, String busType) {
-    return switch (busType.trim().toLowerCase()) {
-      'ac_business' => l10n.acBusinessLabel,
-      'ac_sleeper' => l10n.acSleeperLabel,
-      'non_ac' => l10n.busTypeNonAc,
-      'ac' => l10n.busTypeAc,
-      _ => busType.replaceAll('_', ' ').toUpperCase(),
-    };
+    return BusTypeL10n.resolve(l10n, busType);
   }
 
   static String resolveFacility(AppLocalizations l10n, String key) {
@@ -68,6 +66,149 @@ abstract final class BookingL10nMapper {
       _ => l10n.layoutDeckMain,
     };
   }
+
+  /// Locale-aware deck label resolution:
+  /// 1. Exact active locale (e.g. `bn_BD` or `bn`)
+  /// 2. Language-only match (e.g. `bn`)
+  /// 3. Existing `labelKey` application localization mapping (`lower_deck`,
+  ///    `upper_deck`, `main_deck`)
+  /// 4. Safe human-readable fallback
+  static String resolveDeckLabelForLocale(
+    AppLocalizations l10n,
+    Locale locale,
+    DeckLayout deck,
+  ) {
+    final localized = _resolveLocalizedMapEntry(deck.localizedLabels, locale);
+    if (localized != null) {
+      return localized;
+    }
+
+    final normalizedKey = deck.labelKey.trim().toLowerCase();
+    switch (normalizedKey) {
+      case 'lower_deck':
+        return l10n.layoutDeckLower;
+      case 'upper_deck':
+        return l10n.layoutDeckUpper;
+      case 'main_deck':
+        return l10n.layoutDeckMain;
+    }
+
+    if (normalizedKey.isNotEmpty) {
+      return humanizeLayoutKey(deck.labelKey);
+    }
+    return l10n.layoutDeckMain;
+  }
+
+  /// Locale-aware decorative element label resolution:
+  /// 1. Exact active locale
+  /// 2. Language-only match
+  /// 3. Existing built-in element localization mapping
+  /// 4. Safe human-readable fallback from `elementTypeKey`
+  static String resolveElementLabelForLocale(
+    AppLocalizations l10n,
+    Locale locale,
+    LayoutElement element,
+  ) {
+    final localized = _resolveLocalizedMapEntry(
+      element.localizedLabels,
+      locale,
+    );
+    if (localized != null) {
+      return localized;
+    }
+
+    switch (element.elementTypeKey.trim().toLowerCase()) {
+      case 'driver':
+        return l10n.layoutDriverLabel;
+      case 'door':
+        return l10n.layoutDoorLabel;
+      case 'stairs':
+        return l10n.layoutStairsLabel;
+      case 'toilet':
+        return l10n.layoutToiletLabel;
+      case 'aisle':
+        return l10n.layoutAisleLabel;
+    }
+
+    final humanized = humanizeLayoutKey(element.elementTypeKey);
+    if (humanized.isNotEmpty) {
+      return humanized;
+    }
+    return l10n.layoutAisleLabel;
+  }
+
+  /// Formats a snake_case or kebab-case layout key into a readable title.
+  static String humanizeLayoutKey(String rawKey) {
+    final parts = rawKey
+        .trim()
+        .split(RegExp(r'[_\-\s]+'))
+        .where((String part) => part.isNotEmpty)
+        .toList(growable: false);
+    if (parts.isEmpty) {
+      return '';
+    }
+    return parts
+        .map(
+          (String part) =>
+              '${part[0].toUpperCase()}${part.substring(1).toLowerCase()}',
+        )
+        .join(' ');
+  }
+
+  static String? _resolveLocalizedMapEntry(
+    Map<String, String> labels,
+    Locale locale,
+  ) {
+    if (labels.isEmpty) {
+      return null;
+    }
+
+    final normalized = <String, String>{};
+    for (final entry in labels.entries) {
+      final k = _normalizeLocaleTag(entry.key);
+      final v = entry.value.trim();
+      if (k.isNotEmpty && v.isNotEmpty) {
+        normalized[k] = v;
+      }
+    }
+    if (normalized.isEmpty) {
+      return null;
+    }
+
+    final language = locale.languageCode.trim().toLowerCase();
+    final country = locale.countryCode?.trim().toLowerCase() ?? '';
+    final script = locale.scriptCode?.trim().toLowerCase() ?? '';
+
+    final exactCandidates = <String>[
+      _normalizeLocaleTag(locale.toLanguageTag()),
+      if (script.isNotEmpty && country.isNotEmpty)
+        '${language}_${script}_$country',
+      if (script.isNotEmpty) '${language}_$script',
+      if (country.isNotEmpty) '${language}_$country',
+      language,
+    ];
+
+    for (final candidate in exactCandidates) {
+      if (candidate.isEmpty) continue;
+      final hit = normalized[candidate];
+      if (hit != null) {
+        return hit;
+      }
+    }
+
+    if (language.isNotEmpty) {
+      for (final entry in normalized.entries) {
+        if (entry.key == language || entry.key.startsWith('${language}_')) {
+          return entry.value;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  static String _normalizeLocaleTag(String raw) =>
+      raw.trim().toLowerCase().replaceAll('-', '_');
 
   static String resolveSeatStatusLabel(
     AppLocalizations l10n,
@@ -97,14 +238,44 @@ abstract final class BookingL10nMapper {
       return switch (failure.code) {
         'seat_unavailable' ||
         'hold_ownership_conflict' => l10n.seatSelectionConflictError,
+        'payment_amount_mismatch' => l10n.paymentAmountMismatchError,
+        'payment_idempotency_conflict' => l10n.paymentIdempotencyConflictError,
         _ => l10n.errorConflict,
       };
     }
     if (failure.type == FailureType.validation) {
       return switch (failure.code) {
-        'seat_selection_incomplete' => l10n.seatSelectionIncompleteError,
+        'seat_selection_incomplete' ||
+        'invalid_passenger_info_seat_selection' =>
+          l10n.seatSelectionIncompleteError,
+        'duplicate_saved_passenger' => l10n.duplicateSavedPassengerError,
+        'saved_passenger_required' =>
+          l10n.savedPassengerSelectionRequiredError,
+        'invalid_saved_passenger_reference' ||
+        'saved_passenger_mismatch' ||
+        'saved_passenger_not_found' => l10n.savedPassengerNotFoundError,
+        'unowned_saved_passenger_reference' => l10n.unownedSavedPassengerError,
+        'authenticated_passenger_1_mismatch' ||
+        'passenger_1_saved_id_not_allowed' =>
+          l10n.authenticatedPassengerMismatchError,
+        'guest_saved_passenger_not_allowed' =>
+          l10n.guestSavedPassengerNotAllowedError,
+        'booking_review_invalid_args' => l10n.bookingReviewInvalidDraftError,
+        'booking_review_missing_data' => l10n.bookingReviewMissingTripDataError,
+        'demo_payment_invalid_args' => l10n.demoPaymentInvalidArgsError,
+        'full_name_required' => l10n.fullNameRequiredError,
+        'full_name_too_short' => l10n.fullNameTooShortError,
+        'full_name_too_long' => l10n.fullNameTooLongError,
+        'mobile_required' => l10n.phoneRequiredError,
+        'mobile_invalid' => l10n.phoneInvalidError,
+        'email_invalid' => l10n.emailInvalidError,
+        'passenger_slot_count_mismatch' => l10n.passengerInfoRequiredError,
         _ => l10n.errorValidation,
       };
+    }
+    if (failure.type == FailureType.notFound &&
+        failure.code == 'saved_passenger_not_found') {
+      return l10n.savedPassengerNotFoundError;
     }
     return switch (failure.type) {
       FailureType.notFound => l10n.errorNotFound,

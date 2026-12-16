@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -12,7 +13,11 @@ import 'package:jatra_nova/core/error/failure.dart';
 import 'package:jatra_nova/core/localization/locale_bloc.dart';
 import 'package:jatra_nova/core/localization/locale_event.dart';
 import 'package:jatra_nova/core/route/route_config.dart';
+import 'package:jatra_nova/core/theme/app_colors.dart';
 import 'package:jatra_nova/core/theme/app_theme.dart';
+import 'package:jatra_nova/core/theme/theme_bloc.dart';
+import 'package:jatra_nova/core/theme/theme_event.dart';
+import 'package:jatra_nova/core/theme/theme_state.dart';
 import 'package:jatra_nova/core/utils/preferences_service.dart';
 import 'package:jatra_nova/core/utils/session_bloc.dart';
 import 'package:jatra_nova/core/utils/session_event.dart';
@@ -412,6 +417,277 @@ void main() {
       expect(find.text('সকল'), findsOneWidget);
       expect(find.text('সরাসরি'), findsOneWidget);
       expect(find.text('সংযুক্ত'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'SearchResultsPage maintains dark scaffold, theme-aware chips/spinner/buttons, and high-contrast status pills across Light, Dark, and System themes',
+    (WidgetTester tester) async {
+      setViewport(tester, size: const Size(375, 812), dpr: 1.0);
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+
+      final mockUsecase = _MockSearchBusesUsecase();
+      final itemAc = SearchResultItem(
+        id: 't_ac',
+        operatorId: 'op1',
+        operatorName: 'Green Line',
+        busType: 'AC',
+        totalFareMinor: 70000,
+        minAvailableSeats: 20,
+        legs: <SearchTripLegEntity>[
+          SearchTripLegEntity(
+            tripId: 't_ac',
+            operatorId: 'op1',
+            operatorName: 'Green Line',
+            busName: 'Bus 1',
+            busType: 'AC',
+            originStopId: 'stop_dac',
+            originName: 'Dhaka',
+            destinationStopId: 'stop_cgp',
+            destinationName: 'Chattogram',
+            departureAt: DateTime(2026, 12, 1, 8, 0),
+            arrivalAt: DateTime(2026, 12, 1, 12, 0),
+            fareMinor: 70000,
+            availableSeats: 20,
+          ),
+        ],
+      );
+
+      final responseCompleter =
+          Completer<Either<Failure, List<SearchResultItem>>>();
+      when(
+        () => mockUsecase(
+          criteria: any(named: 'criteria'),
+          languageCode: any(named: 'languageCode'),
+        ),
+      ).thenAnswer((_) => responseCompleter.future);
+
+      await getIt.unregister<ISearchBusesUsecase>();
+      getIt.registerFactory<ISearchBusesUsecase>(() => mockUsecase);
+
+      final criteria = SearchCriteria(
+        originStop: const StopEntity(
+          id: 'stop_dac',
+          cityCode: 'DAC',
+          name: 'Dhaka',
+          isPopular: true,
+          isTransferHub: false,
+        ),
+        destinationStop: const StopEntity(
+          id: 'stop_cgp',
+          cityCode: 'CGP',
+          name: 'Chattogram',
+          isPopular: true,
+          isTransferHub: false,
+        ),
+        journeyDate: DateTime(2026, 12, 1),
+      );
+
+      getIt<ThemeBloc>().add(const ThemeChanged(ThemeMode.system));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+
+      await tester.pumpWidget(
+        MultiBlocProvider(
+          providers: <BlocProvider<dynamic>>[
+            BlocProvider<LocaleBloc>.value(value: getIt<LocaleBloc>()),
+            BlocProvider<ThemeBloc>.value(value: getIt<ThemeBloc>()),
+          ],
+          child: ScreenUtilInit(
+            designSize: const Size(
+              AppConstants.designWidth,
+              AppConstants.designHeight,
+            ),
+            minTextAdapt: true,
+            builder: (_, _) => BlocBuilder<ThemeBloc, ThemeState>(
+              builder: (BuildContext context, ThemeState themeState) =>
+                  MaterialApp(
+                    theme: AppTheme.light,
+                    darkTheme: AppTheme.dark,
+                    themeMode: themeState.themeMode,
+                    locale: const Locale('en'),
+                    supportedLocales: AppLocalizations.supportedLocales,
+                    localizationsDelegates:
+                        AppLocalizations.localizationsDelegates,
+                    home: SearchResultsPage(criteria: criteria),
+                  ),
+            ),
+          ),
+        ),
+      );
+
+      // Initial loading frame in System Dark Mode: spinner uses dark primary.
+      await tester.pump();
+      final spinner = tester.widget<CircularProgressIndicator>(
+        find.byKey(const Key('search_results_loading')),
+      );
+      expect(spinner.color, AppTheme.dark.colorScheme.primary);
+
+      responseCompleter.complete(
+        Right<Failure, List<SearchResultItem>>(<SearchResultItem>[itemAc]),
+      );
+      await tester.pumpAndSettle();
+
+      // Scaffold uses darkScaffold and hides light background asset.
+      var scaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
+      expect(scaffold.backgroundColor, AppColors.darkScaffold);
+      expect(find.byKey(const Key('search_results_background')), findsNothing);
+
+      // Selected mode chip uses dark colorScheme.primary, not light navy.
+      final allChipMaterial = tester.widget<Material>(
+        find.descendant(
+          of: find.byKey(const Key('mode_chip_all')),
+          matching: find.byType(Material),
+        ),
+      );
+      expect(allChipMaterial.color, AppTheme.dark.colorScheme.primary);
+
+      // Dark AC & Seats pills use high-contrast text on dark semantic surface.
+      final acDarkText = tester.widget<Text>(find.text('AC'));
+      expect(acDarkText.style?.color, AppColors.success);
+      final seatsDarkText = tester.widget<Text>(find.text('20 Seats'));
+      expect(seatsDarkText.style?.color, AppColors.success);
+
+      // Switch to Light Mode at runtime -> high-contrast lightTextPrimary on light semantic pills.
+      getIt<ThemeBloc>().add(const ThemeChanged(ThemeMode.light));
+      await tester.pumpAndSettle();
+
+      scaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
+      expect(scaffold.backgroundColor, AppColors.lightScaffold);
+      expect(
+        find.byKey(const Key('search_results_background')),
+        findsOneWidget,
+      );
+
+      final acLightText = tester.widget<Text>(find.text('AC'));
+      expect(acLightText.style?.color, AppColors.lightTextPrimary);
+      final seatsLightText = tester.widget<Text>(find.text('20 Seats'));
+      expect(seatsLightText.style?.color, AppColors.lightTextPrimary);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'SearchResultsPage displays localized AC Business and AC Sleeper labels in English and Bangla',
+    (WidgetTester tester) async {
+      setViewport(tester, size: const Size(375, 812), dpr: 1.0);
+      final mockUsecase = _MockSearchBusesUsecase();
+
+      SearchResultItem buildItem({
+        required String id,
+        required String operatorName,
+        required String busType,
+      }) {
+        return SearchResultItem(
+          id: id,
+          operatorId: 'op_$id',
+          operatorName: operatorName,
+          busType: busType,
+          totalFareMinor: 100000,
+          minAvailableSeats: 20,
+          legs: <SearchTripLegEntity>[
+            SearchTripLegEntity(
+              tripId: id,
+              operatorId: 'op_$id',
+              operatorName: operatorName,
+              busName: 'Coach $id',
+              busType: busType,
+              originStopId: 'stop_dac',
+              originName: 'Dhaka',
+              destinationStopId: 'stop_rjh',
+              destinationName: 'Rajshahi',
+              departureAt: DateTime(2026, 12, 1, 8, 0),
+              arrivalAt: DateTime(2026, 12, 1, 14, 0),
+              fareMinor: 100000,
+              availableSeats: 20,
+            ),
+          ],
+        );
+      }
+
+      when(
+        () => mockUsecase(
+          criteria: any(named: 'criteria'),
+          languageCode: any(named: 'languageCode'),
+        ),
+      ).thenAnswer(
+        (_) async => Right<Failure, List<SearchResultItem>>(<SearchResultItem>[
+          buildItem(
+            id: 't_biz',
+            operatorName: 'Demo Express',
+            busType: 'ac_business',
+          ),
+          buildItem(
+            id: 't_slp',
+            operatorName: 'Padma Travels',
+            busType: 'ac_sleeper',
+          ),
+        ]),
+      );
+
+      await getIt.unregister<ISearchBusesUsecase>();
+      getIt.registerFactory<ISearchBusesUsecase>(() => mockUsecase);
+
+      final criteria = SearchCriteria(
+        originStop: const StopEntity(
+          id: 'stop_dac',
+          cityCode: 'DAC',
+          name: 'Dhaka',
+          isPopular: true,
+          isTransferHub: false,
+        ),
+        destinationStop: const StopEntity(
+          id: 'stop_rjh',
+          cityCode: 'RJH',
+          name: 'Rajshahi',
+          isPopular: true,
+          isTransferHub: false,
+        ),
+        journeyDate: DateTime(2026, 12, 1),
+      );
+
+      await tester.pumpWidget(
+        MultiBlocProvider(
+          providers: <BlocProvider<dynamic>>[
+            BlocProvider<LocaleBloc>.value(value: getIt<LocaleBloc>()),
+            BlocProvider<ThemeBloc>.value(value: getIt<ThemeBloc>()),
+          ],
+          child: ScreenUtilInit(
+            designSize: const Size(
+              AppConstants.designWidth,
+              AppConstants.designHeight,
+            ),
+            minTextAdapt: true,
+            builder: (_, _) => BlocBuilder<LocaleBloc, dynamic>(
+              builder: (_, _) => MaterialApp(
+                theme: AppTheme.light,
+                darkTheme: AppTheme.dark,
+                themeMode: ThemeMode.light,
+                locale: getIt<LocaleBloc>().state.locale,
+                supportedLocales: AppLocalizations.supportedLocales,
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                home: SearchResultsPage(criteria: criteria),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('AC Business'), findsOneWidget);
+      expect(find.text('AC Sleeper'), findsOneWidget);
+
+      getIt<LocaleBloc>().add(const LocaleChanged('bn'));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('এসি বিজনেস'), findsOneWidget);
+      expect(find.text('এসি স্লিপার'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

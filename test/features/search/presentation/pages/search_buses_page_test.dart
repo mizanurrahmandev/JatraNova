@@ -9,7 +9,11 @@ import 'package:jatra_nova/core/di/injection.dart';
 import 'package:jatra_nova/core/localization/locale_bloc.dart';
 import 'package:jatra_nova/core/localization/locale_event.dart';
 import 'package:jatra_nova/core/route/route_config.dart';
+import 'package:jatra_nova/core/theme/app_colors.dart';
 import 'package:jatra_nova/core/theme/app_theme.dart';
+import 'package:jatra_nova/core/theme/theme_bloc.dart';
+import 'package:jatra_nova/core/theme/theme_event.dart';
+import 'package:jatra_nova/core/theme/theme_state.dart';
 import 'package:jatra_nova/core/utils/preferences_service.dart';
 import 'package:jatra_nova/core/utils/session_bloc.dart';
 import 'package:jatra_nova/core/utils/session_event.dart';
@@ -144,6 +148,94 @@ void main() {
       expect(find.byType(SearchBusesPage), findsOneWidget);
       expect(find.text('ঢাকা'), findsOneWidget);
       expect(find.text('চট্টগ্রাম'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'SearchBusesPage switches Light, Dark, and System themes cleanly with dark-framed illustration and scaffold background',
+    (WidgetTester tester) async {
+      setViewport(tester, size: const Size(375, 812), dpr: 1.0);
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+
+      getIt<ThemeBloc>().add(const ThemeChanged(ThemeMode.system));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+
+      await tester.pumpWidget(
+        MultiBlocProvider(
+          providers: <BlocProvider<dynamic>>[
+            BlocProvider<LocaleBloc>.value(value: getIt<LocaleBloc>()),
+            BlocProvider<ThemeBloc>.value(value: getIt<ThemeBloc>()),
+            BlocProvider<SearchBloc>.value(value: getIt<SearchBloc>()),
+          ],
+          child: ScreenUtilInit(
+            designSize: const Size(
+              AppConstants.designWidth,
+              AppConstants.designHeight,
+            ),
+            minTextAdapt: true,
+            splitScreenMode: true,
+            builder: (_, _) => BlocBuilder<ThemeBloc, ThemeState>(
+              builder: (BuildContext context, ThemeState themeState) =>
+                  MaterialApp(
+                    theme: AppTheme.light,
+                    darkTheme: AppTheme.dark,
+                    themeMode: themeState.themeMode,
+                    locale: const Locale('en'),
+                    supportedLocales: AppLocalizations.supportedLocales,
+                    localizationsDelegates:
+                        AppLocalizations.localizationsDelegates,
+                    home: const SearchBusesPage(),
+                  ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 200)),
+      );
+      await tester.pumpAndSettle();
+
+      // System Dark Mode: uses darkScaffold, hides light bg, frames illustration.
+      var scaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
+      expect(scaffold.backgroundColor, AppColors.darkScaffold);
+      expect(find.byKey(const Key('search_buses_background')), findsNothing);
+      expect(
+        find.byKey(const Key('search_buses_illustration_dark_frame')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('search_buses_illustration')),
+        findsOneWidget,
+      );
+
+      // Switch to Light at runtime -> restores light bg & unframed illustration.
+      getIt<ThemeBloc>().add(const ThemeChanged(ThemeMode.light));
+      await tester.pumpAndSettle();
+
+      scaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
+      expect(scaffold.backgroundColor, AppColors.lightScaffold);
+      expect(find.byKey(const Key('search_buses_background')), findsOneWidget);
+      expect(
+        find.byKey(const Key('search_buses_illustration_dark_frame')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const Key('search_buses_illustration')),
+        findsOneWidget,
+      );
+
+      // Switch to Dark explicitly -> dark frame returns without restart.
+      getIt<ThemeBloc>().add(const ThemeChanged(ThemeMode.dark));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('search_buses_illustration_dark_frame')),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     },
   );

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:jatra_nova/core/constants/app_constants.dart';
@@ -62,6 +63,15 @@ class JatraNovaApp extends StatelessWidget {
                       localizationsDelegates:
                           AppLocalizations.localizationsDelegates,
                       routerConfig: getIt<AppRoute>().router,
+                      builder:
+                          (BuildContext routerContext, Widget? routerChild) {
+                            return AnnotatedRegion<SystemUiOverlayStyle>(
+                              value: AppTheme.systemUiOverlayStyleFor(
+                                Theme.of(routerContext).brightness,
+                              ),
+                              child: routerChild ?? const SizedBox.shrink(),
+                            );
+                          },
                     );
                   },
                 );

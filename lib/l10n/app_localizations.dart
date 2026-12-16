@@ -2042,6 +2042,12 @@ abstract class AppLocalizations {
   /// **'Fare per Seat'**
   String get farePerSeatLabel;
 
+  /// No description provided for @farePerSeatWithCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Fare per Seat ({count, plural, =1{1 Seat} other{{count} Seats}})'**
+  String farePerSeatWithCapacity(int count);
+
   /// No description provided for @facilitiesTitle.
   ///
   /// In en, this message translates to:
@@ -2359,6 +2365,672 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'AC Business'**
   String get acBusinessLabel;
+
+  /// No description provided for @passengerDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Passenger Details'**
+  String get passengerDetailsTitle;
+
+  /// No description provided for @passengerSlotPrimaryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Passenger 1 (Account Holder)'**
+  String get passengerSlotPrimaryLabel;
+
+  /// No description provided for @passengerSlotNumberLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Passenger {index}'**
+  String passengerSlotNumberLabel(int index);
+
+  /// No description provided for @assignedSeatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Seat {seat}'**
+  String assignedSeatLabel(String seat);
+
+  /// No description provided for @connectingLegSeatsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Leg 1: {leg1Seat} • Leg 2: {leg2Seat}'**
+  String connectingLegSeatsLabel(String leg1Seat, String leg2Seat);
+
+  /// No description provided for @accountHolderReadOnlyHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefilled from your profile (read-only). Update in Edit Profile before booking if needed.'**
+  String get accountHolderReadOnlyHelper;
+
+  /// No description provided for @selectSavedPassengerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Saved Passenger'**
+  String get selectSavedPassengerLabel;
+
+  /// No description provided for @changeSavedPassengerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Saved Passenger'**
+  String get changeSavedPassengerLabel;
+
+  /// No description provided for @duplicateSavedPassengerError.
+  ///
+  /// In en, this message translates to:
+  /// **'Each seat must be assigned to a different saved passenger.'**
+  String get duplicateSavedPassengerError;
+
+  /// No description provided for @passengerInfoRequiredError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please complete all required passenger details before continuing.'**
+  String get passengerInfoRequiredError;
+
+  /// No description provided for @savedPassengerSelectionRequiredError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a saved passenger for each additional seat.'**
+  String get savedPassengerSelectionRequiredError;
+
+  /// No description provided for @authenticatedPassengerMismatchError.
+  ///
+  /// In en, this message translates to:
+  /// **'Passenger 1 details must match your signed-in account profile.'**
+  String get authenticatedPassengerMismatchError;
+
+  /// No description provided for @guestSavedPassengerNotAllowedError.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest bookings must use manual passenger details instead of saved profiles.'**
+  String get guestSavedPassengerNotAllowedError;
+
+  /// No description provided for @seatHoldExpiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Seat Hold Expired'**
+  String get seatHoldExpiredTitle;
+
+  /// No description provided for @selectSeatsAgainButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Seats Again'**
+  String get selectSeatsAgainButton;
+
+  /// No description provided for @passengerTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Passenger Type'**
+  String get passengerTypeLabel;
+
+  /// No description provided for @adultTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Adult'**
+  String get adultTypeLabel;
+
+  /// No description provided for @childTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Child'**
+  String get childTypeLabel;
+
+  /// No description provided for @infantsNoSeatBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 Infant (No seat required)} other{{count} Infants (No seat required)}}'**
+  String infantsNoSeatBadge(int count);
+
+  /// No description provided for @clearSelectionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clearSelectionLabel;
+
+  /// No description provided for @savedPassengerInUseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Already assigned'**
+  String get savedPassengerInUseLabel;
+
+  /// No description provided for @savedPassengerSnapshotNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved snapshot preserved from your booking draft.'**
+  String get savedPassengerSnapshotNote;
+
+  /// No description provided for @seatHoldActiveContinueNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your 5-minute seat hold is active. Continue to Passenger Details or release your hold.'**
+  String get seatHoldActiveContinueNotice;
+
+  /// No description provided for @continueToPassengerDetailsButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to Passenger Details'**
+  String get continueToPassengerDetailsButton;
+
+  /// No description provided for @passengerInfoDraftRestoredNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your previously entered passenger details were restored.'**
+  String get passengerInfoDraftRestoredNotice;
+
+  /// No description provided for @passengerInfoValidatedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Passenger details verified. Booking Review will be available in the next step.'**
+  String get passengerInfoValidatedNotice;
+
+  /// No description provided for @unownedSavedPassengerError.
+  ///
+  /// In en, this message translates to:
+  /// **'This saved passenger does not belong to your signed-in account.'**
+  String get unownedSavedPassengerError;
+
+  /// No description provided for @guestPassengerHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter passenger details manually for this seat.'**
+  String get guestPassengerHelper;
+
+  /// No description provided for @selectPassengerRequiredPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a saved passenger from your profile for this seat.'**
+  String get selectPassengerRequiredPrompt;
+
+  /// No description provided for @bookingReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking Review'**
+  String get bookingReviewTitle;
+
+  /// No description provided for @fareBreakdownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fare Breakdown'**
+  String get fareBreakdownTitle;
+
+  /// No description provided for @baseFareLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Base Fare'**
+  String get baseFareLabel;
+
+  /// No description provided for @legFareLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Leg {order} Fare'**
+  String legFareLabel(int order);
+
+  /// No description provided for @seatFareMultiplier.
+  ///
+  /// In en, this message translates to:
+  /// **'{seatsLabel} × {unitFare}'**
+  String seatFareMultiplier(String seatsLabel, String unitFare);
+
+  /// No description provided for @totalPayableLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get totalPayableLabel;
+
+  /// No description provided for @proceedToPaymentButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Proceed to Payment'**
+  String get proceedToPaymentButton;
+
+  /// No description provided for @seatsWithListSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{seatsLabel} ({seatList})'**
+  String seatsWithListSummary(String seatsLabel, String seatList);
+
+  /// No description provided for @directJourneyBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct Journey'**
+  String get directJourneyBadge;
+
+  /// No description provided for @bookingReviewConnectingNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'One Master Booking covers both legs under the same operator with separate seats per leg.'**
+  String get bookingReviewConnectingNotice;
+
+  /// No description provided for @bookingReviewPaymentPendingNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking reviewed. Demo Payment will be available in the next step.'**
+  String get bookingReviewPaymentPendingNotice;
+
+  /// No description provided for @bookingReviewMissingTripDataError.
+  ///
+  /// In en, this message translates to:
+  /// **'Required trip or seat details could not be loaded. Please try again.'**
+  String get bookingReviewMissingTripDataError;
+
+  /// No description provided for @bookingReviewInvalidDraftError.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking review data is incomplete or out of sync. Please select your seats again.'**
+  String get bookingReviewInvalidDraftError;
+
+  /// No description provided for @demoPaymentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo Payment'**
+  String get demoPaymentTitle;
+
+  /// No description provided for @demoPaymentBannerNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a demo payment. No real money will be charged.'**
+  String get demoPaymentBannerNotice;
+
+  /// No description provided for @paymentMethodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Method'**
+  String get paymentMethodTitle;
+
+  /// No description provided for @paymentMethodMobileBanking.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile Banking (Demo)'**
+  String get paymentMethodMobileBanking;
+
+  /// No description provided for @paymentMethodMobileBankingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated local mobile wallet payment'**
+  String get paymentMethodMobileBankingSubtitle;
+
+  /// No description provided for @paymentMethodCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Debit / Credit Card (Demo)'**
+  String get paymentMethodCard;
+
+  /// No description provided for @paymentMethodCardSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated card checkout without credentials'**
+  String get paymentMethodCardSubtitle;
+
+  /// No description provided for @paymentMethodCashDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo Cash'**
+  String get paymentMethodCashDemo;
+
+  /// No description provided for @paymentMethodCashDemoSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated counter/cash payment confirmation'**
+  String get paymentMethodCashDemoSubtitle;
+
+  /// No description provided for @demoOutcomeSelectorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo Simulation Outcome'**
+  String get demoOutcomeSelectorTitle;
+
+  /// No description provided for @demoOutcomeSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Success'**
+  String get demoOutcomeSuccess;
+
+  /// No description provided for @demoOutcomeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get demoOutcomeFailed;
+
+  /// No description provided for @demoOutcomeCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get demoOutcomeCancelled;
+
+  /// No description provided for @paymentSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Summary'**
+  String get paymentSummaryTitle;
+
+  /// No description provided for @totalAmountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Amount'**
+  String get totalAmountLabel;
+
+  /// No description provided for @confirmDemoPaymentButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Demo Payment'**
+  String get confirmDemoPaymentButton;
+
+  /// No description provided for @cancelPaymentButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel Payment'**
+  String get cancelPaymentButton;
+
+  /// No description provided for @paymentProcessingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing'**
+  String get paymentProcessingTitle;
+
+  /// No description provided for @processingYourPaymentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing Your Payment...'**
+  String get processingYourPaymentTitle;
+
+  /// No description provided for @processingYourPaymentSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait while we confirm your booking locally.'**
+  String get processingYourPaymentSubtitle;
+
+  /// No description provided for @processingStepValidatingPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Validating Demo Payment'**
+  String get processingStepValidatingPayment;
+
+  /// No description provided for @processingStepCreatingBooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating Booking'**
+  String get processingStepCreatingBooking;
+
+  /// No description provided for @processingStepIssuingTickets.
+  ///
+  /// In en, this message translates to:
+  /// **'Issuing Tickets & Confirmation'**
+  String get processingStepIssuingTickets;
+
+  /// No description provided for @paymentSuccessfulTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Successful!'**
+  String get paymentSuccessfulTitle;
+
+  /// No description provided for @paymentSuccessfulSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your booking has been confirmed successfully.'**
+  String get paymentSuccessfulSubtitle;
+
+  /// No description provided for @bookingIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking ID'**
+  String get bookingIdLabel;
+
+  /// No description provided for @journeyDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Journey Details'**
+  String get journeyDetailsTitle;
+
+  /// No description provided for @issuedTicketNumbersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Issued Ticket Numbers'**
+  String get issuedTicketNumbersTitle;
+
+  /// No description provided for @guestLookupHintNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Save your Ticket Number and Mobile Number to find your ticket anytime in My Tickets.'**
+  String get guestLookupHintNotice;
+
+  /// No description provided for @eTicketViewerPendingNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your tickets and encrypted QR tokens are saved. Full E-Ticket QR & PDF viewer will be available in the next step.'**
+  String get eTicketViewerPendingNotice;
+
+  /// No description provided for @goToMyTicketsButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to My Tickets'**
+  String get goToMyTicketsButton;
+
+  /// No description provided for @backToHomeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Home'**
+  String get backToHomeButton;
+
+  /// No description provided for @bookingFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking Failed'**
+  String get bookingFailedTitle;
+
+  /// No description provided for @paymentFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Failed!'**
+  String get paymentFailedTitle;
+
+  /// No description provided for @paymentCancelledTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Cancelled'**
+  String get paymentCancelledTitle;
+
+  /// No description provided for @paymentFailedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your demo payment did not succeed. Please try again.'**
+  String get paymentFailedSubtitle;
+
+  /// No description provided for @paymentCancelledSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You cancelled the demo payment. No booking or ticket was confirmed.'**
+  String get paymentCancelledSubtitle;
+
+  /// No description provided for @paymentFailedDetailBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Error: Simulated payment failure. Your seat hold remains unchanged if still within the 5-minute window.'**
+  String get paymentFailedDetailBanner;
+
+  /// No description provided for @paymentCancelledDetailBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled: No charges were made and no tickets were issued.'**
+  String get paymentCancelledDetailBanner;
+
+  /// No description provided for @paymentAmountMismatchError.
+  ///
+  /// In en, this message translates to:
+  /// **'Payable amount changed. Please review your booking again.'**
+  String get paymentAmountMismatchError;
+
+  /// No description provided for @paymentIdempotencyConflictError.
+  ///
+  /// In en, this message translates to:
+  /// **'This payment request conflicts with an earlier payment attempt.'**
+  String get paymentIdempotencyConflictError;
+
+  /// No description provided for @tryAgainButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Try Again'**
+  String get tryAgainButton;
+
+  /// No description provided for @goToHomeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Home'**
+  String get goToHomeButton;
+
+  /// No description provided for @demoPaymentInvalidArgsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment session data is incomplete. Please return to Seat Selection.'**
+  String get demoPaymentInvalidArgsError;
+
+  /// No description provided for @bookingNotificationConfirmedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking Confirmed'**
+  String get bookingNotificationConfirmedTitle;
+
+  /// No description provided for @bookingNotificationConfirmedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your demo booking {bookingNumber} is confirmed with {count, plural, =1{1 ticket} other{{count} tickets}}.'**
+  String bookingNotificationConfirmedBody(Object bookingNumber, num count);
+
+  /// No description provided for @eTicketTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'E-Ticket'**
+  String get eTicketTitle;
+
+  /// No description provided for @viewETicketButton.
+  ///
+  /// In en, this message translates to:
+  /// **'View E-Ticket'**
+  String get viewETicketButton;
+
+  /// No description provided for @showQrToBusStaffNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Show this QR code to the bus staff during boarding.'**
+  String get showQrToBusStaffNotice;
+
+  /// No description provided for @haveASafeJourneyBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Have a Safe Journey with JatraNova!'**
+  String get haveASafeJourneyBanner;
+
+  /// No description provided for @downloadTicketButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Download Ticket'**
+  String get downloadTicketButton;
+
+  /// No description provided for @downloadPdfButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Download PDF'**
+  String get downloadPdfButton;
+
+  /// No description provided for @shareTicketTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Share Ticket PDF'**
+  String get shareTicketTooltip;
+
+  /// No description provided for @qrCodeSemanticLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Boarding QR code for this ticket. Show to bus staff for verification.'**
+  String get qrCodeSemanticLabel;
+
+  /// No description provided for @qrUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'QR Code Unavailable'**
+  String get qrUnavailableTitle;
+
+  /// No description provided for @qrRevokedOrMissingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This ticket no longer has an active QR code and cannot be used for boarding.'**
+  String get qrRevokedOrMissingMessage;
+
+  /// No description provided for @qrDecryptFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to decrypt this ticket\'s local QR code on this device. No replacement token was generated.'**
+  String get qrDecryptFailedMessage;
+
+  /// No description provided for @qrNotEligibleStatusMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'An active boarding QR code is only shown for confirmed, valid issued tickets.'**
+  String get qrNotEligibleStatusMessage;
+
+  /// No description provided for @ticketAccessDeniedError.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have permission to view this ticket.'**
+  String get ticketAccessDeniedError;
+
+  /// No description provided for @ticketNotFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket Not Found'**
+  String get ticketNotFoundTitle;
+
+  /// No description provided for @ticketNotFoundSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not find a matching ticket record on this device.'**
+  String get ticketNotFoundSubtitle;
+
+  /// No description provided for @pdfExportSuccessNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'E-Ticket PDF saved locally: {filePath}'**
+  String pdfExportSuccessNotice(String filePath);
+
+  /// No description provided for @pdfExportFailedError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not export E-Ticket PDF locally. Please try again.'**
+  String get pdfExportFailedError;
+
+  /// No description provided for @pdfShareUnavailableNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'E-Ticket PDF saved to {filePath}. OS share sheet is unavailable without share_plus.'**
+  String pdfShareUnavailableNotice(String filePath);
+
+  /// No description provided for @bookingCopiedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking ID copied to clipboard'**
+  String get bookingCopiedNotice;
+
+  /// No description provided for @copyBookingIdTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Booking ID'**
+  String get copyBookingIdTooltip;
+
+  /// No description provided for @demoTicketNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo E-Ticket (Local Offline Data)'**
+  String get demoTicketNotice;
+
+  /// No description provided for @eTicketPerPassengerNote.
+  ///
+  /// In en, this message translates to:
+  /// **'1 Master E-Ticket per seat-occupying passenger'**
+  String get eTicketPerPassengerNote;
+
+  /// No description provided for @pdfAsciiFallbackNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note: Exported PDF uses English ASCII text where Bangla font embedding is unavailable.'**
+  String get pdfAsciiFallbackNote;
 }
 
 class _AppLocalizationsDelegate

@@ -9,7 +9,9 @@ import 'package:jatra_nova/core/di/injection.dart';
 import 'package:jatra_nova/core/localization/locale_bloc.dart';
 import 'package:jatra_nova/core/localization/locale_event.dart';
 import 'package:jatra_nova/core/route/route_config.dart';
+import 'package:jatra_nova/core/theme/app_colors.dart';
 import 'package:jatra_nova/core/theme/app_theme.dart';
+import 'package:jatra_nova/features/home/domain/entities/home_entities.dart';
 import 'package:jatra_nova/core/utils/preferences_service.dart';
 import 'package:jatra_nova/core/utils/session_bloc.dart';
 import 'package:jatra_nova/core/utils/session_event.dart';
@@ -228,6 +230,71 @@ void main() {
       expect(find.text('জনপ্রিয় শহর'), findsOneWidget);
       expect(find.text('সকল শহর'), findsOneWidget);
       expect(find.text('ঢাকা'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'SelectLocationPage uses darkScaffold, avoids search TextField double-fill, and uses onSurfaceVariant for opposite stop in Dark Mode',
+    (WidgetTester tester) async {
+      setViewport(tester, size: const Size(375, 812), dpr: 1.0);
+      const oppositeStop = StopEntity(
+        id: 'stop_cgp',
+        cityCode: 'CGP',
+        name: 'Chattogram',
+        isPopular: true,
+        isTransferHub: false,
+      );
+
+      await tester.pumpWidget(
+        BlocProvider<LocaleBloc>.value(
+          value: getIt<LocaleBloc>(),
+          child: ScreenUtilInit(
+            designSize: const Size(
+              AppConstants.designWidth,
+              AppConstants.designHeight,
+            ),
+            minTextAdapt: true,
+            builder: (_, _) => MaterialApp(
+              theme: AppTheme.dark,
+              locale: const Locale('en'),
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              home: const SelectLocationPage(
+                args: SelectLocationArgs(
+                  field: SelectLocationField.from,
+                  oppositeStop: oppositeStop,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 200)),
+      );
+      await tester.pumpAndSettle();
+
+      final scaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
+      expect(scaffold.backgroundColor, AppColors.darkScaffold);
+      expect(find.byKey(const Key('select_location_background')), findsNothing);
+
+      final searchField = tester.widget<TextField>(
+        find.byKey(const Key('select_location_search_field')),
+      );
+      expect(searchField.decoration?.filled, isFalse);
+
+      final oppositeText = tester.widget<Text>(
+        find.descendant(
+          of: find.byKey(const Key('city_tile_stop_cgp')),
+          matching: find.byType(Text),
+        ),
+      );
+      expect(
+        oppositeText.style?.color,
+        AppTheme.dark.colorScheme.onSurfaceVariant,
+      );
       expect(tester.takeException(), isNull);
     },
   );

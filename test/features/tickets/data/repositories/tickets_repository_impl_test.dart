@@ -1,21 +1,27 @@
+import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jatra_nova/core/database/app_database.dart';
 import 'package:jatra_nova/core/database/db_tables.dart';
 import 'package:jatra_nova/core/error/failure.dart';
 import 'package:jatra_nova/features/tickets/data/datasources/tickets_local_datasource.dart';
 import 'package:jatra_nova/features/tickets/data/repositories/tickets_repository_impl.dart';
+import 'package:jatra_nova/features/tickets/domain/entities/e_ticket_entities.dart';
 import 'package:jatra_nova/features/tickets/domain/entities/guest_ticket_entities.dart';
+import 'package:jatra_nova/features/tickets/domain/services/i_qr_token_service.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 class _MockTicketsLocalDataSource extends Mock
     implements ITicketsLocalDataSource {}
 
+class _MockQrTokenService extends Mock implements IQrTokenService {}
+
 class _FakeDatabaseException extends Fake implements DatabaseException {}
 
 void main() {
   late Database db;
   late TicketsLocalDataSourceImpl dataSource;
+  late _MockQrTokenService qrTokenService;
   late TicketsRepositoryImpl repository;
 
   setUpAll(() {
@@ -29,7 +35,20 @@ void main() {
     );
     db = await AppDatabase.instance.database;
     dataSource = TicketsLocalDataSourceImpl(db);
-    repository = TicketsRepositoryImpl(dataSource);
+    qrTokenService = _MockQrTokenService();
+    repository = TicketsRepositoryImpl(dataSource, qrTokenService);
+    when(
+      () => qrTokenService.recoverAndVerify(
+        ticketId: any(named: 'ticketId'),
+        encryptedToken: any(named: 'encryptedToken'),
+        keyVersion: any(named: 'keyVersion'),
+        expectedTokenHash: any(named: 'expectedTokenHash'),
+      ),
+    ).thenAnswer(
+      (_) async => const Right<Failure, String>(
+        'AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-AbCdE',
+      ),
+    );
   });
 
   tearDown(() async {
@@ -41,6 +60,7 @@ void main() {
     required String ticketNumber,
     required String holderName,
     required String holderMobile,
+    String? ownerUserId,
     String ticketStatus = 'issued',
     String qrStatus = 'active',
     String legBoardingStatus = 'pending',
@@ -67,7 +87,7 @@ void main() {
     await db.insert(DbTables.bookings, <String, Object?>{
       BookingsCols.id: bookingId,
       BookingsCols.bookingNumber: 'BKG-$suffix',
-      BookingsCols.userId: null,
+      BookingsCols.userId: ownerUserId,
       BookingsCols.bookingType: 'direct',
       BookingsCols.bookingStatus: ticketStatus == 'cancelled'
           ? 'cancelled'
@@ -107,7 +127,7 @@ void main() {
       TicketsCols.ticketNumber: ticketNumber,
       TicketsCols.bookingId: bookingId,
       TicketsCols.passengerGroupIndex: 1,
-      TicketsCols.ownerUserId: null,
+      TicketsCols.ownerUserId: ownerUserId,
       TicketsCols.holderName: holderName,
       TicketsCols.holderMobile: holderMobile,
       TicketsCols.holderEmail: null,
@@ -295,7 +315,7 @@ void main() {
       'invalid mobile does not query data source and DatabaseException maps to FailureType.database',
       () async {
         final mockDs = _MockTicketsLocalDataSource();
-        final repoWithMock = TicketsRepositoryImpl(mockDs);
+        final repoWithMock = TicketsRepositoryImpl(mockDs, qrTokenService);
 
         final invalidResult = await repoWithMock.lookupGuestTicket(
           ticketNumber: 'JTN-2026-0001',
@@ -331,6 +351,128 @@ void main() {
           dbFailureResult.fold((f) => f.type, (_) => null),
           FailureType.database,
         );
+      },
+    );
+
+    test(
+      'loadETicket enforces authenticated ownership, guest mobile match, QR recovery without generation, and invalid status rules',
+      () async {
+        // Seed authenticated user and encrypted QR record cleanly.
+        final nowMs = DateTime.utc(2026, 12, 16, 10, 0).millisecondsSinceEpoch;
+        await db.insert(DbTables.users, <String, Object?>{
+          UsersCols.id: 'owner_user_1',
+          UsersCols.fullName: 'Owner One',
+          UsersCols.mobile: '+8801711111111',
+          UsersCols.email: 'owner1@example.com',
+          UsersCols.credentialHash: 'h',
+          UsersCols.avatarKey: 'initials',
+          UsersCols.createdAt: nowMs,
+          UsersCols.updatedAt: nowMs,
+        });
+
+        await insertGuestTicketFixture(
+          suffix: 'auth1',
+          ticketNumber: 'TKT-AUTH-1',
+          holderName: 'Owner One',
+          holderMobile: '+8801711111111',
+          ownerUserId: 'owner_user_1',
+          ticketStatus: 'issued',
+          qrStatus: 'active',
+        );
+        await db.update(
+          DbTables.ticketQrTokens,
+          <String, Object?>{
+            TicketQrTokensCols.encryptedToken: 'enc_blob_1',
+            TicketQrTokensCols.keyVersion: 1,
+          },
+          where: '${TicketQrTokensCols.ticketId} = ?',
+          whereArgs: const <Object?>['ticket-auth1'],
+        );
+
+        // 1. Authenticated owner succeeds and recovers valid QR without generating a new token.
+        final ownerRes = await repository.loadETicket(
+          ticketNumber: 'TKT-AUTH-1',
+          authenticatedUserId: 'owner_user_1',
+          languageCode: 'en',
+        );
+        final ownerLoad = ownerRes.getOrElse(() => throw StateError('Expected Right'));
+        expect(ownerLoad.status, ETicketLoadStatus.found);
+        expect(ownerLoad.ticket?.qrState, ETicketQrState.valid);
+        expect(ownerLoad.ticket?.qrMatrix, isNotNull);
+        verifyNever(() => qrTokenService.generateAndEncrypt(ticketId: any(named: 'ticketId')));
+
+        // 2. Different authenticated user is denied access.
+        final otherUserRes = await repository.loadETicket(
+          ticketNumber: 'TKT-AUTH-1',
+          authenticatedUserId: 'other_user_2',
+          languageCode: 'en',
+        );
+        expect(
+          otherUserRes.getOrElse(() => throw StateError('Expected Right')).status,
+          ETicketLoadStatus.accessDenied,
+        );
+
+        // 3. Guest omitting mobile is denied; wrong mobile returns notFound without leaking existence.
+        final missingGuestMobile = await repository.loadETicket(
+          ticketNumber: 'TKT-AUTH-1',
+          guestMobile: null,
+          languageCode: 'en',
+        );
+        expect(
+          missingGuestMobile.getOrElse(() => throw StateError('Expected Right')).status,
+          ETicketLoadStatus.accessDenied,
+        );
+        final wrongGuestMobile = await repository.loadETicket(
+          ticketNumber: 'TKT-AUTH-1',
+          guestMobile: '01799999999',
+          languageCode: 'en',
+        );
+        expect(
+          wrongGuestMobile.getOrElse(() => throw StateError('Expected Right')).status,
+          ETicketLoadStatus.notFound,
+        );
+
+        // 4. Decryption failure never generates a fallback QR token.
+        when(
+          () => qrTokenService.recoverAndVerify(
+            ticketId: any(named: 'ticketId'),
+            encryptedToken: any(named: 'encryptedToken'),
+            keyVersion: any(named: 'keyVersion'),
+            expectedTokenHash: any(named: 'expectedTokenHash'),
+          ),
+        ).thenAnswer(
+          (_) async => const Left<Failure, String>(
+            Failure(type: FailureType.database, code: 'qr_decrypt_failed'),
+          ),
+        );
+        final decryptFailRes = await repository.loadETicket(
+          ticketNumber: 'TKT-AUTH-1',
+          authenticatedUserId: 'owner_user_1',
+          languageCode: 'en',
+        );
+        final decryptFailTicket =
+            decryptFailRes.getOrElse(() => throw StateError('Expected Right')).ticket!;
+        expect(decryptFailTicket.qrState, ETicketQrState.decryptionFailed);
+        expect(decryptFailTicket.qrMatrix, isNull);
+        verifyNever(() => qrTokenService.generateAndEncrypt(ticketId: any(named: 'ticketId')));
+
+        // 5. Cancelled ticket cannot show active QR even if token row exists.
+        await db.update(
+          DbTables.tickets,
+          <String, Object?>{TicketsCols.status: 'cancelled'},
+          where: '${TicketsCols.id} = ?',
+          whereArgs: const <Object?>['ticket-auth1'],
+        );
+        final cancelledRes = await repository.loadETicket(
+          ticketNumber: 'TKT-AUTH-1',
+          authenticatedUserId: 'owner_user_1',
+          languageCode: 'en',
+        );
+        final cancelledTicket =
+            cancelledRes.getOrElse(() => throw StateError('Expected Right')).ticket!;
+        expect(cancelledTicket.ticketStatus, TicketStatus.cancelled);
+        expect(cancelledTicket.qrState, ETicketQrState.notEligibleStatus);
+        expect(cancelledTicket.qrMatrix, isNull);
       },
     );
   });

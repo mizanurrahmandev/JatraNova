@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +7,7 @@ import 'package:jatra_nova/core/constants/app_assets.dart';
 import 'package:jatra_nova/core/constants/app_spacing.dart';
 import 'package:jatra_nova/core/di/injection.dart';
 import 'package:jatra_nova/core/error/failure.dart';
+import 'package:jatra_nova/core/localization/bus_type_l10n.dart';
 import 'package:jatra_nova/core/localization/locale_bloc.dart';
 import 'package:jatra_nova/core/localization/locale_state.dart';
 import 'package:jatra_nova/core/route/route_config.dart';
@@ -140,152 +140,139 @@ class _SearchResultsView extends StatelessWidget {
           SearchResultsRetried(languageCode: localeState.locale.languageCode),
         );
       },
-      child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
-        child: Scaffold(
-          backgroundColor: isDark
-              ? colorScheme.surface
-              : AppColors.onboardingBackgroundFallback,
-          body: Stack(
-            fit: StackFit.expand,
-            children: <Widget>[
+      child: Scaffold(
+        backgroundColor: theme.scaffoldBackgroundColor,
+        body: Stack(
+          fit: StackFit.expand,
+          children: <Widget>[
+            if (!isDark)
               Positioned.fill(
                 child: Image.asset(
                   AppAssets.searchResultBackground,
+                  key: const Key('search_results_background'),
                   fit: BoxFit.cover,
                 ),
               ),
-              if (isDark)
-                Positioned.fill(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: colorScheme.surface.withValues(alpha: 0.90),
-                    ),
-                  ),
-                ),
-              SafeArea(
-                child: BlocBuilder<SearchResultsBloc, SearchResultsState>(
-                  builder: (BuildContext context, SearchResultsState state) {
-                    final activeCriteria = state.criteria ?? criteria;
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[
-                        Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 12.w,
-                            vertical: 6.h,
-                          ),
-                          child: Row(
-                            children: <Widget>[
-                              IconButton(
-                                key: const Key('search_results_back_button'),
-                                onPressed: () => _handleBack(context),
-                                icon: Icon(
-                                  Icons.arrow_back_ios_new_rounded,
+            SafeArea(
+              child: BlocBuilder<SearchResultsBloc, SearchResultsState>(
+                builder: (BuildContext context, SearchResultsState state) {
+                  final activeCriteria = state.criteria ?? criteria;
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 12.w,
+                          vertical: 6.h,
+                        ),
+                        child: Row(
+                          children: <Widget>[
+                            IconButton(
+                              key: const Key('search_results_back_button'),
+                              onPressed: () => _handleBack(context),
+                              icon: Icon(
+                                Icons.arrow_back_ios_new_rounded,
+                                color: headingColor,
+                                size: 20.r,
+                              ),
+                            ),
+                            Expanded(
+                              child: Text(
+                                l10n.searchResultsTitle,
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.titleLarge?.copyWith(
                                   color: headingColor,
-                                  size: 20.r,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 21.sp,
                                 ),
                               ),
-                              Expanded(
-                                child: Text(
-                                  l10n.searchResultsTitle,
-                                  textAlign: TextAlign.center,
-                                  style: theme.textTheme.titleLarge?.copyWith(
+                            ),
+                            Stack(
+                              clipBehavior: Clip.none,
+                              children: <Widget>[
+                                IconButton(
+                                  key: const Key(
+                                    'search_results_filter_button',
+                                  ),
+                                  onPressed: () =>
+                                      _openFilterSort(context, state),
+                                  icon: Icon(
+                                    Icons.tune_rounded,
                                     color: headingColor,
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 21.sp,
+                                    size: 22.r,
                                   ),
                                 ),
-                              ),
-                              Stack(
-                                clipBehavior: Clip.none,
-                                children: <Widget>[
-                                  IconButton(
-                                    key: const Key(
-                                      'search_results_filter_button',
-                                    ),
-                                    onPressed: () =>
-                                        _openFilterSort(context, state),
-                                    icon: Icon(
-                                      Icons.tune_rounded,
-                                      color: headingColor,
-                                      size: 22.r,
-                                    ),
-                                  ),
-                                  if (state.filterOptions.hasActiveFilters)
-                                    Positioned(
-                                      right: 10.w,
-                                      top: 10.h,
-                                      child: Container(
-                                        width: 8.r,
-                                        height: 8.r,
-                                        decoration: const BoxDecoration(
-                                          color: AppColors.accent,
-                                          shape: BoxShape.circle,
-                                        ),
+                                if (state.filterOptions.hasActiveFilters)
+                                  Positioned(
+                                    right: 10.w,
+                                    top: 10.h,
+                                    child: Container(
+                                      width: 8.r,
+                                      height: 8.r,
+                                      decoration: const BoxDecoration(
+                                        color: AppColors.accent,
+                                        shape: BoxShape.circle,
                                       ),
                                     ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 20.w),
-                          child: _SummaryBannerCard(
-                            busCountText:
-                                state.status == SearchResultsStatus.loading
-                                ? '...'
-                                : l10n.busesFoundCount(
-                                    state.filteredResults.length,
                                   ),
-                            routeDateText:
-                                '${activeCriteria.originStop.name} → ${activeCriteria.destinationStop.name} • $formattedDate',
-                            headingColor: headingColor,
-                            mutedColor: isDark
-                                ? colorScheme.onSurfaceVariant
-                                : AppColors.onboardingSubtitleSlate,
-                            cardColor: isDark
-                                ? colorScheme.primaryContainer.withValues(
-                                    alpha: 0.45,
-                                  )
-                                : AppColors.languageCardSelectedFill,
-                          ),
+                              ],
+                            ),
+                          ],
                         ),
-                        AppSpacing.verticalMd,
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 20.w),
-                          child: _ModeSegmentedBar(
-                            selectedMode: state.journeyMode,
-                            onSelected: (SearchJourneyMode mode) {
-                              context.read<SearchResultsBloc>().add(
-                                SearchResultsModeChanged(mode),
-                              );
-                            },
-                          ),
+                      ),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 20.w),
+                        child: _SummaryBannerCard(
+                          busCountText:
+                              state.status == SearchResultsStatus.loading
+                              ? '...'
+                              : l10n.busesFoundCount(
+                                  state.filteredResults.length,
+                                ),
+                          routeDateText:
+                              '${activeCriteria.originStop.name} → ${activeCriteria.destinationStop.name} • $formattedDate',
+                          headingColor: headingColor,
+                          mutedColor: isDark
+                              ? colorScheme.onSurfaceVariant
+                              : AppColors.onboardingSubtitleSlate,
+                          cardColor: isDark
+                              ? colorScheme.primaryContainer
+                              : AppColors.languageCardSelectedFill,
                         ),
-                        AppSpacing.verticalMd,
-                        Expanded(
-                          child: _buildBody(
-                            context: context,
-                            state: state,
-                            activeCriteria: activeCriteria,
-                            l10n: l10n,
-                            theme: theme,
-                            colorScheme: colorScheme,
-                            isDark: isDark,
-                            headingColor: headingColor,
-                            mutedColor: mutedColor,
-                            localeCode: localeCode,
-                          ),
+                      ),
+                      AppSpacing.verticalMd,
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 20.w),
+                        child: _ModeSegmentedBar(
+                          selectedMode: state.journeyMode,
+                          onSelected: (SearchJourneyMode mode) {
+                            context.read<SearchResultsBloc>().add(
+                              SearchResultsModeChanged(mode),
+                            );
+                          },
                         ),
-                      ],
-                    );
-                  },
-                ),
+                      ),
+                      AppSpacing.verticalMd,
+                      Expanded(
+                        child: _buildBody(
+                          context: context,
+                          state: state,
+                          activeCriteria: activeCriteria,
+                          l10n: l10n,
+                          theme: theme,
+                          colorScheme: colorScheme,
+                          isDark: isDark,
+                          headingColor: headingColor,
+                          mutedColor: mutedColor,
+                          localeCode: localeCode,
+                        ),
+                      ),
+                    ],
+                  );
+                },
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -309,7 +296,7 @@ class _SearchResultsView extends StatelessWidget {
         return Center(
           child: CircularProgressIndicator(
             key: const Key('search_results_loading'),
-            color: AppColors.primary,
+            color: colorScheme.primary,
           ),
         );
       case SearchResultsStatus.failure:
@@ -319,12 +306,10 @@ class _SearchResultsView extends StatelessWidget {
             child: Container(
               padding: EdgeInsets.all(20.r),
               decoration: BoxDecoration(
-                color: isDark
-                    ? colorScheme.surfaceContainerHigh
-                    : AppColors.white,
+                color: isDark ? colorScheme.surface : AppColors.white,
                 borderRadius: BorderRadius.circular(18.r),
                 border: Border.all(
-                  color: AppColors.error.withValues(alpha: 0.35),
+                  color: AppColors.error.withValues(alpha: 0.45),
                 ),
               ),
               child: Column(
@@ -332,7 +317,7 @@ class _SearchResultsView extends StatelessWidget {
                 children: <Widget>[
                   Icon(
                     Icons.error_outline_rounded,
-                    color: AppColors.error,
+                    color: colorScheme.error,
                     size: 40.r,
                   ),
                   AppSpacing.verticalMd,
@@ -353,7 +338,9 @@ class _SearchResultsView extends StatelessWidget {
                       );
                     },
                     style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.onboardingButtonNavy,
+                      backgroundColor: isDark
+                          ? colorScheme.primary
+                          : AppColors.onboardingButtonNavy,
                       foregroundColor: AppColors.white,
                     ),
                     child: Text(l10n.retry),
@@ -372,17 +359,20 @@ class _SearchResultsView extends StatelessWidget {
                 key: const Key('search_results_empty'),
                 padding: EdgeInsets.all(24.r),
                 decoration: BoxDecoration(
-                  color: isDark
-                      ? colorScheme.surfaceContainerHigh
-                      : AppColors.white,
+                  color: isDark ? colorScheme.surface : AppColors.white,
                   borderRadius: BorderRadius.circular(18.r),
-                  boxShadow: <BoxShadow>[
-                    BoxShadow(
-                      color: AppColors.primary.withValues(alpha: 0.06),
-                      blurRadius: 16,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
+                  border: isDark
+                      ? Border.all(color: colorScheme.outline)
+                      : null,
+                  boxShadow: isDark
+                      ? null
+                      : <BoxShadow>[
+                          BoxShadow(
+                            color: AppColors.primary.withValues(alpha: 0.06),
+                            blurRadius: 16,
+                            offset: const Offset(0, 6),
+                          ),
+                        ],
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -598,8 +588,8 @@ class _ModeChip extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
     final bgColor = selected
-        ? AppColors.onboardingButtonNavy
-        : (isDark ? colorScheme.surfaceContainerHigh : AppColors.white);
+        ? (isDark ? colorScheme.primary : AppColors.onboardingButtonNavy)
+        : (isDark ? colorScheme.surface : AppColors.white);
     final textColor = selected
         ? AppColors.white
         : (isDark ? colorScheme.onSurface : AppColors.onboardingHeadingNavy);
@@ -607,7 +597,7 @@ class _ModeChip extends StatelessWidget {
     return Material(
       color: bgColor,
       borderRadius: BorderRadius.circular(24.r),
-      elevation: selected ? 0 : 1,
+      elevation: (selected || isDark) ? 0 : 1,
       shadowColor: AppColors.primary.withValues(alpha: 0.08),
       child: InkWell(
         onTap: onTap,
@@ -622,7 +612,7 @@ class _ModeChip extends StatelessWidget {
                 ? null
                 : Border.all(
                     color: isDark
-                        ? colorScheme.outlineVariant
+                        ? colorScheme.outline
                         : AppColors.languageCardUnselectedBorder,
                   ),
           ),
@@ -671,20 +661,37 @@ class _SearchResultCard extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final l10n = AppLocalizations.of(context)!;
     final timeFmt = DateFormat.jm(localeCode);
-    final isAc = normalizeBusTypeKey(item.busType) == 'ac';
-    final busTypeColor = isAc ? AppColors.success : AppColors.secondary;
-    final busTypeLabel = switch (normalizeBusTypeKey(item.busType)) {
-      'ac' => l10n.busTypeAc,
-      'non_ac' => l10n.busTypeNonAc,
-      _ => item.busType.replaceAll('_', ' ').toUpperCase(),
-    };
+    final normalizedBusType = BusTypeL10n.normalize(item.busType);
+    final isNonAc = normalizedBusType == 'non_ac';
+    final isSleeper = normalizedBusType == 'ac_sleeper';
+    final busTypeColor = isSleeper
+        ? AppColors.connectingAccent
+        : (isNonAc
+              ? (isDark ? AppColors.darkNavSelectedPill : AppColors.secondary)
+              : (isDark
+                    ? AppColors.successSurfaceDark
+                    : AppColors.successSurfaceLight));
+    final busTypeTextColor = isSleeper
+        ? AppColors.white
+        : (isNonAc
+              ? (isDark ? AppColors.darkTextPrimary : AppColors.white)
+              : (isDark ? AppColors.success : AppColors.lightTextPrimary));
+    final busTypeBorderColor = isSleeper || isNonAc ? null : AppColors.success;
+    final busTypeLabel = BusTypeL10n.resolve(l10n, item.busType);
 
     return Material(
       key: Key('search_result_card_${item.id}'),
-      color: isDark ? colorScheme.surfaceContainerHigh : AppColors.white,
-      borderRadius: BorderRadius.circular(18.r),
+      color: isDark ? colorScheme.surface : AppColors.white,
+      shape: isDark
+          ? RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18.r),
+              side: BorderSide(color: colorScheme.outline),
+            )
+          : RoundedRectangleBorder(borderRadius: BorderRadius.circular(18.r)),
       elevation: isDark ? 0 : 2,
-      shadowColor: AppColors.primary.withValues(alpha: 0.08),
+      shadowColor: isDark
+          ? Colors.transparent
+          : AppColors.primary.withValues(alpha: 0.08),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(18.r),
@@ -704,7 +711,8 @@ class _SearchResultCard extends StatelessWidget {
                         _PillBadge(
                           label: busTypeLabel,
                           backgroundColor: busTypeColor,
-                          textColor: AppColors.white,
+                          textColor: busTypeTextColor,
+                          borderColor: busTypeBorderColor,
                         ),
                         if (item.isConnecting)
                           _PillBadge(
@@ -719,9 +727,12 @@ class _SearchResultCard extends StatelessWidget {
                   _PillBadge(
                     label: seatsText,
                     backgroundColor: isDark
-                        ? AppColors.success.withValues(alpha: 0.22)
-                        : AppColors.homeIconBgTeal,
-                    textColor: isDark ? AppColors.accent : AppColors.success,
+                        ? AppColors.successSurfaceDark
+                        : AppColors.successSurfaceLight,
+                    textColor: isDark
+                        ? AppColors.success
+                        : AppColors.lightTextPrimary,
+                    borderColor: isDark ? AppColors.success : AppColors.accent,
                   ),
                 ],
               ),
@@ -793,10 +804,19 @@ class _SearchResultCard extends StatelessWidget {
                         vertical: 4.h,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.connectingAccent.withValues(
-                          alpha: 0.12,
-                        ),
+                        color: isDark
+                            ? AppColors.darkSurfaceSecondary
+                            : AppColors.connectingAccent.withValues(
+                                alpha: 0.12,
+                              ),
                         borderRadius: BorderRadius.circular(10.r),
+                        border: isDark
+                            ? Border.all(
+                                color: AppColors.connectingAccent.withValues(
+                                  alpha: 0.6,
+                                ),
+                              )
+                            : null,
                       ),
                       child: Text(
                         l10n.viaHubWait(
@@ -806,7 +826,9 @@ class _SearchResultCard extends StatelessWidget {
                           ),
                         ),
                         style: theme.textTheme.labelMedium?.copyWith(
-                          color: AppColors.connectingAccent,
+                          color: isDark
+                              ? AppColors.darkTextPrimary
+                              : AppColors.connectingAccent,
                           fontWeight: FontWeight.w600,
                           fontSize: 12.sp,
                         ),
@@ -861,11 +883,13 @@ class _PillBadge extends StatelessWidget {
     required this.label,
     required this.backgroundColor,
     required this.textColor,
+    this.borderColor,
   });
 
   final String label;
   final Color backgroundColor;
   final Color textColor;
+  final Color? borderColor;
 
   @override
   Widget build(BuildContext context) {
@@ -874,6 +898,7 @@ class _PillBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: backgroundColor,
         borderRadius: BorderRadius.circular(14.r),
+        border: borderColor != null ? Border.all(color: borderColor!) : null,
       ),
       child: Text(
         label,

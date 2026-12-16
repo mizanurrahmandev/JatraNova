@@ -1066,6 +1066,11 @@ class AppLocalizationsBn extends AppLocalizations {
   String get farePerSeatLabel => 'প্রতি আসনের ভাড়া';
 
   @override
+  String farePerSeatWithCapacity(int count) {
+    return 'প্রতি আসনের ভাড়া ($countটি আসন)';
+  }
+
+  @override
   String get facilitiesTitle => 'সুবিধাসমূহ';
 
   @override
@@ -1260,4 +1265,408 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get acBusinessLabel => 'এসি বিজনেস';
+
+  @override
+  String get passengerDetailsTitle => 'যাত্রীর বিবরণ';
+
+  @override
+  String get passengerSlotPrimaryLabel => 'যাত্রী ১ (অ্যাকাউন্টধারী)';
+
+  @override
+  String passengerSlotNumberLabel(int index) {
+    return 'যাত্রী $index';
+  }
+
+  @override
+  String assignedSeatLabel(String seat) {
+    return 'আসন $seat';
+  }
+
+  @override
+  String connectingLegSeatsLabel(String leg1Seat, String leg2Seat) {
+    return 'ধাপ ১: $leg1Seat • ধাপ ২: $leg2Seat';
+  }
+
+  @override
+  String get accountHolderReadOnlyHelper =>
+      'আপনার প্রোফাইল থেকে স্বয়ংক্রিয়ভাবে পূরণকৃত (পরিবর্তনযোগ্য নয়)। প্রয়োজন হলে বুকিংয়ের আগে প্রোফাইল সম্পাদনায় পরিবর্তন করুন।';
+
+  @override
+  String get selectSavedPassengerLabel => 'সংরক্ষিত যাত্রী নির্বাচন করুন';
+
+  @override
+  String get changeSavedPassengerLabel => 'সংরক্ষিত যাত্রী পরিবর্তন করুন';
+
+  @override
+  String get duplicateSavedPassengerError =>
+      'প্রতিটি আসনের জন্য আলাদা সংরক্ষিত যাত্রী নির্বাচন করতে হবে।';
+
+  @override
+  String get passengerInfoRequiredError =>
+      'এগিয়ে যাওয়ার আগে অনুগ্রহ করে প্রয়োজনীয় সকল যাত্রীর তথ্য পূরণ করুন।';
+
+  @override
+  String get savedPassengerSelectionRequiredError =>
+      'প্রতিটি অতিরিক্ত আসনের জন্য অনুগ্রহ করে একজন সংরক্ষিত যাত্রী নির্বাচন করুন।';
+
+  @override
+  String get authenticatedPassengerMismatchError =>
+      'যাত্রী ১-এর তথ্য অবশ্যই আপনার সাইন-ইন করা অ্যাকাউন্ট প্রোফাইলের সাথে মিলতে হবে।';
+
+  @override
+  String get guestSavedPassengerNotAllowedError =>
+      'গেস্ট বুকিংয়ে সংরক্ষিত প্রোফাইলের পরিবর্তে হাতে যাত্রীর তথ্য লিখতে হবে।';
+
+  @override
+  String get seatHoldExpiredTitle => 'আসন হোল্ডের মেয়াদ শেষ';
+
+  @override
+  String get selectSeatsAgainButton => 'পুনরায় আসন নির্বাচন করুন';
+
+  @override
+  String get passengerTypeLabel => 'যাত্রীর ধরন';
+
+  @override
+  String get adultTypeLabel => 'প্রাপ্তবয়স্ক';
+
+  @override
+  String get childTypeLabel => 'শিশু';
+
+  @override
+  String infantsNoSeatBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count জন নবজাতক (আসন প্রয়োজন নেই)',
+      one: '১ জন নবজাতক (আসন প্রয়োজন নেই)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clearSelectionLabel => 'মুছুন';
+
+  @override
+  String get savedPassengerInUseLabel => 'ইতিমধ্যে নির্বাচিত';
+
+  @override
+  String get savedPassengerSnapshotNote =>
+      'আপনার বুকিং খসড়া থেকে সংরক্ষিত তথ্য অপরিবর্তিত রাখা হয়েছে।';
+
+  @override
+  String get seatHoldActiveContinueNotice =>
+      'আপনার ৫ মিনিটের আসন হোল্ড সক্রিয় আছে। যাত্রীর তথ্যে যান অথবা হোল্ড বাতিল করুন।';
+
+  @override
+  String get continueToPassengerDetailsButton => 'যাত্রীর তথ্যে যান';
+
+  @override
+  String get passengerInfoDraftRestoredNotice =>
+      'আপনার পূর্বে প্রদত্ত যাত্রীর তথ্য পুনরুদ্ধার করা হয়েছে।';
+
+  @override
+  String get passengerInfoValidatedNotice =>
+      'যাত্রীর তথ্য যাচাই সম্পন্ন হয়েছে। বুকিং রিভিউ পরবর্তী ধাপে যুক্ত হবে।';
+
+  @override
+  String get unownedSavedPassengerError =>
+      'এই সংরক্ষিত যাত্রী আপনার বর্তমান অ্যাকাউন্টের সাথে যুক্ত নয়।';
+
+  @override
+  String get guestPassengerHelper => 'এই আসনের জন্য যাত্রীর তথ্য লিখুন।';
+
+  @override
+  String get selectPassengerRequiredPrompt =>
+      'এই আসনের জন্য আপনার প্রোফাইল থেকে একজন সংরক্ষিত যাত্রী নির্বাচন করুন।';
+
+  @override
+  String get bookingReviewTitle => 'বুকিং পর্যালোচনা';
+
+  @override
+  String get fareBreakdownTitle => 'ভাড়ার বিবরণ';
+
+  @override
+  String get baseFareLabel => 'মূল ভাড়া';
+
+  @override
+  String legFareLabel(int order) {
+    return 'ধাপ $order ভাড়া';
+  }
+
+  @override
+  String seatFareMultiplier(String seatsLabel, String unitFare) {
+    return '$seatsLabel × $unitFare';
+  }
+
+  @override
+  String get totalPayableLabel => 'সর্বমোট';
+
+  @override
+  String get proceedToPaymentButton => 'পেমেন্টে যান';
+
+  @override
+  String seatsWithListSummary(String seatsLabel, String seatList) {
+    return '$seatsLabel ($seatList)';
+  }
+
+  @override
+  String get directJourneyBadge => 'সরাসরি যাত্রা';
+
+  @override
+  String get bookingReviewConnectingNotice =>
+      'একই অপারেটরের অধীনে উভয় ধাপের আসনসহ একটি মাস্টার বুকিং তৈরি হবে।';
+
+  @override
+  String get bookingReviewPaymentPendingNotice =>
+      'বুকিং পর্যালোচনা সম্পন্ন হয়েছে। ডেমো পেমেন্ট পরবর্তী ধাপে যুক্ত হবে।';
+
+  @override
+  String get bookingReviewMissingTripDataError =>
+      'প্রয়োজনীয় ট্রিপ বা আসনের তথ্য লোড করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।';
+
+  @override
+  String get bookingReviewInvalidDraftError =>
+      'বুকিং পর্যালোচনার তথ্য অসম্পূর্ণ। অনুগ্রহ করে পুনরায় আসন নির্বাচন করুন।';
+
+  @override
+  String get demoPaymentTitle => 'ডেমো পেমেন্ট';
+
+  @override
+  String get demoPaymentBannerNotice =>
+      'এটি একটি ডেমো পেমেন্ট। কোনো আসল টাকা কাটা হবে না।';
+
+  @override
+  String get paymentMethodTitle => 'পেমেন্ট পদ্ধতি';
+
+  @override
+  String get paymentMethodMobileBanking => 'মোবাইল ব্যাংকিং (ডেমো)';
+
+  @override
+  String get paymentMethodMobileBankingSubtitle =>
+      'স্থানীয় ডেমো মোবাইল ওয়ালেট সিমুলেশন';
+
+  @override
+  String get paymentMethodCard => 'ডেবিট / ক্রেডিট কার্ড (ডেমো)';
+
+  @override
+  String get paymentMethodCardSubtitle =>
+      'কার্ড নম্বর ছাড়াই সিমুলেটেড পেমেন্ট';
+
+  @override
+  String get paymentMethodCashDemo => 'ডেমো ক্যাশ';
+
+  @override
+  String get paymentMethodCashDemoSubtitle => 'কাউন্টার/নগদ পেমেন্ট সিমুলেশন';
+
+  @override
+  String get demoOutcomeSelectorTitle => 'ডেমো সিমুলেশন ফলাফল';
+
+  @override
+  String get demoOutcomeSuccess => 'সফল';
+
+  @override
+  String get demoOutcomeFailed => 'ব্যর্থ';
+
+  @override
+  String get demoOutcomeCancelled => 'বাতিল';
+
+  @override
+  String get paymentSummaryTitle => 'পেমেন্ট সারাংশ';
+
+  @override
+  String get totalAmountLabel => 'মোট পরিমাণ';
+
+  @override
+  String get confirmDemoPaymentButton => 'ডেমো পেমেন্ট নিশ্চিত করুন';
+
+  @override
+  String get cancelPaymentButton => 'পেমেন্ট বাতিল করুন';
+
+  @override
+  String get paymentProcessingTitle => 'প্রক্রিয়াধীন';
+
+  @override
+  String get processingYourPaymentTitle => 'আপনার পেমেন্ট প্রক্রিয়াধীন...';
+
+  @override
+  String get processingYourPaymentSubtitle =>
+      'স্থানীয়ভাবে আপনার বুকিং নিশ্চিত হওয়া পর্যন্ত অপেক্ষা করুন।';
+
+  @override
+  String get processingStepValidatingPayment => 'ডেমো পেমেন্ট যাচাই হচ্ছে';
+
+  @override
+  String get processingStepCreatingBooking => 'বুকিং তৈরি হচ্ছে';
+
+  @override
+  String get processingStepIssuingTickets => 'টিকিট ও নিশ্চিতকরণ তৈরি হচ্ছে';
+
+  @override
+  String get paymentSuccessfulTitle => 'পেমেন্ট সফল হয়েছে!';
+
+  @override
+  String get paymentSuccessfulSubtitle => 'আপনার বুকিং সফলভাবে নিশ্চিত হয়েছে।';
+
+  @override
+  String get bookingIdLabel => 'বুকিং আইডি';
+
+  @override
+  String get journeyDetailsTitle => 'যাত্রার বিবরণ';
+
+  @override
+  String get issuedTicketNumbersTitle => 'ইস্যুকৃত টিকিট নম্বর';
+
+  @override
+  String get guestLookupHintNotice =>
+      'যেকোনো সময় \'আমার টিকিট\'-এ টিকিট খুঁজতে আপনার টিকিট নম্বর ও মোবাইল নম্বর সংরক্ষণ করুন।';
+
+  @override
+  String get eTicketViewerPendingNotice =>
+      'আপনার টিকিট ও এনক্রিপ্টেড QR টোকেন সংরক্ষিত হয়েছে। পূর্ণ ই-টিকিট QR ও PDF ভিউ পরবর্তী ধাপে যুক্ত হবে।';
+
+  @override
+  String get goToMyTicketsButton => 'আমার টিকিটে যান';
+
+  @override
+  String get backToHomeButton => 'হোমে ফিরে যান';
+
+  @override
+  String get bookingFailedTitle => 'বুকিং ব্যর্থ হয়েছে';
+
+  @override
+  String get paymentFailedTitle => 'পেমেন্ট ব্যর্থ হয়েছে!';
+
+  @override
+  String get paymentCancelledTitle => 'পেমেন্ট বাতিল করা হয়েছে';
+
+  @override
+  String get paymentFailedSubtitle =>
+      'আপনার ডেমো পেমেন্ট সফল হয়নি। অনুগ্রহ করে আবার চেষ্টা করুন।';
+
+  @override
+  String get paymentCancelledSubtitle =>
+      'আপনি ডেমো পেমেন্ট বাতিল করেছেন। কোনো বুকিং বা টিকিট নিশ্চিত হয়নি।';
+
+  @override
+  String get paymentFailedDetailBanner =>
+      'ত্রুটি: সিমুলেটেড পেমেন্ট ব্যর্থ হয়েছে। ৫ মিনিটের সময়সীমার মধ্যে থাকলে আপনার আসন হোল্ড বহাল থাকবে।';
+
+  @override
+  String get paymentCancelledDetailBanner =>
+      'বাতিল: কোনো চার্জ কাটা হয়নি এবং কোনো টিকিট ইস্যু হয়নি।';
+
+  @override
+  String get paymentAmountMismatchError =>
+      'মোট ভাড়ার পরিমাণ পরিবর্তিত হয়েছে। অনুগ্রহ করে বুকিং পুনরায় পর্যালোচনা করুন।';
+
+  @override
+  String get paymentIdempotencyConflictError =>
+      'এই পেমেন্ট অনুরোধটি পূর্ববর্তী প্রচেষ্টার সাথে সাংঘর্ষিক।';
+
+  @override
+  String get tryAgainButton => 'আবার চেষ্টা করুন';
+
+  @override
+  String get goToHomeButton => 'হোমে যান';
+
+  @override
+  String get demoPaymentInvalidArgsError =>
+      'পেমেন্ট সেশনের তথ্য অসম্পূর্ণ। অনুগ্রহ করে পুনরায় আসন নির্বাচনে ফিরে যান।';
+
+  @override
+  String get bookingNotificationConfirmedTitle => 'বুকিং নিশ্চিত হয়েছে';
+
+  @override
+  String bookingNotificationConfirmedBody(Object bookingNumber, num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countটি টিকিট',
+      one: '১টি টিকিট',
+    );
+    return 'আপনার ডেমো বুকিং $bookingNumber ($_temp0) নিশ্চিত হয়েছে।';
+  }
+
+  @override
+  String get eTicketTitle => 'ই-টিকিট';
+
+  @override
+  String get viewETicketButton => 'ই-টিকিট দেখুন';
+
+  @override
+  String get showQrToBusStaffNotice =>
+      'বোর্ডিংয়ের সময় বাস কর্মীদের এই QR কোডটি দেখান।';
+
+  @override
+  String get haveASafeJourneyBanner =>
+      'যাত্রানোভা-র সাথে আপনার যাত্রা নিরাপদ হোক!';
+
+  @override
+  String get downloadTicketButton => 'টিকিট ডাউনলোড করুন';
+
+  @override
+  String get downloadPdfButton => 'PDF ডাউনলোড করুন';
+
+  @override
+  String get shareTicketTooltip => 'টিকিট PDF শেয়ার করুন';
+
+  @override
+  String get qrCodeSemanticLabel =>
+      'এই টিকিটের বোর্ডিং QR কোড। যাচাইয়ের জন্য বাস কর্মীদের দেখান।';
+
+  @override
+  String get qrUnavailableTitle => 'QR কোড উপলব্ধ নয়';
+
+  @override
+  String get qrRevokedOrMissingMessage =>
+      'এই টিকিটের কোনো সক্রিয় QR কোড নেই এবং এটি বোর্ডিংয়ের জন্য ব্যবহারযোগ্য নয়।';
+
+  @override
+  String get qrDecryptFailedMessage =>
+      'এই ডিভাইসে টিকিটটির স্থানীয় QR কোড ডিক্রিপ্ট করা যায়নি। কোনো বিকল্প টোকেন তৈরি করা হয়নি।';
+
+  @override
+  String get qrNotEligibleStatusMessage =>
+      'সক্রিয় বোর্ডিং QR কোড শুধুমাত্র নিশ্চিত ও বৈধ ইস্যুকৃত টিকিটের জন্য দেখানো হয়।';
+
+  @override
+  String get ticketAccessDeniedError => 'এই টিকিটটি দেখার অনুমতি আপনার নেই।';
+
+  @override
+  String get ticketNotFoundTitle => 'টিকিট পাওয়া যায়নি';
+
+  @override
+  String get ticketNotFoundSubtitle =>
+      'এই ডিভাইসে মিল রয়েছে এমন কোনো টিকিট খুঁজে পাওয়া যায়নি।';
+
+  @override
+  String pdfExportSuccessNotice(String filePath) {
+    return 'ই-টিকিট PDF স্থানীয়ভাবে সংরক্ষিত হয়েছে: $filePath';
+  }
+
+  @override
+  String get pdfExportFailedError =>
+      'স্থানীয়ভাবে ই-টিকিট PDF তৈরি করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।';
+
+  @override
+  String pdfShareUnavailableNotice(String filePath) {
+    return 'ই-টিকিট PDF $filePath-এ সংরক্ষিত হয়েছে। share_plus ছাড়া সিস্টেম শেয়ার শিট উপলব্ধ নয়।';
+  }
+
+  @override
+  String get bookingCopiedNotice => 'বুকিং আইডি ক্লিপবোর্ডে কপি করা হয়েছে';
+
+  @override
+  String get copyBookingIdTooltip => 'বুকিং আইডি কপি করুন';
+
+  @override
+  String get demoTicketNotice => 'ডেমো ই-টিকিট (স্থানীয় অফলাইন ডেটা)';
+
+  @override
+  String get eTicketPerPassengerNote =>
+      'প্রতিটি আসনধারী যাত্রীর জন্য ১টি মাস্টার ই-টিকিট';
+
+  @override
+  String get pdfAsciiFallbackNote =>
+      'দ্রষ্টব্য: বাংলা ফন্ট এম্বেডিং না থাকায় রপ্তানিকৃত PDF ইংরেজি ASCII টেক্সট ব্যবহার করে।';
 }

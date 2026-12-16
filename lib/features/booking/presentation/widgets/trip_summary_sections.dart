@@ -31,14 +31,21 @@ class TripScheduleCard extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     final timeFmt = DateFormat.jm(localeCode);
     final dateFmt = DateFormat('EEE, d MMM y', localeCode);
-    final numFmt = NumberFormat('#', localeCode);
 
     final busTypeLabel = BookingL10nMapper.resolveBusType(l10n, trip.busType);
     final isSleeper = trip.busType == 'ac_sleeper';
     final isNonAc = trip.busType == 'non_ac';
     final badgeColor = isSleeper
         ? AppColors.connectingAccent
-        : (isNonAc ? AppColors.secondary : AppColors.success);
+        : (isNonAc
+              ? AppColors.secondary
+              : (isDark
+                    ? AppColors.successSurfaceDark
+                    : AppColors.successSurfaceLight));
+    final badgeTextColor = isSleeper || isNonAc
+        ? AppColors.white
+        : (isDark ? AppColors.success : AppColors.lightTextPrimary);
+    final badgeBorderColor = isSleeper || isNonAc ? null : AppColors.success;
 
     return ProfileMenuCard(
       padding: EdgeInsets.all(AppSpacing.lg.w),
@@ -59,7 +66,8 @@ class TripScheduleCard extends StatelessWidget {
                 _StatusPill(
                   label: busTypeLabel,
                   backgroundColor: badgeColor,
-                  foregroundColor: AppColors.white,
+                  foregroundColor: badgeTextColor,
+                  borderColor: badgeBorderColor,
                 ),
                 _StatusPill(
                   label: l10n.seatsCountBadge(trip.availableSeats),
@@ -165,7 +173,7 @@ class TripScheduleCard extends StatelessWidget {
               children: <Widget>[
                 Expanded(
                   child: Text(
-                    '${l10n.farePerSeatLabel} (${numFmt.format(trip.totalSeats)} ${l10n.seatsRequiredSummary(trip.totalSeats).split(' ').last})',
+                    l10n.farePerSeatWithCapacity(trip.totalSeats),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                     ),
@@ -423,11 +431,13 @@ class _StatusPill extends StatelessWidget {
     required this.label,
     required this.backgroundColor,
     required this.foregroundColor,
+    this.borderColor,
   });
 
   final String label;
   final Color backgroundColor;
   final Color foregroundColor;
+  final Color? borderColor;
 
   @override
   Widget build(BuildContext context) {
@@ -436,6 +446,7 @@ class _StatusPill extends StatelessWidget {
       decoration: BoxDecoration(
         color: backgroundColor,
         borderRadius: BorderRadius.circular(999.r),
+        border: borderColor != null ? Border.all(color: borderColor!) : null,
       ),
       child: Text(
         label,

@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jatra_nova/core/error/failure.dart';
+import 'package:jatra_nova/features/booking/domain/services/i_booking_clock.dart';
 import 'package:jatra_nova/features/home/domain/entities/home_entities.dart';
 import 'package:jatra_nova/features/search/domain/entities/passenger_breakdown.dart';
 import 'package:jatra_nova/features/search/domain/usecases/i_get_search_stops_usecase.dart';
@@ -11,6 +12,15 @@ import 'package:mocktail/mocktail.dart';
 
 class _MockGetSearchStopsUsecase extends Mock
     implements IGetSearchStopsUsecase {}
+
+class _ControllableSearchClock implements IBookingClock {
+  _ControllableSearchClock(this.currentUtcMs);
+
+  int currentUtcMs;
+
+  @override
+  int nowUtcMs() => currentUtcMs;
+}
 
 void main() {
   late _MockGetSearchStopsUsecase getStopsUsecase;
@@ -166,6 +176,36 @@ void main() {
         bloc.state.passengers,
         const PassengerBreakdown(adults: 2, children: 1),
       );
+    },
+  );
+
+  test(
+    'uses injected IBookingClock across local midnight boundary for default journeyDate and past-date validation',
+    () async {
+      final beforeMidnight = DateTime(2026, 12, 10, 23, 59, 59);
+      final afterMidnight = DateTime(2026, 12, 11, 0, 0, 1);
+      final clock = _ControllableSearchClock(
+        beforeMidnight.toUtc().millisecondsSinceEpoch,
+      );
+
+      final clockedBloc = SearchBloc(getStopsUsecase, clock);
+      addTearDown(clockedBloc.close);
+
+      clockedBloc.add(const SearchStarted(languageCode: 'en'));
+      await Future<void>.delayed(Duration.zero);
+      expect(clockedBloc.state.journeyDate, DateTime(2026, 12, 11));
+
+      // Move clock 2 seconds past local midnight.
+      clock.currentUtcMs = afterMidnight.toUtc().millisecondsSinceEpoch;
+
+      clockedBloc.add(SearchDateUpdated(DateTime(2026, 12, 10)));
+      await Future<void>.delayed(Duration.zero);
+      expect(clockedBloc.state.validationError, SearchValidationError.pastDate);
+
+      clockedBloc.add(SearchDateUpdated(DateTime(2026, 12, 11)));
+      await Future<void>.delayed(Duration.zero);
+      expect(clockedBloc.state.validationError, isNull);
+      expect(clockedBloc.state.journeyDate, DateTime(2026, 12, 11));
     },
   );
 }

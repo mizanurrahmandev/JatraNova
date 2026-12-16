@@ -241,7 +241,9 @@ class _ConnectionDetailsView extends StatelessWidget {
                                 l10n.transferHubLabel(conn.hubStopName),
                                 style: theme.textTheme.titleMedium?.copyWith(
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.connectingAccent,
+                                  color: isDark
+                                      ? colorScheme.onSurface
+                                      : AppColors.connectingAccent,
                                 ),
                               ),
                               AppSpacing.verticalXs,
@@ -360,6 +362,8 @@ class _ConnectionDetailsView extends StatelessWidget {
                                     leg2TripId: conn.leg2.tripId,
                                     requiredSeatCount: seatCount,
                                     infantCount: infantCount,
+                                    passengerBreakdown:
+                                        args.criteria.passengers,
                                   ),
                                 )
                               : null,

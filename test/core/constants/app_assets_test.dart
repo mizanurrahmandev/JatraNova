@@ -33,6 +33,9 @@ void main() {
         AppAssets.busPhoto4,
         AppAssets.busPhoto5,
         AppAssets.busPhoto6,
+        AppAssets.layoutNonAc2x2,
+        AppAssets.layoutAcBusiness2x1,
+        AppAssets.layoutAcSleeperMultiDeck,
       ];
 
       for (final path in assets) {

@@ -11,6 +11,7 @@ import 'package:jatra_nova/core/error/failure.dart';
 import 'package:jatra_nova/core/localization/locale_bloc.dart';
 import 'package:jatra_nova/core/localization/locale_event.dart';
 import 'package:jatra_nova/core/route/route_config.dart';
+import 'package:jatra_nova/core/theme/app_colors.dart';
 import 'package:jatra_nova/core/theme/app_theme.dart';
 import 'package:jatra_nova/core/utils/session_bloc.dart';
 import 'package:jatra_nova/core/utils/session_event.dart';
@@ -308,6 +309,57 @@ void main() {
       expect(find.text('এসি'), findsOneWidget);
       expect(find.text('নন-এসি'), findsOneWidget);
       expect(find.text('ফিল্টার প্রয়োগ করুন'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'FilterSortPage uses darkScaffold, hides light background, and uses colorScheme.primary for selected chips & Apply CTA in AppTheme.dark',
+    (WidgetTester tester) async {
+      setViewport(tester, size: const Size(375, 812), dpr: 1.0);
+
+      await tester.pumpWidget(
+        BlocProvider<LocaleBloc>.value(
+          value: getIt<LocaleBloc>(),
+          child: ScreenUtilInit(
+            designSize: const Size(
+              AppConstants.designWidth,
+              AppConstants.designHeight,
+            ),
+            minTextAdapt: true,
+            builder: (_, _) => MaterialApp(
+              theme: AppTheme.dark,
+              locale: const Locale('en'),
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              home: const FilterSortPage(
+                args: SearchFilterArgs(options: SearchFilterOptions()),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final scaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
+      expect(scaffold.backgroundColor, AppColors.darkScaffold);
+      expect(find.byKey(const Key('filter_sort_background')), findsNothing);
+
+      final selectedChipMaterial = tester.widget<Material>(
+        find.descendant(
+          of: find.byKey(const Key('filter_mode_all')),
+          matching: find.byType(Material),
+        ),
+      );
+      expect(selectedChipMaterial.color, AppTheme.dark.colorScheme.primary);
+
+      final applyButton = tester.widget<FilledButton>(
+        find.byKey(const Key('filter_apply_filters_button')),
+      );
+      expect(
+        applyButton.style?.backgroundColor?.resolve(<WidgetState>{}),
+        AppTheme.dark.colorScheme.primary,
+      );
       expect(tester.takeException(), isNull);
     },
   );

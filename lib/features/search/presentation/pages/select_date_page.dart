@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
@@ -64,135 +63,121 @@ class _SelectDateView extends StatelessWidget {
         ? colorScheme.onSurface
         : AppColors.onboardingHeadingNavy;
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
-      child: Scaffold(
-        backgroundColor: isDark
-            ? colorScheme.surface
-            : AppColors.onboardingBackgroundFallback,
-        body: Stack(
-          fit: StackFit.expand,
-          children: <Widget>[
-            if (!isDark)
-              Image.asset(
-                AppAssets.searchBackground,
-                key: const Key('select_date_background'),
-                fit: BoxFit.cover,
-                alignment: Alignment.center,
-              ),
-            SafeArea(
-              child: BlocBuilder<SelectDateBloc, SelectDateState>(
-                builder: (BuildContext context, SelectDateState state) {
-                  return LayoutBuilder(
-                    builder:
-                        (BuildContext context, BoxConstraints constraints) {
-                          return SingleChildScrollView(
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(
-                                minHeight: constraints.maxHeight,
-                              ),
-                              child: IntrinsicHeight(
-                                child: Column(
+    return Scaffold(
+      backgroundColor: theme.scaffoldBackgroundColor,
+      body: Stack(
+        fit: StackFit.expand,
+        children: <Widget>[
+          if (!isDark)
+            Image.asset(
+              AppAssets.searchBackground,
+              key: const Key('select_date_background'),
+              fit: BoxFit.cover,
+              alignment: Alignment.center,
+            ),
+          SafeArea(
+            child: BlocBuilder<SelectDateBloc, SelectDateState>(
+              builder: (BuildContext context, SelectDateState state) {
+                return LayoutBuilder(
+                  builder: (BuildContext context, BoxConstraints constraints) {
+                    return SingleChildScrollView(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: constraints.maxHeight,
+                        ),
+                        child: IntrinsicHeight(
+                          child: Column(
+                            children: <Widget>[
+                              // Header
+                              Padding(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 10.w,
+                                  vertical: 6.h,
+                                ),
+                                child: Row(
                                   children: <Widget>[
-                                    // Header
-                                    Padding(
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: 10.w,
-                                        vertical: 6.h,
-                                      ),
-                                      child: Row(
-                                        children: <Widget>[
-                                          IconButton(
-                                            key: const Key(
-                                              'select_date_back_button',
-                                            ),
-                                            onPressed: () =>
-                                                _handleBack(context),
-                                            icon: Icon(
-                                              Icons.arrow_back_ios_new_rounded,
-                                              size: 22.sp,
-                                              color: headingColor,
-                                            ),
-                                          ),
-                                          Expanded(
-                                            child: Text(
-                                              l10n.selectDateTitle,
-                                              textAlign: TextAlign.center,
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(
-                                                color: headingColor,
-                                                fontSize: 21.sp,
-                                                fontWeight: FontWeight.w800,
-                                                letterSpacing: -0.3,
-                                              ),
-                                            ),
-                                          ),
-                                          SizedBox(width: 48.w),
-                                        ],
+                                    IconButton(
+                                      key: const Key('select_date_back_button'),
+                                      onPressed: () => _handleBack(context),
+                                      icon: Icon(
+                                        Icons.arrow_back_ios_new_rounded,
+                                        size: 22.sp,
+                                        color: headingColor,
                                       ),
                                     ),
-                                    AppSpacing.verticalMd,
-                                    // Calendar Card
-                                    Padding(
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: 20.w,
-                                      ),
-                                      child: _CalendarCard(
-                                        state: state,
-                                        localeCode: localeCode,
-                                      ),
-                                    ),
-                                    const Spacer(),
-                                    AppSpacing.verticalXl,
-                                    // Bottom Confirm CTA
-                                    Padding(
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: 20.w,
-                                      ),
-                                      child: SizedBox(
-                                        width: double.infinity,
-                                        height: 54.h,
-                                        child: ElevatedButton(
-                                          key: const Key(
-                                            'select_date_confirm_button',
-                                          ),
-                                          onPressed: () => _handleConfirm(
-                                            context,
-                                            state.selectedDate,
-                                          ),
-                                          style: ElevatedButton.styleFrom(
-                                            backgroundColor: isDark
-                                                ? colorScheme.primary
-                                                : AppColors
-                                                      .onboardingButtonNavy,
-                                            foregroundColor: AppColors.white,
-                                            elevation: 0,
-                                            shape: const StadiumBorder(),
-                                          ),
-                                          child: Text(
-                                            l10n.confirm,
-                                            style: TextStyle(
-                                              fontSize: 17.sp,
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                          ),
+                                    Expanded(
+                                      child: Text(
+                                        l10n.selectDateTitle,
+                                        textAlign: TextAlign.center,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: headingColor,
+                                          fontSize: 21.sp,
+                                          fontWeight: FontWeight.w800,
+                                          letterSpacing: -0.3,
                                         ),
                                       ),
                                     ),
-                                    SizedBox(height: 36.h),
+                                    SizedBox(width: 48.w),
                                   ],
                                 ),
                               ),
-                            ),
-                          );
-                        },
-                  );
-                },
-              ),
+                              AppSpacing.verticalMd,
+                              // Calendar Card
+                              Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 20.w),
+                                child: _CalendarCard(
+                                  state: state,
+                                  localeCode: localeCode,
+                                ),
+                              ),
+                              const Spacer(),
+                              AppSpacing.verticalXl,
+                              // Bottom Confirm CTA
+                              Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 20.w),
+                                child: SizedBox(
+                                  width: double.infinity,
+                                  height: 54.h,
+                                  child: ElevatedButton(
+                                    key: const Key(
+                                      'select_date_confirm_button',
+                                    ),
+                                    onPressed: () => _handleConfirm(
+                                      context,
+                                      state.selectedDate,
+                                    ),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: isDark
+                                          ? colorScheme.primary
+                                          : AppColors.onboardingButtonNavy,
+                                      foregroundColor: AppColors.white,
+                                      elevation: 0,
+                                      shape: const StadiumBorder(),
+                                    ),
+                                    child: Text(
+                                      l10n.confirm,
+                                      style: TextStyle(
+                                        fontSize: 17.sp,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              SizedBox(height: 36.h),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                );
+              },
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -231,11 +216,9 @@ class _CalendarCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
-    final cardBg = isDark
-        ? colorScheme.surfaceContainerHighest
-        : AppColors.white;
+    final cardBg = isDark ? colorScheme.surface : AppColors.white;
     final borderColor = isDark
-        ? colorScheme.outlineVariant
+        ? colorScheme.outline
         : AppColors.homeSurfaceBorder;
     final headingColor = isDark
         ? colorScheme.onSurface
@@ -288,7 +271,7 @@ class _CalendarCard extends StatelessWidget {
                   size: 26.sp,
                   color: state.canGoPreviousMonth
                       ? headingColor
-                      : mutedColor.withValues(alpha: 0.4),
+                      : mutedColor.withValues(alpha: isDark ? 0.6 : 0.45),
                 ),
               ),
               Expanded(
@@ -363,7 +346,11 @@ class _CalendarCard extends StatelessWidget {
                               ? AppColors.white
                               : (isEnabled
                                     ? headingColor
-                                    : mutedColor.withValues(alpha: 0.45));
+                                    : mutedColor.withValues(
+                                        alpha: isCurrentMonth
+                                            ? (isDark ? 0.65 : 0.55)
+                                            : (isDark ? 0.45 : 0.4),
+                                      ));
 
                           return Center(
                             child: InkWell(

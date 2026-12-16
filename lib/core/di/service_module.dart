@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:injectable/injectable.dart';
 import 'package:jatra_nova/core/database/app_database.dart';
@@ -16,6 +17,9 @@ abstract class ServiceModule {
 
   @singleton
   AppDatabase get appDatabase => AppDatabase.instance;
+
+  @lazySingleton
+  AssetBundle get assetBundle => rootBundle;
 
   /// Lazily constructs [FlutterSecureStorage] without triggering platform-channel
   /// I/O during app startup. Android sets `resetOnError: false` so Keystore read

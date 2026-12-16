@@ -16,9 +16,6 @@ Future<void> showThemeSelectorSheet(BuildContext context) {
     context: context,
     useSafeArea: true,
     showDragHandle: true,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-    ),
     builder: (BuildContext sheetContext) {
       final l10n = AppLocalizations.of(sheetContext)!;
       final theme = Theme.of(sheetContext);
@@ -92,9 +89,6 @@ Future<void> showLanguageSelectorSheet(BuildContext context) {
     context: context,
     useSafeArea: true,
     showDragHandle: true,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-    ),
     builder: (BuildContext sheetContext) {
       final l10n = AppLocalizations.of(sheetContext)!;
       final theme = Theme.of(sheetContext);

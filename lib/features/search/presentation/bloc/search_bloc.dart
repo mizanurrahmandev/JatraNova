@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
+import 'package:jatra_nova/features/booking/domain/services/i_booking_clock.dart';
 import 'package:jatra_nova/features/home/domain/entities/home_entities.dart';
 import 'package:jatra_nova/features/search/domain/entities/search_criteria.dart';
 import 'package:jatra_nova/features/search/domain/usecases/i_get_search_stops_usecase.dart';
@@ -10,7 +11,8 @@ import 'package:jatra_nova/features/search/presentation/bloc/search_state.dart';
 /// across Home and the dedicated Search screens.
 @lazySingleton
 class SearchBloc extends Bloc<SearchEvent, SearchState> {
-  SearchBloc(this._getSearchStopsUsecase) : super(const SearchState()) {
+  SearchBloc(this._getSearchStopsUsecase, [this._clock])
+    : super(const SearchState()) {
     on<SearchStarted>(_onStarted);
     on<SearchOriginUpdated>(_onOriginUpdated);
     on<SearchDestinationUpdated>(_onDestinationUpdated);
@@ -24,6 +26,18 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
   }
 
   final IGetSearchStopsUsecase _getSearchStopsUsecase;
+  final IBookingClock? _clock;
+
+  DateTime get _localNow {
+    final clock = _clock;
+    if (clock == null) {
+      return DateTime.now();
+    }
+    return DateTime.fromMillisecondsSinceEpoch(
+      clock.nowUtcMs(),
+      isUtc: true,
+    ).toLocal();
+  }
 
   DateTime _dateOnly(DateTime dt) => DateTime(dt.year, dt.month, dt.day);
 
@@ -68,7 +82,7 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
           preferredId: initial?.destinationStop.id ?? 'stop_cgp',
           fallbackIndex: stops.length > 1 ? 1 : 0,
         );
-        final today = _dateOnly(DateTime.now());
+        final today = _dateOnly(_localNow);
         final defaultDate = initial != null
             ? _dateOnly(initial.journeyDate)
             : (state.journeyDate ?? today.add(const Duration(days: 1)));
@@ -172,7 +186,7 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
 
   void _onDateUpdated(SearchDateUpdated event, Emitter<SearchState> emit) {
     final selected = _dateOnly(event.date);
-    final today = _dateOnly(DateTime.now());
+    final today = _dateOnly(_localNow);
     if (selected.isBefore(today)) {
       emit(
         state.copyWith(validationError: () => SearchValidationError.pastDate),
@@ -202,8 +216,8 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
   void _onSubmitted(SearchSubmitted event, Emitter<SearchState> emit) {
     final origin = state.originStop;
     final dest = state.destinationStop;
-    final date = state.journeyDate ?? _dateOnly(DateTime.now());
-    final today = _dateOnly(DateTime.now());
+    final today = _dateOnly(_localNow);
+    final date = state.journeyDate ?? today;
 
     if (origin == null || dest == null || origin.id == dest.id) {
       emit(

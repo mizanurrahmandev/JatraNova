@@ -12,6 +12,10 @@ import 'package:jatra_nova/core/utils/preferences_service.dart';
 import 'package:jatra_nova/core/utils/session_bloc.dart';
 import 'package:jatra_nova/core/utils/session_event.dart';
 import 'package:jatra_nova/core/widgets/app_bottom_nav_bar.dart';
+import 'package:jatra_nova/core/widgets/app_card.dart';
+import 'package:jatra_nova/core/widgets/app_primary_button.dart';
+import 'package:jatra_nova/core/widgets/app_secondary_button.dart';
+import 'package:jatra_nova/core/widgets/app_status_badge.dart';
 import 'package:jatra_nova/core/widgets/main_shell_page.dart';
 import 'package:jatra_nova/features/tickets/presentation/pages/my_tickets_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -357,6 +361,75 @@ void main() {
           find.byKey(const Key('my_tickets_ticket_number_field')),
           findsNothing,
         );
+      },
+    );
+
+    testWidgets(
+      'uses AppCard/AppStatusBadge/AppPrimaryButton/AppSecondaryButton, maps busType labels cleanly, and refreshes localized leg labels on runtime locale switch',
+      (WidgetTester tester) async {
+        await pumpToGuestMyTickets(tester);
+        await tester.runAsync(
+          () => insertGuestTicketFixture(
+            suffix: 'busl10n',
+            ticketNumber: 'JTN-2026-0099',
+            holderName: 'Nadia Islam',
+            holderMobile: '01711223355',
+          ),
+        );
+
+        expect(find.byType(AppCard), findsWidgets);
+        expect(find.byType(AppPrimaryButton), findsOneWidget);
+        expect(find.byType(AppSecondaryButton), findsOneWidget);
+
+        await tester.enterText(
+          find.byKey(const Key('my_tickets_ticket_number_field')),
+          'JTN-2026-0099',
+        );
+        await tester.enterText(
+          find.byKey(const Key('my_tickets_mobile_field')),
+          '01711223355',
+        );
+        await tester.tap(find.byKey(const Key('my_tickets_lookup_button')));
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 200)),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(AppStatusBadge), findsNWidgets(2));
+        expect(find.text('Issued'), findsOneWidget);
+        expect(find.text('Pending'), findsOneWidget);
+        expect(find.textContaining('ac_business'), findsNothing);
+        expect(find.textContaining('ac_sleeper'), findsNothing);
+        expect(find.textContaining('non_ac'), findsNothing);
+        expect(find.textContaining('(AC Business)'), findsWidgets);
+
+        // Runtime switch to Bangla + Dark Theme preserves input and translates leg & busType.
+        getIt<LocaleBloc>().add(const LocaleChanged('bn'));
+        getIt<ThemeBloc>().add(const ThemeChanged(ThemeMode.dark));
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await tester.pump();
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 200)),
+        );
+        await tester.pumpAndSettle();
+
+        final ticketCtrl = tester
+            .widget<TextField>(
+              find.byKey(const Key('my_tickets_ticket_number_field')),
+            )
+            .controller;
+        final mobileCtrl = tester
+            .widget<TextField>(find.byKey(const Key('my_tickets_mobile_field')))
+            .controller;
+        expect(ticketCtrl?.text, 'JTN-2026-0099');
+        expect(mobileCtrl?.text, '01711223355');
+        expect(find.text('ইস্যু করা হয়েছে'), findsOneWidget);
+        expect(find.text('অপেক্ষমাণ'), findsOneWidget);
+        expect(find.textContaining('এসি বিজনেস'), findsWidgets);
+        expect(find.textContaining('ac_business'), findsNothing);
+        expect(tester.takeException(), isNull);
       },
     );
   });

@@ -26,6 +26,15 @@ class GuestTicketLookupSubmitted extends TicketsEvent {
   ];
 }
 
+class GuestTicketLocaleRefreshed extends TicketsEvent {
+  const GuestTicketLocaleRefreshed(this.languageCode);
+
+  final String languageCode;
+
+  @override
+  List<Object?> get props => <Object?>[languageCode];
+}
+
 class GuestTicketLookupReset extends TicketsEvent {
   const GuestTicketLookupReset();
 }

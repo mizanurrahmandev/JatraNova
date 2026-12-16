@@ -99,34 +99,45 @@ global feature-specific folders such as `lib/bloc/`, `lib/events/`,
 ``` text
 lib/
   core/
+    constants/
     database/
     di/
-    errors/
+    error/
     localization/
-    routing/
+    route/
     theme/
     utils/
     widgets/
+  l10n/
+    intl_en.arb, intl_bn.arb (+ generated app_localizations*.dart)
   features/
-    home/
+    authentication/
+    booking/          # Owns Bus Details, Connection Details, Seat Selection,
+                      # Dynamic Bus Layout Engine & booking domain/data/drafts
       data/datasources/
       data/models/
+      data/parsers/
       data/repositories/
+      data/services/
       domain/entities/
       domain/repositories/
+      domain/services/
       domain/usecases/
+      domain/validators/
       presentation/bloc/
       presentation/pages/
       presentation/widgets/
-    auth/
+    connecting_journey/
+    handover/
+    home/
+    onboarding/
+    saved_passengers/
     search/
-    booking/
-    tickets/
-    ticket\_exchange/
-    profile/
-    saved\_passengers/
     settings/
+    tickets/
 ```
+
+*(Bundled physical coach layout JSON blueprints live under `assets/layouts/` and are registered in `AppAssets` and `pubspec.yaml`.)*
 
 Each feature owns its BLoC, Event, State, pages, widgets, use cases,
 repository interface/implementation, models and data sources. `core/` is
@@ -210,7 +221,29 @@ Guest Ticket Lookup must require **both** trimmed Ticket Number and normalized B
 
 ## 8\. Booking and Passenger Rules (`BK-01`–`BK-05`)
 
-* **Implementation Status (`Phase 2.4`):** Booking decisions `BK-01`–`BK-05` and Phase 2.4C Checkout/Payment/QR decisions (**Decisions 1–8**) are **approved**; Phase 2.4A Step 1 (Trip Details, Connection Details, and Transactional Seat Hold Domain & Data layers), Phase 2.4B Step 1 (Bus Details, Connection Details, Hybrid Seat Layout Engine, Seat Selection BLoC/UI, and Home/Search/Route integration), Phase 2.4C Step 2A (security dependencies + `android:allowBackup="false"` + `AGENTS.md` alignment), Phase 2.4C Step 2B (SQLite Schema `v3` adding nullable `encrypted_token` and `key_version` to `ticket_qr_tokens`, leaving `tickets` unmodified), Phase 2.4C Step 2C (QR token security services under `lib/features/tickets/`), and Phase 2.4C Step 2D (persistent Guest Session ID via `IGuestSessionStore` + `BookingHoldOwnerProviderImpl`, JSON `SharedPreferences` Booking Draft persistence via `IBookingDraftRepository`, atomic SQLite hold-validated draft restoration via `IRestoreBookingDraftUsecase`, and Auth-to-Guest transition foundation via `IHandleBookingAuthToGuestTransitionUsecase`) are **implemented**. Passenger Information UI, Booking Review UI, Demo Payment UI/transaction, booking confirmation & atomic ticket issuance, E-Ticket Viewer/QR/PDF UI, and physical-device Keystore restart verification remain **pending**.
+* **Implementation Status (`Phase 2.4` & `Layout-1A`–`Layout-1C.7`):** Booking decisions `BK-01`–`BK-05`, Phase 2.4C Checkout/Payment/QR decisions (**Decisions 1–8**), and Dynamic Bus Layout Engine decisions (**`BLE-01`–`BLE-11`** in `JatraNova_Decision_Log.md` Section 15) are **approved**. Phase 2.4A Step 1 (Trip Details, Connection Details, and Transactional Seat Hold Domain & Data layers), Phase 2.4B Step 1 (Bus Details, Connection Details, initial Seat Selection BLoC/UI, and Home/Search/Route integration), **`Layout-1A` through `Layout-1C.7`** (Dynamic Bus Layout Engine domain schema, JSON parser/assets, registries, JSON-first catalog, Grid/Position/Hybrid/Multi-Deck renderers, `Layout-1C.6` responsive sizing, and `Layout-1C.7` integration verification), Phase 2.4C Step 2A (security dependencies + `android:allowBackup="false"` + `AGENTS.md` alignment), Phase 2.4C Step 2B (SQLite Schema `v3` adding nullable `encrypted_token` and `key_version` to `ticket_qr_tokens`, leaving `tickets` unmodified), Phase 2.4C Step 2C (QR token security services under `lib/features/tickets/`), and Phase 2.4C Step 2D (persistent Guest Session ID via `IGuestSessionStore` + `BookingHoldOwnerProviderImpl`, JSON `SharedPreferences` Booking Draft persistence via `IBookingDraftRepository`, atomic SQLite hold-validated draft restoration via `IRestoreBookingDraftUsecase`, and Auth-to-Guest transition foundation via `IHandleBookingAuthToGuestTransitionUsecase`) are **implemented**. Passenger Information UI, Booking Review UI, Demo Payment UI/transaction, Booking Confirmation UI & atomic ticket issuance, E-Ticket Viewer/QR/PDF UI, and physical-device Keystore restart verification remain **pending**.
+
+### Dynamic Bus Layout Engine (`Layout-1A`–`Layout-1C.7`, `JatraNova_Decision_Log.md` Section 15)
+
+* **Completed Milestones (`BLE-01`–`BLE-11`):**
+  1. **Layout-1A:** Versioned immutable domain models (`BusLayout`, `DeckLayout`, `GridDeckConfig`, `LayoutCanvasSize`, `LayoutElement`, `LayoutRendererKind`, `DeckRenderMode`).
+  2. **Layout-1B:** Versioned JSON schema (`schema_version = 1`), handwritten type-safe `BusLayoutJsonParser`, validation integration (`BusLayoutValidator`), `BundledLayoutAssetLoader`, and bundled physical assets (`assets/layouts/non_ac_2x2.json`, `ac_business_2x1.json`, `ac_sleeper_multi_deck.json`).
+  3. **Layout-1C.1:** Compile-time `DeckLayoutRendererRegistry` and `LayoutElementRendererRegistry`, locale-aware `BookingL10nMapper` resolution, and non-mutating `deckOrder` sorting in `MultiDeckBusLayoutRenderer`.
+  4. **Layout-1C.2:** JSON-first asynchronous `IBusLayoutCatalog` (`JsonFirstBusLayoutCatalogImpl`) with DI wiring and monotonic `_loadGeneration` guard in `SeatSelectionBloc`.
+  5. **Layout-1C.3:** Weighted columns (`columnWeights`), `rowGap`/`columnGap`, `cellAspectRatio` (`width / height`), and `rowSpan`/`colSpan` validation + rendering in `BusLayoutValidator` and `GridDeckRenderer`.
+  6. **Layout-1C.4:** Shared rotated-rectangle geometry (`LayoutRotationGeometry`), rotated canvas/OBB validation, rotated hit-test framing in `PositionDeckRenderer`, and `LayoutVisualOrientation` support (`standard`, `forward`, `vertical`, `horizontal`).
+  7. **Layout-1C.5:** Composite `HybridDeckRenderer` (`Grid Base + Freeform Decorative Overlay`) and `DeckRenderMode.hybrid` registration with deterministic coordinate classification (`classifyHybridElement`).
+  8. **Layout-1C.5.2:** Pure-Dart `HybridDeckGeometry` (`DeckLayout.canvasSize`-anchored tracks and uniform `renderWidth / canvasWidth` transform) shared between `BusLayoutValidator` and `HybridDeckRenderer`, plus SAT OBB cross-layer collision validation.
+  9. **Layout-1C.6 (Steps 1–3):** Constraint-aware tile metrics (`_SeatTileMetrics`), `TextPainter`-bounded labels, `DeckResponsiveSizing` (`480px` Position/Hybrid cap, `48px` seat target, horizontal centering), and `_SeatSelectionMetrics` bounded `SeatSelectionPage` chrome.
+  10. **Layout-1C.7 (Step 1):** End-to-end integration and BLoC regression verification (`booking_flow_integration_test.dart`, `seat_selection_bloc_test.dart`) covering direct `ac_business` 2+1 JSON resolution, `ThemeMode.system`, EN/BN, connecting hold resumption, fail-closed `ErrorView` + Retry recovery, and per-leg active deck index preservation.
+* **JSON-First Catalog Specification (`BLE-02`–`BLE-04`):** `IBusLayoutCatalog` resolves coach layouts asynchronously via `JsonFirstBusLayoutCatalogImpl`, reading bundled JSON assets under `assets/layouts/` as the primary source, caching validated `BusLayout` objects immutably in memory, and deduplicating concurrent in-flight requests. Fallback to `DemoBusLayoutCatalogImpl` is permitted **only** when a registered demo coach type has a genuinely missing asset (`layout_asset_missing`, never cached as JSON). Malformed JSON, parser failures, validation errors, and bundle unavailability fail closed without fallback, and unsupported coach types return `FailureType.notFound`. Physical layout definitions remain strictly decoupled from live SQLite trip inventory.
+* **Renderer and Validation Specification (`BLE-05`–`BLE-09`):**
+  * `GridDeckRenderer` supports `columnWeights` (normalized against `maxWeight`), `rowGap`/`columnGap`, `cellAspectRatio`, and `rowSpan`/`colSpan`, with `BusLayoutValidator` enforcing bounds and full-span cell occupancy.
+  * `PositionDeckRenderer` supports rotated elements (`LayoutRotationGeometry` rotated AABB bounds, 2D SAT OBB overlap checks, `OverflowBox` + `Transform.rotate` hit-test framing) and visual orientations (`standard`, `forward`, `vertical`, `horizontal`).
+  * `MultiDeckBusLayoutRenderer` orders decks by `deckOrder` and renders localized deck tabs via `DeckLayoutRendererRegistry`.
+  * `HybridDeckRenderer` implements `Grid Base + Freeform Decorative Overlay` inside a single `HybridDeckGeometry` canvas-anchored coordinate space (`scale = renderWidth / canvasWidth`), rejecting ambiguous or missing coordinates and freeform bookable elements (`bookable_element_must_be_grid`), and validating cross-layer SAT OBB non-overlap between bookable grid seats and non-empty freeform decorative elements.
+  * `BookingL10nMapper` resolves localized deck/element labels (`localizedNames`/`localizedLabels` with `AppLocalizations` fallback); unknown non-bookable decorative elements render safely via non-interactive `GenericDecorElementWidget`, whereas unsupported bookable elements fail closed (`unsupported_bookable_element` / `UnsupportedBookableElementWidget`).
+* **Database and Inventory Boundaries (`BLE-11`):** SQLite remains at `databaseVersion = 3` with the existing 20-table design. No `bus_layouts`, `deck_layouts`, or `layout_elements` tables and no `trips.layout_id` column exist (`v4+` layout schema, operator-managed dynamic layouts, backend layout management, and inventory beyond the seeded 16-seat model remain **deferred / out of scope**). Live seat availability, holds, and booking ownership remain SQLite-authoritative in `trip_seats`; physical JSON `seatCode` values map 1-to-1 to `trip_seats.seat_number` via `BusLayoutValidator.mapSeatsToTrip`, preserving all existing seat hold and booking rules unchanged.
 
 ### Seat Count & Infants (`BK-01`)
 
@@ -334,7 +367,13 @@ relevant.
 
 ## 13\. Localization and UI
 
-* Use `flutter_screenutil` for responsive UI dimension scaling. Initialize `ScreenUtilInit` at the application root and use `.w`, `.h`, `.sp` and `.r` consistently for appropriate dimensions, spacing, typography and radii.
+* Use `flutter_screenutil` for responsive UI dimension scaling on general screens. Initialize `ScreenUtilInit` at the application root and use `.w`, `.h`, `.sp` and `.r` consistently for appropriate dimensions, spacing, typography and radii outside the Dynamic Bus Layout Engine exception below.
+* **Dynamic Bus Layout Engine Responsive Rendering Exception (`Layout-1C.6`, `BLE-10`):**
+  * `SeatLayoutTileWidget` (`_SeatTileMetrics` via `LayoutBuilder`), `DeckResponsiveSizing`, `GridDeckRenderer`, `PositionDeckRenderer`, `HybridDeckRenderer`, `MultiDeckBusLayoutRenderer`, and `SeatSelectionPage` (`_SeatSelectionMetrics` via `MediaQuery.sizeOf`) use constraint-aware and bounded metrics rather than unconditional `.w`/`.h`/`.sp`/`.r` viewport scaling to prevent tablet inflation while preserving `ScreenUtilInit` elsewhere. Remaining shared-widget ScreenUtil cleanup and any global tablet page-width policy remain **deferred**.
+  * **Practical `48.0` Logical-px Seat Sizing & Documented Exceptions:** `DeckResponsiveSizing.minBookableSeatDimension` (`48.0`) and `GridDeckRenderer` (`minBookableTarget = 48.0`) size bookable seats toward `>= 48.0` logical px without expanding hitboxes into neighbors, subject to two explicit caps: (a) `DeckResponsiveSizing.maxBookableScaleFactor = 2.5` for tiny canonical boxes in Position/Hybrid decks, and (b) `GridDeckRenderer` `maxBoostGridWidth = 480.0` under extreme column-weight or aspect-ratio skew.
+  * **`480.0` Logical-px Tablet Cap, Centering & Scrolling:** `PositionDeckRenderer` and `HybridDeckRenderer` cap rendered deck width at `DeckResponsiveSizing.maxDeckContentWidth` (`480.0`, expanding via `max(480.0, minRenderWidth)` only when needed for `48px` seats) while maintaining uniform `renderWidth / canvasWidth` scaling; `GridDeckRenderer` keeps base unit width capped at `68.0` (or up to `480.0` total grid width when boosted for skew). Narrowed decks center horizontally on wide viewports, and decks exceeding available width scroll horizontally inside `SingleChildScrollView`.
+  * **Long Seat Labels:** `SeatLayoutTileWidget` measures labels with `TextPainter` down to `_SeatTileMetrics.minReadableFontSize` (`9.5` logical px) and truncates with single-line `TextOverflow.ellipsis`, preserving full seat identifiers in `Semantics` and `Tooltip`.
+  * Verified across the 7-viewport responsive test matrix (`320×640` through `1080×2340`), Light/Dark/System themes, and English/Bangla locales in `responsive_deck_renderers_test.dart` and `responsive_audit_test.dart`.
 * Confirm the design reference dimensions from the approved UI design; if they are not specified, ask for approval instead of assuming a design size.
 * Use Flutter adaptive layout tools such as `LayoutBuilder`, `MediaQuery` and `SafeArea` where needed; ScreenUtil does not replace adaptive layout decisions. Verify layouts on compact, standard and large screens, with English and Bangla text, larger system text settings and keyboard visibility. Fix overflow, clipping and inaccessible controls.
 * English default on first launch; Bangla selectable and persisted.

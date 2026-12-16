@@ -9,6 +9,7 @@ import 'package:jatra_nova/core/di/injection.dart';
 import 'package:jatra_nova/core/localization/locale_bloc.dart';
 import 'package:jatra_nova/core/localization/locale_event.dart';
 import 'package:jatra_nova/core/route/route_config.dart';
+import 'package:jatra_nova/core/theme/app_colors.dart';
 import 'package:jatra_nova/core/theme/app_theme.dart';
 import 'package:jatra_nova/core/utils/preferences_service.dart';
 import 'package:jatra_nova/core/utils/session_bloc.dart';
@@ -300,6 +301,62 @@ void main() {
             .data,
         '1 জন প্রাপ্তবয়স্ক (1টি আসন)',
       );
+    },
+  );
+
+  testWidgets(
+    'uses dark scaffold and higher-contrast disabled counter in dark theme',
+    (tester) async {
+      setViewport(tester);
+      await tester.pumpWidget(
+        BlocProvider<LocaleBloc>.value(
+          value: getIt<LocaleBloc>(),
+          child: ScreenUtilInit(
+            designSize: const Size(
+              AppConstants.designWidth,
+              AppConstants.designHeight,
+            ),
+            minTextAdapt: true,
+            splitScreenMode: true,
+            builder: (_, _) => MaterialApp(
+              theme: AppTheme.light,
+              darkTheme: AppTheme.dark,
+              themeMode: ThemeMode.dark,
+              locale: const Locale('en'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: const PassengersPage(
+                initialBreakdown: PassengerBreakdown(adults: 1),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final scaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
+      expect(scaffold.backgroundColor, AppColors.darkScaffold);
+
+      // Adult count is 1 (minimum), so the first decrement icon is disabled.
+      final firstMinusIcon = tester.widget<Icon>(
+        find.descendant(
+          of: find.byKey(const Key('adults_minus_button')),
+          matching: find.byType(Icon),
+        ),
+      );
+      expect(
+        firstMinusIcon.color,
+        AppColors.darkDisabledForeground.withValues(alpha: 0.65),
+      );
+
+      final firstIncrementIcon = tester.widget<Icon>(
+        find.descendant(
+          of: find.byKey(const Key('adults_plus_button')),
+          matching: find.byType(Icon),
+        ),
+      );
+      expect(firstIncrementIcon.color, AppTheme.dark.colorScheme.primary);
+      expect(tester.takeException(), isNull);
     },
   );
 }
