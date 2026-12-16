@@ -150,7 +150,7 @@ This document defines the aligned local SQLite design for JatraNova Passenger Ap
 -   `user_id TEXT NULL REFERENCES users(id)` (`NULL` for guest bookings; no `guest_session_id` column — booking UUID identifies a guest booking)
 -   `booking_type TEXT NOT NULL CHECK(booking_type IN ('direct', 'connecting'))`
 -   `booking_status TEXT NOT NULL CHECK(booking_status IN ('pending_payment', 'payment_failed', 'payment_cancelled', 'confirmed', 'cancelled', 'partially_cancelled'))`
--   `payment_status TEXT NOT NULL CHECK(payment_status IN ('pending', 'paid', 'partially_refunded_demo', 'refunded_demo'))`
+-   `payment_status TEXT NOT NULL CHECK(payment_status IN ('pending', 'paid', 'partially_refunded_demo', 'refunded_demo'))` (aggregate integer-poisha rule per Phase 2.6 `D2`: `completedRefundMinor == 0` → `'paid'`; `0 < completedRefundMinor < originalPaidMinor` → `'partially_refunded_demo'`; `completedRefundMinor == originalPaidMinor` with positive original paid amount → `'refunded_demo'`; pending refunds remain separate on `ticket_cancellations`)
 -   `total_amount_minor INTEGER NOT NULL CHECK(total_amount_minor >= 0)`
 -   `created_at INTEGER NOT NULL`, `updated_at INTEGER NOT NULL`
 -   Index: `idx_bookings_user_created ON bookings(user_id, created_at DESC)`. Do not create fake user accounts for guests.
@@ -239,7 +239,7 @@ This document defines the aligned local SQLite design for JatraNova Passenger Ap
 -   `refund_amount_minor INTEGER NOT NULL CHECK(refund_amount_minor >= 0)`
 -   `refund_status TEXT NOT NULL CHECK(refund_status IN ('refund_pending_demo', 'refund_completed_demo', 'no_refund_applicable'))`
 -   `cancelled_at INTEGER NOT NULL`
--   Index: `idx_ticket_cancellations_booking ON ticket_cancellations(booking_id, cancelled_at DESC)`. Refund policy: `>= 24h` = 100%, `6h <= delta < 24h` = 75%, `< 6h` = 0%.
+-   Index: `idx_ticket_cancellations_booking ON ticket_cancellations(booking_id, cancelled_at DESC)`. Refund policy: `>= 24h` = 100%, `6h <= delta < 24h` = 75%, `< 6h` = 0%. Semantics (Phase 2.6 `D1`–`D4`, `D7B`): authenticated owners only (`D1`); cancelled one passenger's Master E-Ticket at a time (`D3`, cancelling both `ticket_legs` together on connecting journeys using Leg 1 `departure_at` while sibling tickets remain active under `partially_cancelled`); blocked while an active `pending` or `approved` Ticket Flex request exists (`D4`); manual `Simulate Demo Refund Completion` on Refund Status transitions `'refund_pending_demo'` → `'refund_completed_demo'` (`D2`); transferred replacement tickets (`ticket_exchange_history.new_ticket_id`) cannot be cancelled normally (`D7B`).
 
 ### 17. `ticket_exchange_requests`
 -   `id TEXT PRIMARY KEY`
@@ -249,7 +249,7 @@ This document defines the aligned local SQLite design for JatraNova Passenger Ap
 -   `status TEXT NOT NULL CHECK(status IN ('pending', 'approved', 'rejected', 'cancelled', 'declined', 'completed'))`
 -   `created_at INTEGER NOT NULL`, `updated_at INTEGER NOT NULL`
 -   Check: `CHECK(sender_user_id != receiver_user_id)`
--   Index: `uidx_active_exchange_per_ticket ON ticket_exchange_requests(ticket_id) WHERE status IN ('pending', 'approved')`.
+-   Index: `uidx_active_exchange_per_ticket ON ticket_exchange_requests(ticket_id) WHERE status IN ('pending', 'approved')`. User-facing feature label is **Ticket Flex** (`D5` direct `issued` tickets only; `D6` `Pending → Demo Operator Approve/Reject → Approved → Receiver Accept/Decline`; `D7A`/`D7B` neutral sender view & non-re-transferable replacement ticket), while SQLite identifiers (`ticket_exchange_*`) remain unchanged at `databaseVersion = 3`.
 
 ### 18. `ticket_exchange_history`
 -   `id TEXT PRIMARY KEY`

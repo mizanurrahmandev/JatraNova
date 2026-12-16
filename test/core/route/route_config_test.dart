@@ -991,5 +991,193 @@ void main() {
         }
       },
     );
+
+    testWidgets(
+      'navigating to /ticket-details without valid TicketDetailsArgs renders validation fallback safely',
+      (WidgetTester tester) async {
+        await getIt<IPreferencesService>().setOnboardingCompleted(true);
+        await bootPastSplash(tester);
+
+        final router = getIt<AppRoute>().router;
+        router.push(RoutePath.ticketDetails);
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const Key('invalid_route_args_error_view')),
+          findsOneWidget,
+        );
+        expect(find.byType(AppBottomNavBar), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'protected /cancel-ticket and /refund-status redirect guests to /login and validate arguments when authenticated',
+      (WidgetTester tester) async {
+        await getIt<IPreferencesService>().setOnboardingCompleted(true);
+        await bootPastSplash(tester);
+
+        final router = getIt<AppRoute>().router;
+        router.go(RoutePath.cancelTicket);
+        await tester.pumpAndSettle();
+        expect(find.byType(LoginPage), findsOneWidget);
+
+        router.go(RoutePath.refundStatus);
+        await tester.pumpAndSettle();
+        expect(find.byType(LoginPage), findsOneWidget);
+
+        // Log in via Demo Quick Fill / seeded credentials -> verify protected route args validation.
+        await tester.enterText(
+          find.byKey(const Key('login_email_field')),
+          'rahim@jatranova.demo',
+        );
+        await tester.enterText(
+          find.byKey(const Key('login_password_field')),
+          'Demo@1234',
+        );
+        await tester.ensureVisible(
+          find.byKey(const Key('login_submit_button')),
+        );
+        await tester.tap(find.byKey(const Key('login_submit_button')));
+        await tester.pump();
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 300)),
+        );
+        await tester.pump();
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 300)),
+        );
+        await tester.pump();
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 300)),
+        );
+        await tester.pumpAndSettle();
+        expect(router.routeInformationProvider.value.uri.path, RoutePath.home);
+
+        router.push(RoutePath.cancelTicket);
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const Key('invalid_route_args_error_view')),
+          findsOneWidget,
+        );
+        await tester.tap(
+          find.byKey(const Key('invalid_route_args_back_button')),
+        );
+        await tester.pumpAndSettle();
+
+        router.push(RoutePath.refundStatus);
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const Key('invalid_route_args_error_view')),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
+      'protected Ticket Flex, Incoming, and Demo Operator routes block guests and open cleanly when authenticated',
+      (WidgetTester tester) async {
+        await getIt<IPreferencesService>().setOnboardingCompleted(true);
+        await bootPastSplash(tester);
+
+        final router = getIt<AppRoute>().router;
+
+        for (final protectedPath in const <String>[
+          RoutePath.exchange,
+          RoutePath.ticketFlexCreate,
+          RoutePath.ticketFlexIncoming,
+          RoutePath.demoOperator,
+        ]) {
+          router.go(protectedPath);
+          await tester.pumpAndSettle();
+          expect(
+            find.byType(LoginPage),
+            findsOneWidget,
+            reason: 'Guest accessing $protectedPath should redirect to Login',
+          );
+        }
+
+        // Authenticate Rahim
+        await tester.enterText(
+          find.byKey(const Key('login_email_field')),
+          'rahim@jatranova.demo',
+        );
+        await tester.enterText(
+          find.byKey(const Key('login_password_field')),
+          'Demo@1234',
+        );
+        await tester.ensureVisible(
+          find.byKey(const Key('login_submit_button')),
+        );
+        await tester.tap(find.byKey(const Key('login_submit_button')));
+        await tester.pump();
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 300)),
+        );
+        await tester.pump();
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 300)),
+        );
+        await tester.pump();
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 300)),
+        );
+        await tester.pumpAndSettle();
+        expect(router.routeInformationProvider.value.uri.path, RoutePath.home);
+
+        // Missing/invalid /ticket-flex/create args renders validation fallback
+        router.push(RoutePath.ticketFlexCreate);
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const Key('invalid_route_args_error_view')),
+          findsOneWidget,
+        );
+        expect(find.byType(AppBottomNavBar), findsNothing);
+        await tester.tap(
+          find.byKey(const Key('invalid_route_args_back_button')),
+        );
+        await tester.pumpAndSettle();
+
+        // /exchange, /ticket-flex/incoming, /settings/demo-operator, /notifications load cleanly above shell
+        for (final path in const <String>[
+          RoutePath.exchange,
+          RoutePath.ticketFlexIncoming,
+          RoutePath.demoOperator,
+          RoutePath.notifications,
+        ]) {
+          router.push(path);
+          await tester.pump();
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 150)),
+          );
+          await tester.pumpAndSettle();
+          expect(router.routeInformationProvider.value.uri.path, path);
+          expect(find.byType(AppBottomNavBar), findsNothing);
+
+          await tester.binding.handlePopRoute();
+          await tester.pumpAndSettle();
+          expect(find.byKey(const Key('app_bottom_nav')), findsOneWidget);
+        }
+
+        // Navigate to Profile tab and verify Demo Operator & Ticket Flex entries
+        router.go(RoutePath.profile);
+        await tester.pump();
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 200)),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const Key('profile_demo_operator_tile')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('profile_ticket_flex_hub_tile')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('profile_notifications_inbox_tile')),
+          findsOneWidget,
+        );
+      },
+    );
   });
 }

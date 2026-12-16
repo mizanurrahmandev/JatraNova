@@ -26,7 +26,7 @@ booking.
 * Local demo payment, E-Ticket QR and Download Ticket.
 * Guest Ticket Lookup (Ticket Number + Mobile Number); signed-in My Tickets.
 * Saved Friends/Family profiles for signed-in multi-passenger booking.
-* Ticket Exchange demo, local notifications, Profile & app preferences (Light/Dark/System theme, English/Bangla language).
+* Ticket Flex demo, local notifications, Profile & app preferences (Light/Dark/System theme, English/Bangla language).
 * Simulated journey progress from local data.
 
 ### Excluded
@@ -197,7 +197,7 @@ purchase.
 * Bottom Navigation contains exactly **three** items for both Guest and signed-in users: **Home**, **My Tickets**, and **Profile**.
 * **Search** is removed from Bottom Navigation and there is no separate Search landing screen; the Bus Search form (Origin, Destination, Journey Date, Passenger Count, Search Buses action) is integrated into the **Home Screen** using the existing `SearchBloc` and data sources without duplication.
 * Location selection may use an existing dedicated selection screen, modal, or bottom sheet; **Search Results** remains a separate screen.
-* Home retains Popular Routes, Popular Buses, Available Seats, Connecting Journey, and Ticket Exchange content.
+* Home retains Popular Routes, Popular Buses, Available Seats, Connecting Journey, and Ticket Flex content.
 * **My Tickets** and **Profile** are **public routes** at the navigation level (never replace `Profile` with `Login` for guests). Account-dependent actions inside them enforce authentication individually and preserve guest app preferences across login and logout.
 
 Capability                                         Guest   Signed-in
@@ -213,8 +213,9 @@ My Tickets navigation & Guest Ticket Lookup (Ticket Number + Mobile Number) Yes 
 Signed-in My Tickets list/history                     No         Yes
 Profile navigation & app preferences (Theme, Language, Notification Preferences, Help, About, Legal, Login/Register) Yes Yes
 Personal Information, Saved Passengers & Account Management No   Yes
-Ticket Exchange actions                               No         Yes
-Account notification inbox                            No         Yes
+Ticket Flex actions                                 No         Yes
+Ticket Cancellation (authenticated owner only, `D1`) No         Yes
+Account notification inbox                           No         Yes
 Other account-only actions                Login required         Yes
 
 Guest Ticket Lookup must require **both** trimmed Ticket Number and normalized Bangladesh Mobile Number (`AuthInputNormalizer`) matching the same ticket record, must return only that valid matching ticket's details, E-Ticket, and QR Code, must never expose another passenger's ticket by Ticket Number alone, must never reveal whether a ticket exists when lookup fails, and must never expose a browsable ticket list or history.
@@ -331,16 +332,21 @@ must show the genuine empty state.
 * Downloaded file must contain both QR code and ticket details; no QR-only download as the sole option.
 * Keep download local to the device.
 * Obtain approval before adding an unapproved PDF/export package.
-* Ticket Exchange must revoke the old QR and issue a new encrypted token atomically.
+* Ticket Flex must revoke the old QR and issue a new encrypted token atomically.
 
-## 10\. Ticket Exchange
+## 10\. Ticket Flex
 
-* User-facing label: **Ticket Exchange** (table: `ticket_exchange_requests`; `handover_requests` is retired).
+* User-facing label: **Ticket Flex** (SQLite table: `ticket_exchange_requests`; internal feature folder: `features/handover/`; `handover_requests` is retired).
+* Available only for eligible direct `issued` tickets in Phase 2.6; Connecting Journey tickets are excluded (`PD-B02`, `Phase 2.6 D5`).
+* Enforce the two-step workflow (`Phase 2.6 D6`): **`Pending → Demo Operator Approve/Reject (Settings/Profile) → Approved → Receiver Accept/Decline`**. Receiver actions happen after switching to the receiver account (`Q-06`), with all `SessionBloc`-scoped caches cleared on account switching and all Ticket Flex / Demo Operator routes guarded behind authenticated route protection.
 * Preserve eligibility, request, approval, receiver response and completion rules from Project Flow, with `bus_operators.exchange_cutoff_minutes DEFAULT 120`.
-* Preserve original passenger snapshots in `booking_passengers`; store current holder info (`holder_name`, `holder_mobile`, `holder_email`) on `tickets`; mark exchanged old ticket `revoked_exchanged`.
-* Execute exchange and QR replacement in one transaction.
-* Revenue split is based on Original Ticket Price: Operator 30%, exchanger 50%, JatraNova 20% (integer poisha, floor rounding for operator and platform, remainder to exchanger).
-* Store the split locally in `ticket_revenue_splits` for demo only; never imply real settlement or operator approval.
+* Preserve original passenger snapshots in `booking_passengers`; store current holder info (`holder_name`, `holder_mobile`, `holder_email`) on `tickets`; mark transferred old ticket `revoked_exchanged`.
+* Execute Ticket Flex transfer and QR replacement in one transaction (pre-generating AES-256-GCM QR payloads outside `db.transaction` so key storage never queries SQLite under a write lock).
+* Sender sees only a neutral completion summary and revenue split (never the receiver's new Ticket ID, QR token, or QR image). Revoked ticket lookup displays a neutral Ticket Flex revocation notice rather than `"Not Found"` (`Phase 2.6 D7A`).
+* Receiver exclusively owns and accesses the replacement ticket, E-Ticket, QR, and PDF; a transferred replacement ticket cannot be cancelled via normal cancellation and cannot be transferred again via Ticket Flex (`Phase 2.6 D7B`).
+* Revenue split is based on Original Ticket Price: Operator 30%, Exchanger 50%, JatraNova 20% (integer poisha, floor rounding for operator and platform, remainder to exchanger).
+* Store the split locally in `ticket_revenue_splits` for demo only; never imply real settlement or real operator approval.
+* Include a minimal authenticated **Notifications Inbox** backed by SQLite `notifications` (read + mark-read + deep-link to Ticket Flex requests; no push notifications) alongside **Incoming Ticket Flex Requests** (`Phase 2.6 D8`).
 
 ## 11\. BLoC and Clean Architecture
 
@@ -360,8 +366,9 @@ relevant.
 * SQLite (`sqflite`, not Drift) is the source of truth for local business records, following the approved 20-table schema in `JatraNova_Database_Design.md` and `JatraNova_Decision_Log.md`.
 * Use versioned schema and sequential migrations; enable `PRAGMA foreign_keys = ON` on every connection. `databaseVersion = 3` is currently **active** (`migration_v1.dart`, `migration_v2.dart` adding `uidx_saved_passengers_user_mobile`, and **implemented** `migration_v3.dart` adding nullable `encrypted_token` and `key_version` to `ticket_qr_tokens` while leaving `tickets` and existing `token_hash` data untouched), and Step 2C QR token security services are **implemented** (`IQrTokenService` does not insert DB rows directly). Booking confirmation, atomic ticket/QR persistence, E-Ticket QR UI, PDF export, and physical-device Keystore restart verification remain **pending**.
 * Store all monetary values as integer poisha (`*_minor INTEGER`, 100 poisha = ৳1) and all SQLite timestamps as UTC epoch milliseconds (`INTEGER`); the Domain Layer uses Dart `DateTime`.
-* Use parameterized queries and `db.transaction` for seat holds, booking confirmation, demo payment, per-leg validation, cancellation, and Ticket Exchange.
-* `bookings.booking_status` (`pending_payment`, `payment_failed`, `payment_cancelled`, `confirmed`, `cancelled`, `partially_cancelled`) and `bookings.payment_status` (`pending`, `paid`, `partially_refunded_demo`, `refunded_demo`) remain separate from `demo_payments.status` (`pending`, `success`, `failed`, `cancelled`) and `ticket_cancellations.refund_status` (`refund_pending_demo`, `refund_completed_demo`, `no_refund_applicable`).
+* Use parameterized queries and `db.transaction` for seat holds, booking confirmation, demo payment, per-leg validation, cancellation (`D1`–`D4`), demo refund completion (`D2`), and Ticket Flex (`D5`–`D7B`).
+* `bookings.booking_status` (`pending_payment`, `payment_failed`, `payment_cancelled`, `confirmed`, `cancelled`, `partially_cancelled`) and `bookings.payment_status` (`pending`, `paid`, `partially_refunded_demo`, `refunded_demo`) remain separate from `demo_payments.status` (`pending`, `success`, `failed`, `cancelled`) and `ticket_cancellations.refund_status` (`refund_pending_demo`, `refund_completed_demo`, `no_refund_applicable`). Pending refunds stay on `ticket_cancellations` (`D2`), and `bookings.payment_status` compares aggregate integer-poisha `completedRefundMinor` against `originalPaidMinor` (`0` → `paid`; `0 < sum < paid` → `partially_refunded_demo`; `sum == paid` with `originalPaidMinor > 0` → `refunded_demo`).
+* Cancellation (`D1`, `D3`, `D4`) is signed-in only, cancels one passenger's Master E-Ticket at a time (without a bulk `Cancel All` CTA in Phase 2.6), cancels both legs (`leg_order` 1 & 2) together on connecting tickets using Leg 1 departure time while leaving sibling passengers valid under `partially_cancelled`, and blocks cancellation while an active `pending` or `approved` Ticket Flex request exists. Manual **`Simulate Demo Refund Completion`** on the Refund Status screen moves `'refund_pending_demo'` → `'refund_completed_demo'`.
 * Never reseed over user-created bookings, tickets, saved passengers or preferences.
 * `shared_preferences` stores preferences (`onboarding_completed`, `selected_language`, `bangla_numerals_enabled`), demo session pointers (`session_user_id`, `remember_me`), and persistent Booking Draft JSON + Guest Session ID (`Phase 2.4C Decision 1`, unencrypted demo limitation); **never** store passwords, credential hashes, encryption keys, or cryptographic secrets in `shared_preferences` or SQLite; do not create an `app_preferences` SQLite table. `android:allowBackup="false"` (`Decision 7`) is configured in `AndroidManifest.xml`, and the app must not rely on OS backup or cross-device recovery for local drafts/DB/QR keys.
 
@@ -420,7 +427,7 @@ migrations.
 * Saved Passenger validation (`full_name` required, `display_name` derivation, stable relationship keys, duplicate canonical mobile conflict, own-mobile rejection, no user cap).
 * Connecting journey invariants.
 * Ticket Number generation and exact lookup.
-* Ticket Exchange transitions and revenue split.
+* Ticket Flex transitions and revenue split.
 
 ### BLoC
 
@@ -429,7 +436,7 @@ migrations.
 * Booking and demo payment outcomes.
 * Guest ticket lookup (Ticket Number + Mobile Number).
 * Saved passenger selection.
-* Ticket Exchange flow.
+* Ticket Flex flow.
 
 ### Database
 
@@ -471,7 +478,7 @@ invent policy values.
 
 ## 18\. Remaining Unresolved Decisions --- Do Not Guess
 
-* Credential-storage hashing implementation details (`PD-T06`, e.g., salted SHA-256 confirmation for Phase 3 Auth).
-* Multi-seat cancellation UX & demo refund completion trigger (`R-02`), `bookings.payment_status` behavior on `0%` (`no_refund_applicable`) cancellation, `Find My Ticket` display for `revoked_exchanged` (`R-04`), guest cancellation (`R-06`), and post-exchange receiver ticket cancellation eligibility. *(Seat hold duration & back-nav timer [`BK-04` / `R-03`] and expired hold draft handling [`BK-05` / `R-01`] are resolved and approved.)*
-* PDF/export package deferral (`pdf`, `path_provider`, `share_plus`) until Phase 7.
+* Credential-storage hashing implementation details (`PD-T06` — resolved for Phase 3 Auth).
+* Phase 2.6 cancellation, demo refund, Ticket Flex, Demo Operator, and Notifications Inbox decisions (`R-02`, `R-04`, `R-06`, `PD-P06`, `PD-B02`, `PD-B07`, `Q-06`, `Q-08`, `D1`–`D8`, and **`Ticket Flex`** terminology sync) are now **Approved** (see `JatraNova_Decision_Log.md` Section 16). *(Seat hold duration & back-nav timer [`BK-04` / `R-03`] and expired hold draft handling [`BK-05` / `R-01`] remain approved.)*
+* PDF/export package deferral (`pdf`, `path_provider`, `share_plus`) until E-Ticket PDF implementation approval.
 

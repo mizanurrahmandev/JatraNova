@@ -19,6 +19,11 @@ import 'package:jatra_nova/features/booking/presentation/pages/bus_details_page.
 import 'package:jatra_nova/features/booking/presentation/pages/connection_details_page.dart';
 import 'package:jatra_nova/features/booking/presentation/pages/passenger_information_page.dart';
 import 'package:jatra_nova/features/booking/presentation/pages/seat_selection_page.dart';
+import 'package:jatra_nova/features/handover/domain/entities/ticket_flex_route_args.dart';
+import 'package:jatra_nova/features/handover/presentation/pages/notifications_page.dart';
+import 'package:jatra_nova/features/handover/presentation/pages/ticket_flex_create_page.dart';
+import 'package:jatra_nova/features/handover/presentation/pages/ticket_flex_hub_page.dart';
+import 'package:jatra_nova/features/handover/presentation/pages/ticket_flex_incoming_page.dart';
 import 'package:jatra_nova/features/home/presentation/pages/home_page.dart';
 import 'package:jatra_nova/features/onboarding/presentation/pages/language_selection_page.dart';
 import 'package:jatra_nova/features/onboarding/presentation/pages/onboarding_page.dart';
@@ -37,12 +42,19 @@ import 'package:jatra_nova/features/search/presentation/pages/search_buses_page.
 import 'package:jatra_nova/features/search/presentation/pages/search_results_page.dart';
 import 'package:jatra_nova/features/search/presentation/pages/select_date_page.dart';
 import 'package:jatra_nova/features/search/presentation/pages/select_location_page.dart';
+import 'package:jatra_nova/features/settings/presentation/pages/demo_operator_page.dart';
 import 'package:jatra_nova/features/settings/presentation/pages/edit_profile_page.dart';
 import 'package:jatra_nova/features/settings/presentation/pages/personal_information_page.dart';
 import 'package:jatra_nova/features/settings/presentation/pages/profile_page.dart';
 import 'package:jatra_nova/features/tickets/domain/entities/e_ticket_entities.dart';
+import 'package:jatra_nova/features/tickets/domain/entities/ticket_cancellation_entities.dart';
+import 'package:jatra_nova/features/tickets/domain/entities/ticket_details_entities.dart';
+import 'package:jatra_nova/features/tickets/presentation/pages/booking_history_page.dart';
+import 'package:jatra_nova/features/tickets/presentation/pages/cancel_ticket_page.dart';
 import 'package:jatra_nova/features/tickets/presentation/pages/e_ticket_page.dart';
 import 'package:jatra_nova/features/tickets/presentation/pages/my_tickets_page.dart';
+import 'package:jatra_nova/features/tickets/presentation/pages/refund_status_page.dart';
+import 'package:jatra_nova/features/tickets/presentation/pages/ticket_details_page.dart';
 import 'package:jatra_nova/l10n/app_localizations.dart';
 
 /// Foundation route configuration using `go_router`.
@@ -315,6 +327,42 @@ class AppRoute {
         ),
         GoRoute(
           parentNavigatorKey: _rootNavigatorKey,
+          path: RoutePath.ticketDetails,
+          builder: (BuildContext context, GoRouterState state) {
+            final l10n = AppLocalizations.of(context)!;
+            final extra = state.extra;
+            if (extra is TicketDetailsArgs && extra.isValid) {
+              return TicketDetailsPage(args: extra);
+            }
+            return _InvalidRouteArgsPage(title: l10n.ticketDetailsTitle);
+          },
+        ),
+        GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
+          path: RoutePath.cancelTicket,
+          builder: (BuildContext context, GoRouterState state) {
+            final l10n = AppLocalizations.of(context)!;
+            final extra = state.extra;
+            if (extra is CancelTicketArgs && extra.isValid) {
+              return CancelTicketPage(args: extra);
+            }
+            return _InvalidRouteArgsPage(title: l10n.cancelTicketTitle);
+          },
+        ),
+        GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
+          path: RoutePath.refundStatus,
+          builder: (BuildContext context, GoRouterState state) {
+            final l10n = AppLocalizations.of(context)!;
+            final extra = state.extra;
+            if (extra is RefundStatusArgs && extra.isValid) {
+              return RefundStatusPage(args: extra);
+            }
+            return _InvalidRouteArgsPage(title: l10n.refundStatusTitle);
+          },
+        ),
+        GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
           path: RoutePath.editProfile,
           builder: (BuildContext context, _) => const EditProfilePage(),
         ),
@@ -346,9 +394,7 @@ class AppRoute {
         GoRoute(
           parentNavigatorKey: _rootNavigatorKey,
           path: RoutePath.myBookings,
-          builder: (BuildContext context, _) => _TemporaryDestinationPage(
-            title: AppLocalizations.of(context)!.myBookingsTitle,
-          ),
+          builder: (BuildContext context, _) => const BookingHistoryPage(),
         ),
         GoRoute(
           parentNavigatorKey: _rootNavigatorKey,
@@ -395,9 +441,7 @@ class AppRoute {
         GoRoute(
           parentNavigatorKey: _rootNavigatorKey,
           path: RoutePath.notifications,
-          builder: (BuildContext context, _) => _TemporaryDestinationPage(
-            title: AppLocalizations.of(context)!.notificationsPlaceholderTitle,
-          ),
+          builder: (BuildContext context, _) => const NotificationsPage(),
         ),
         GoRoute(
           parentNavigatorKey: _rootNavigatorKey,
@@ -411,9 +455,43 @@ class AppRoute {
         GoRoute(
           parentNavigatorKey: _rootNavigatorKey,
           path: RoutePath.exchange,
-          builder: (BuildContext context, _) => _TemporaryDestinationPage(
-            title: AppLocalizations.of(context)!.handoverPlaceholderTitle,
-          ),
+          builder: (BuildContext context, GoRouterState state) {
+            final extra = state.extra;
+            return TicketFlexHubPage(
+              args: extra is TicketFlexHubArgs
+                  ? extra
+                  : const TicketFlexHubArgs(),
+            );
+          },
+        ),
+        GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
+          path: RoutePath.ticketFlexCreate,
+          builder: (BuildContext context, GoRouterState state) {
+            final l10n = AppLocalizations.of(context)!;
+            final extra = state.extra;
+            if (extra is TicketFlexCreateArgs && extra.isValid) {
+              return TicketFlexCreatePage(args: extra);
+            }
+            return _InvalidRouteArgsPage(title: l10n.ticketFlexCreateTitle);
+          },
+        ),
+        GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
+          path: RoutePath.ticketFlexIncoming,
+          builder: (BuildContext context, GoRouterState state) {
+            final extra = state.extra;
+            return TicketFlexIncomingPage(
+              args: extra is TicketFlexIncomingArgs
+                  ? extra
+                  : const TicketFlexIncomingArgs(),
+            );
+          },
+        ),
+        GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
+          path: RoutePath.demoOperator,
+          builder: (BuildContext context, _) => const DemoOperatorPage(),
         ),
       ],
     );
@@ -429,12 +507,18 @@ class AppRoute {
   static const Set<String> _protectedRoutes = <String>{
     RoutePath.home,
     RoutePath.notifications,
+    RoutePath.exchange,
+    RoutePath.ticketFlexCreate,
+    RoutePath.ticketFlexIncoming,
+    RoutePath.demoOperator,
     RoutePath.editProfile,
     RoutePath.personalInfo,
     RoutePath.savedPassengers,
     RoutePath.addSavedPassenger,
     RoutePath.editSavedPassenger,
     RoutePath.myBookings,
+    RoutePath.cancelTicket,
+    RoutePath.refundStatus,
     RoutePath.notificationPreferences,
     RoutePath.accountManagement,
   };
@@ -591,6 +675,9 @@ abstract final class RoutePath {
   static const String bookingReview = '/booking-review';
   static const String demoPayment = '/demo-payment';
   static const String eTicket = '/e-ticket';
+  static const String ticketDetails = '/ticket-details';
+  static const String cancelTicket = '/cancel-ticket';
+  static const String refundStatus = '/refund-status';
   static const String myTickets = '/my-tickets';
   static const String profile = '/profile';
   static const String editProfile = '/profile/edit';
@@ -609,4 +696,7 @@ abstract final class RoutePath {
   static const String notifications = '/notifications';
   static const String connectingJourney = '/connecting-journey';
   static const String exchange = '/exchange';
+  static const String ticketFlexCreate = '/ticket-flex/create';
+  static const String ticketFlexIncoming = '/ticket-flex/incoming';
+  static const String demoOperator = '/settings/demo-operator';
 }

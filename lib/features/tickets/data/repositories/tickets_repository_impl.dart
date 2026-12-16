@@ -3,10 +3,16 @@ import 'package:injectable/injectable.dart';
 import 'package:jatra_nova/core/error/failure.dart';
 import 'package:jatra_nova/features/authentication/domain/validators/auth_input_normalizer.dart';
 import 'package:jatra_nova/features/tickets/data/datasources/tickets_local_datasource.dart';
+import 'package:jatra_nova/features/tickets/domain/entities/booking_history_entities.dart';
 import 'package:jatra_nova/features/tickets/domain/entities/e_ticket_entities.dart';
 import 'package:jatra_nova/features/tickets/domain/entities/guest_ticket_entities.dart';
+import 'package:jatra_nova/features/tickets/domain/entities/my_ticket_entities.dart';
+import 'package:jatra_nova/features/tickets/domain/entities/ticket_cancellation_entities.dart';
+import 'package:jatra_nova/features/tickets/domain/entities/ticket_details_entities.dart';
 import 'package:jatra_nova/features/tickets/domain/repositories/i_tickets_repository.dart';
+import 'package:jatra_nova/features/tickets/domain/services/booking_history_classifier.dart';
 import 'package:jatra_nova/features/tickets/domain/services/i_qr_token_service.dart';
+import 'package:jatra_nova/features/tickets/domain/services/my_ticket_classifier.dart';
 import 'package:jatra_nova/features/tickets/domain/services/qr_matrix_encoder.dart';
 import 'package:sqflite/sqflite.dart';
 
@@ -73,6 +79,65 @@ class TicketsRepositoryImpl implements ITicketsRepository {
   }
 
   @override
+  Future<Either<Failure, MyTicketsLoadResult>> loadAuthenticatedTickets({
+    required String authenticatedUserId,
+    required MyTicketsFilter filter,
+    required String languageCode,
+    int? nowUtcMs,
+  }) async {
+    final trimmedUserId = authenticatedUserId.trim();
+    if (trimmedUserId.isEmpty) {
+      return const Left<Failure, MyTicketsLoadResult>(
+        Failure(type: FailureType.unauthorized, code: 'auth_required'),
+      );
+    }
+
+    final effectiveNowUtcMs =
+        nowUtcMs ?? DateTime.now().toUtc().millisecondsSinceEpoch;
+
+    try {
+      final models = await _localDataSource.loadTicketsForOwner(
+        authenticatedUserId: trimmedUserId,
+        languageCode: languageCode,
+      );
+
+      final allTickets = models
+          .map((model) => model.toEntity(nowUtcMs: effectiveNowUtcMs))
+          .toList(growable: false);
+
+      final filtered = allTickets
+          .where(
+            (MyTicketSummaryEntity ticket) => MyTicketClassifier.matchesFilter(
+              category: ticket.category,
+              filter: filter,
+            ),
+          )
+          .toList(growable: false);
+
+      final sorted = MyTicketClassifier.sortTickets(
+        tickets: filtered,
+        filter: filter,
+      );
+
+      return Right<Failure, MyTicketsLoadResult>(
+        MyTicketsLoadResult(
+          filter: filter,
+          tickets: sorted,
+          totalOwnedCount: allTickets.length,
+        ),
+      );
+    } on DatabaseException {
+      return const Left<Failure, MyTicketsLoadResult>(
+        Failure(type: FailureType.database, code: 'database_error'),
+      );
+    } catch (_) {
+      return const Left<Failure, MyTicketsLoadResult>(
+        Failure(type: FailureType.unknown, code: 'ticket_list_failed'),
+      );
+    }
+  }
+
+  @override
   Future<Either<Failure, ETicketLoadResult>> loadETicket({
     required String ticketNumber,
     String? authenticatedUserId,
@@ -133,8 +198,11 @@ class TicketsRepositoryImpl implements ITicketsRepository {
 
       final guestTicket = record.ticket!.toEntity();
       final isStatusEligible =
-          guestTicket.ticketStatus == TicketStatus.issued &&
-          guestTicket.bookingStatus == BookingStatus.confirmed;
+          MyTicketClassifier.isTicketStatusEligibleForActiveQr(
+        ticketStatus: guestTicket.ticketStatus,
+        bookingStatus: guestTicket.bookingStatus,
+        legs: guestTicket.legs,
+      );
 
       var qrState = ETicketQrState.notEligibleStatus;
       QrCodeMatrix? qrMatrix;
@@ -194,6 +262,270 @@ class TicketsRepositoryImpl implements ITicketsRepository {
     } catch (_) {
       return const Left<Failure, ETicketLoadResult>(
         Failure(type: FailureType.unknown, code: 'ticket_lookup_failed'),
+      );
+    }
+  }
+
+  @override
+  Future<Either<Failure, TicketDetailsLoadResult>> loadAuthenticatedTicketDetails({
+    required String authenticatedUserId,
+    required String ticketNumber,
+    required String languageCode,
+  }) async {
+    final trimmedTicketNumber = ticketNumber.trim();
+    if (trimmedTicketNumber.isEmpty) {
+      return const Left<Failure, TicketDetailsLoadResult>(
+        Failure(type: FailureType.validation, code: 'ticket_number_required'),
+      );
+    }
+
+    final trimmedUserId = authenticatedUserId.trim();
+    if (trimmedUserId.isEmpty) {
+      return const Left<Failure, TicketDetailsLoadResult>(
+        Failure(type: FailureType.unauthorized, code: 'auth_required'),
+      );
+    }
+
+    try {
+      final record = await _localDataSource.loadAuthenticatedTicketDetails(
+        authenticatedUserId: trimmedUserId,
+        ticketNumber: trimmedTicketNumber,
+        languageCode: languageCode,
+      );
+      return _mapDetailsRecord(record, includeHolderEmail: true);
+    } on DatabaseException {
+      return const Left<Failure, TicketDetailsLoadResult>(
+        Failure(type: FailureType.database, code: 'database_error'),
+      );
+    } catch (_) {
+      return const Left<Failure, TicketDetailsLoadResult>(
+        Failure(type: FailureType.unknown, code: 'ticket_details_failed'),
+      );
+    }
+  }
+
+  @override
+  Future<Either<Failure, TicketDetailsLoadResult>> loadGuestTicketDetails({
+    required String ticketNumber,
+    required String mobileNumber,
+    required String languageCode,
+  }) async {
+    final trimmedTicketNumber = ticketNumber.trim();
+    if (trimmedTicketNumber.isEmpty) {
+      return const Left<Failure, TicketDetailsLoadResult>(
+        Failure(type: FailureType.validation, code: 'ticket_number_required'),
+      );
+    }
+
+    final normalizedMobile = AuthInputNormalizer.normalizeBangladeshMobile(
+      mobileNumber,
+    );
+    if (normalizedMobile == null) {
+      return const Left<Failure, TicketDetailsLoadResult>(
+        Failure(type: FailureType.validation, code: 'mobile_invalid'),
+      );
+    }
+
+    try {
+      final record = await _localDataSource.loadGuestTicketDetails(
+        ticketNumber: trimmedTicketNumber,
+        normalizedMobile: normalizedMobile,
+        languageCode: languageCode,
+      );
+      return _mapDetailsRecord(record, includeHolderEmail: false);
+    } on DatabaseException {
+      return const Left<Failure, TicketDetailsLoadResult>(
+        Failure(type: FailureType.database, code: 'database_error'),
+      );
+    } catch (_) {
+      return const Left<Failure, TicketDetailsLoadResult>(
+        Failure(type: FailureType.unknown, code: 'ticket_details_failed'),
+      );
+    }
+  }
+
+  Either<Failure, TicketDetailsLoadResult> _mapDetailsRecord(
+    TicketDetailsDataRecord? record, {
+    required bool includeHolderEmail,
+  }) {
+    if (record == null) {
+      return const Right<Failure, TicketDetailsLoadResult>(
+        TicketDetailsLoadResult.notFound(),
+      );
+    }
+    if (record.isRevokedExchanged) {
+      return const Right<Failure, TicketDetailsLoadResult>(
+        TicketDetailsLoadResult.revokedExchanged(),
+      );
+    }
+    return Right<Failure, TicketDetailsLoadResult>(
+      TicketDetailsLoadResult.found(
+        record.details!.toEntity(includeHolderEmail: includeHolderEmail),
+      ),
+    );
+  }
+
+  @override
+  Future<Either<Failure, BookingHistoryLoadResult>>
+  loadAuthenticatedBookingHistory({
+    required String authenticatedUserId,
+    required BookingHistoryFilter filter,
+    required String languageCode,
+    int? nowUtcMs,
+  }) async {
+    final trimmedUserId = authenticatedUserId.trim();
+    if (trimmedUserId.isEmpty) {
+      return const Left<Failure, BookingHistoryLoadResult>(
+        Failure(type: FailureType.unauthorized, code: 'auth_required'),
+      );
+    }
+
+    final effectiveNowUtcMs =
+        nowUtcMs ?? DateTime.now().toUtc().millisecondsSinceEpoch;
+
+    try {
+      final models = await _localDataSource.loadBookingHistoryForUser(
+        authenticatedUserId: trimmedUserId,
+        languageCode: languageCode,
+      );
+
+      final allEntries = models
+          .map((model) => model.toEntity(nowUtcMs: effectiveNowUtcMs))
+          .toList(growable: false);
+
+      final filtered = allEntries
+          .where(
+            (BookingHistoryEntryEntity entry) =>
+                BookingHistoryClassifier.matchesFilter(
+                  entry: entry,
+                  filter: filter,
+                ),
+          )
+          .toList(growable: false);
+
+      final sorted = BookingHistoryClassifier.sortEntries(
+        entries: filtered,
+        filter: filter,
+      );
+
+      return Right<Failure, BookingHistoryLoadResult>(
+        BookingHistoryLoadResult(
+          filter: filter,
+          entries: sorted,
+          totalBookingCount: allEntries.length,
+        ),
+      );
+    } on DatabaseException {
+      return const Left<Failure, BookingHistoryLoadResult>(
+        Failure(type: FailureType.database, code: 'database_error'),
+      );
+    } catch (_) {
+      return const Left<Failure, BookingHistoryLoadResult>(
+        Failure(type: FailureType.unknown, code: 'booking_history_failed'),
+      );
+    }
+  }
+
+  @override
+  Future<Either<Failure, CancellationPreviewEntity>>
+  loadAuthenticatedCancellationPreview({
+    required String authenticatedUserId,
+    required String ticketNumber,
+    required int nowUtcMs,
+  }) {
+    return _guardAuthenticatedTicketAction<CancellationPreviewEntity>(
+      authenticatedUserId: authenticatedUserId,
+      ticketNumber: ticketNumber,
+      unknownErrorCode: 'cancellation_preview_failed',
+      action: (String userId, String trimmedTicket) =>
+          _localDataSource.loadAuthenticatedCancellationPreview(
+            authenticatedUserId: userId,
+            ticketNumber: trimmedTicket,
+            nowUtcMs: nowUtcMs,
+          ),
+    );
+  }
+
+  @override
+  Future<Either<Failure, CancelTicketResultEntity>> cancelAuthenticatedTicket({
+    required String authenticatedUserId,
+    required String ticketNumber,
+    String? reason,
+    required String languageCode,
+    required int nowUtcMs,
+  }) {
+    return _guardAuthenticatedTicketAction<CancelTicketResultEntity>(
+      authenticatedUserId: authenticatedUserId,
+      ticketNumber: ticketNumber,
+      unknownErrorCode: 'ticket_cancellation_failed',
+      action: (String userId, String trimmedTicket) =>
+          _localDataSource.cancelAuthenticatedTicket(
+            authenticatedUserId: userId,
+            ticketNumber: trimmedTicket,
+            reason: reason,
+            languageCode: languageCode,
+            nowUtcMs: nowUtcMs,
+          ),
+    );
+  }
+
+  @override
+  Future<Either<Failure, DemoRefundCompletionResultEntity>>
+  completeAuthenticatedDemoRefund({
+    required String authenticatedUserId,
+    required String ticketNumber,
+    required String languageCode,
+    required int nowUtcMs,
+  }) {
+    return _guardAuthenticatedTicketAction<DemoRefundCompletionResultEntity>(
+      authenticatedUserId: authenticatedUserId,
+      ticketNumber: ticketNumber,
+      unknownErrorCode: 'demo_refund_completion_failed',
+      action: (String userId, String trimmedTicket) =>
+          _localDataSource.completeAuthenticatedDemoRefund(
+            authenticatedUserId: userId,
+            ticketNumber: trimmedTicket,
+            languageCode: languageCode,
+            nowUtcMs: nowUtcMs,
+          ),
+    );
+  }
+
+  Future<Either<Failure, T>> _guardAuthenticatedTicketAction<T>({
+    required String authenticatedUserId,
+    required String ticketNumber,
+    required String unknownErrorCode,
+    required Future<T> Function(String userId, String ticketNumber) action,
+  }) async {
+    final trimmedUserId = authenticatedUserId.trim();
+    if (trimmedUserId.isEmpty) {
+      return Left<Failure, T>(
+        const Failure(type: FailureType.unauthorized, code: 'auth_required'),
+      );
+    }
+
+    final trimmedTicketNumber = ticketNumber.trim();
+    if (trimmedTicketNumber.isEmpty) {
+      return Left<Failure, T>(
+        const Failure(
+          type: FailureType.validation,
+          code: 'ticket_number_required',
+        ),
+      );
+    }
+
+    try {
+      final result = await action(trimmedUserId, trimmedTicketNumber);
+      return Right<Failure, T>(result);
+    } on TicketsLocalException catch (e) {
+      return Left<Failure, T>(e.failure);
+    } on DatabaseException {
+      return Left<Failure, T>(
+        const Failure(type: FailureType.database, code: 'database_error'),
+      );
+    } catch (_) {
+      return Left<Failure, T>(
+        Failure(type: FailureType.unknown, code: unknownErrorCode),
       );
     }
   }

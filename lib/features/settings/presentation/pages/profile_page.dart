@@ -448,7 +448,7 @@ class _AuthenticatedAccountSection extends StatelessWidget {
             String title,
             String subtitle,
             String route,
-            bool showComingSoon,
+            String? badgeText,
           })
         >[
           (
@@ -457,7 +457,7 @@ class _AuthenticatedAccountSection extends StatelessWidget {
             title: l10n.editProfileTitle,
             subtitle: l10n.editProfileSubtitle,
             route: RoutePath.editProfile,
-            showComingSoon: false,
+            badgeText: null,
           ),
           (
             key: const Key('profile_personal_info_tile'),
@@ -465,7 +465,7 @@ class _AuthenticatedAccountSection extends StatelessWidget {
             title: l10n.personalInformationTitle,
             subtitle: l10n.personalInformationSubtitle,
             route: RoutePath.personalInfo,
-            showComingSoon: false,
+            badgeText: null,
           ),
           (
             key: const Key('profile_saved_passengers_tile'),
@@ -473,7 +473,7 @@ class _AuthenticatedAccountSection extends StatelessWidget {
             title: l10n.savedPassengersTitle,
             subtitle: l10n.savedPassengersSubtitle,
             route: RoutePath.savedPassengers,
-            showComingSoon: false,
+            badgeText: null,
           ),
           (
             key: const Key('profile_my_bookings_tile'),
@@ -481,7 +481,39 @@ class _AuthenticatedAccountSection extends StatelessWidget {
             title: l10n.myBookingsTitle,
             subtitle: l10n.myBookingsSubtitle,
             route: RoutePath.myBookings,
-            showComingSoon: true,
+            badgeText: null,
+          ),
+          (
+            key: const Key('profile_ticket_flex_hub_tile'),
+            icon: Icons.swap_horiz_rounded,
+            title: l10n.ticketFlexTitle,
+            subtitle: l10n.ticketFlexHubProfileSubtitle,
+            route: RoutePath.exchange,
+            badgeText: null,
+          ),
+          (
+            key: const Key('profile_ticket_flex_incoming_tile'),
+            icon: Icons.move_to_inbox_rounded,
+            title: l10n.ticketFlexIncomingProfileTitle,
+            subtitle: l10n.ticketFlexIncomingProfileSubtitle,
+            route: RoutePath.ticketFlexIncoming,
+            badgeText: null,
+          ),
+          (
+            key: const Key('profile_notifications_inbox_tile'),
+            icon: Icons.notifications_active_outlined,
+            title: l10n.notificationsTitle,
+            subtitle: l10n.notificationsProfileSubtitle,
+            route: RoutePath.notifications,
+            badgeText: null,
+          ),
+          (
+            key: const Key('profile_demo_operator_tile'),
+            icon: Icons.admin_panel_settings_outlined,
+            title: l10n.demoOperatorTitle,
+            subtitle: l10n.demoOperatorProfileSubtitle,
+            route: RoutePath.demoOperator,
+            badgeText: l10n.demoBadge,
           ),
           (
             key: const Key('profile_notification_prefs_tile'),
@@ -489,7 +521,7 @@ class _AuthenticatedAccountSection extends StatelessWidget {
             title: l10n.notificationPreferencesTitle,
             subtitle: l10n.notificationPreferencesSubtitle,
             route: RoutePath.notificationPreferences,
-            showComingSoon: true,
+            badgeText: l10n.comingSoonBadge,
           ),
           (
             key: const Key('profile_account_management_tile'),
@@ -497,7 +529,7 @@ class _AuthenticatedAccountSection extends StatelessWidget {
             title: l10n.accountManagementTitle,
             subtitle: l10n.accountManagementSubtitle,
             route: RoutePath.accountManagement,
-            showComingSoon: true,
+            badgeText: l10n.comingSoonBadge,
           ),
         ];
 
@@ -514,7 +546,7 @@ class _AuthenticatedAccountSection extends StatelessWidget {
             leadingIcon: item.icon,
             title: item.title,
             subtitle: item.subtitle,
-            badgeText: item.showComingSoon ? l10n.comingSoonBadge : null,
+            badgeText: item.badgeText,
             badgeColor: colorScheme.onSurfaceVariant,
             onTap: () => _openAccountRoute(context, item.route),
           ),
@@ -594,6 +626,21 @@ class _GuestAccountOnlyFeaturesSection extends StatelessWidget {
         key: const Key('profile_restricted_my_bookings'),
         icon: Icons.calendar_today_outlined,
         title: l10n.myBookingsTitle,
+      ),
+      (
+        key: const Key('profile_restricted_ticket_flex'),
+        icon: Icons.swap_horiz_rounded,
+        title: l10n.ticketFlexTitle,
+      ),
+      (
+        key: const Key('profile_restricted_notifications_inbox'),
+        icon: Icons.notifications_active_outlined,
+        title: l10n.notificationsTitle,
+      ),
+      (
+        key: const Key('profile_restricted_demo_operator'),
+        icon: Icons.admin_panel_settings_outlined,
+        title: l10n.demoOperatorTitle,
       ),
       (
         key: const Key('profile_restricted_notifications'),

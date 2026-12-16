@@ -6,6 +6,7 @@ import 'package:jatra_nova/core/localization/locale_bloc.dart';
 import 'package:jatra_nova/core/route/route_config.dart';
 import 'package:jatra_nova/core/utils/preferences_service.dart';
 import 'package:jatra_nova/core/utils/session_bloc.dart';
+import 'package:jatra_nova/core/utils/ticket_mutation_signal.dart';
 import 'package:jatra_nova/features/authentication/data/datasources/auth_local_datasource.dart';
 import 'package:jatra_nova/features/authentication/domain/repositories/i_auth_repository.dart';
 import 'package:jatra_nova/features/authentication/domain/services/i_password_hasher.dart';
@@ -31,6 +32,26 @@ import 'package:jatra_nova/features/booking/domain/usecases/i_release_seat_holds
 import 'package:jatra_nova/features/booking/domain/usecases/i_restore_booking_draft_usecase.dart';
 import 'package:jatra_nova/features/booking/domain/usecases/i_save_booking_draft_usecase.dart';
 import 'package:jatra_nova/features/booking/domain/usecases/i_verify_seat_holds_usecase.dart';
+import 'package:jatra_nova/features/handover/domain/repositories/i_notifications_repository.dart';
+import 'package:jatra_nova/features/handover/domain/usecases/i_accept_ticket_flex_request_usecase.dart';
+import 'package:jatra_nova/features/handover/domain/usecases/i_cancel_ticket_flex_request_usecase.dart';
+import 'package:jatra_nova/features/handover/domain/usecases/i_create_ticket_flex_request_usecase.dart';
+import 'package:jatra_nova/features/handover/domain/usecases/i_decide_demo_operator_request_usecase.dart';
+import 'package:jatra_nova/features/handover/domain/usecases/i_decline_ticket_flex_request_usecase.dart';
+import 'package:jatra_nova/features/handover/domain/usecases/i_load_demo_operator_requests_usecase.dart';
+import 'package:jatra_nova/features/handover/domain/usecases/i_load_notifications_usecase.dart';
+import 'package:jatra_nova/features/handover/domain/usecases/i_load_receiver_ticket_flex_requests_usecase.dart';
+import 'package:jatra_nova/features/handover/domain/usecases/i_load_sender_ticket_flex_requests_usecase.dart';
+import 'package:jatra_nova/features/handover/domain/usecases/i_load_ticket_flex_eligibility_usecase.dart';
+import 'package:jatra_nova/features/handover/domain/usecases/i_mark_all_notifications_read_usecase.dart';
+import 'package:jatra_nova/features/handover/domain/usecases/i_mark_notification_read_usecase.dart';
+import 'package:jatra_nova/features/handover/data/datasources/handover_local_datasource.dart';
+import 'package:jatra_nova/features/handover/data/datasources/notifications_local_datasource.dart';
+import 'package:jatra_nova/features/handover/domain/repositories/i_handover_repository.dart';
+import 'package:jatra_nova/features/handover/presentation/bloc/notifications_bloc.dart';
+import 'package:jatra_nova/features/handover/presentation/bloc/ticket_flex_receiver_bloc.dart';
+import 'package:jatra_nova/features/handover/presentation/bloc/ticket_flex_sender_bloc.dart';
+import 'package:jatra_nova/features/settings/presentation/bloc/demo_operator_flex_bloc.dart';
 import 'package:jatra_nova/features/booking/presentation/bloc/booking_review_bloc.dart';
 import 'package:jatra_nova/features/booking/presentation/bloc/bus_details_bloc.dart';
 import 'package:jatra_nova/features/booking/presentation/bloc/connection_details_bloc.dart';
@@ -56,8 +77,20 @@ import 'package:jatra_nova/features/tickets/domain/services/i_qr_master_key_stor
 import 'package:jatra_nova/features/tickets/domain/services/i_qr_token_cipher.dart';
 import 'package:jatra_nova/features/tickets/domain/services/i_qr_token_generator.dart';
 import 'package:jatra_nova/features/tickets/domain/services/i_qr_token_service.dart';
+import 'package:jatra_nova/features/tickets/domain/usecases/i_cancel_ticket_usecase.dart';
+import 'package:jatra_nova/features/tickets/domain/usecases/i_load_booking_history_usecase.dart';
+import 'package:jatra_nova/features/tickets/domain/usecases/i_load_cancellation_preview_usecase.dart';
 import 'package:jatra_nova/features/tickets/domain/usecases/i_load_e_ticket_usecase.dart';
+import 'package:jatra_nova/features/tickets/domain/usecases/i_load_my_tickets_usecase.dart';
+import 'package:jatra_nova/features/tickets/domain/usecases/i_load_ticket_details_usecase.dart';
+import 'package:jatra_nova/features/tickets/domain/usecases/i_simulate_demo_refund_completion_usecase.dart';
+import 'package:jatra_nova/features/tickets/presentation/bloc/booking_history_bloc.dart';
+import 'package:jatra_nova/features/tickets/presentation/bloc/demo_refund_bloc.dart';
 import 'package:jatra_nova/features/tickets/presentation/bloc/e_ticket_bloc.dart';
+import 'package:jatra_nova/features/tickets/presentation/bloc/my_tickets_bloc.dart';
+import 'package:jatra_nova/features/tickets/presentation/bloc/ticket_cancellation_bloc.dart';
+import 'package:jatra_nova/features/tickets/presentation/bloc/ticket_details_bloc.dart';
+import 'package:jatra_nova/features/tickets/presentation/bloc/tickets_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -172,9 +205,104 @@ void main() {
       );
       expect(getIt.isRegistered<IETicketPdfExporter>(), isTrue);
       expect(getIt.isRegistered<ILoadETicketUsecase>(), isTrue);
+      expect(getIt.isRegistered<ILoadBookingHistoryUsecase>(), isTrue);
+      expect(getIt.isRegistered<ILoadMyTicketsUsecase>(), isTrue);
+      expect(getIt.isRegistered<ILoadTicketDetailsUsecase>(), isTrue);
+      expect(getIt.isRegistered<ILoadCancellationPreviewUsecase>(), isTrue);
+      expect(getIt.isRegistered<ICancelTicketUsecase>(), isTrue);
+      expect(
+        getIt.isRegistered<ISimulateDemoRefundCompletionUsecase>(),
+        isTrue,
+      );
       expect(getIt.isRegistered<ETicketBloc>(), isTrue);
       expect(getIt<ETicketBloc>(), isA<ETicketBloc>());
       expect(identical(getIt<ETicketBloc>(), getIt<ETicketBloc>()), isFalse);
+      expect(getIt.isRegistered<MyTicketsBloc>(), isTrue);
+      expect(getIt<MyTicketsBloc>(), isA<MyTicketsBloc>());
+      expect(
+        identical(getIt<MyTicketsBloc>(), getIt<MyTicketsBloc>()),
+        isFalse,
+      );
+      expect(getIt.isRegistered<TicketsBloc>(), isTrue);
+      expect(getIt<TicketsBloc>(), isA<TicketsBloc>());
+      expect(identical(getIt<TicketsBloc>(), getIt<TicketsBloc>()), isFalse);
+      expect(getIt.isRegistered<TicketDetailsBloc>(), isTrue);
+      expect(getIt<TicketDetailsBloc>(), isA<TicketDetailsBloc>());
+      expect(
+        identical(getIt<TicketDetailsBloc>(), getIt<TicketDetailsBloc>()),
+        isFalse,
+      );
+      expect(getIt.isRegistered<BookingHistoryBloc>(), isTrue);
+      expect(getIt<BookingHistoryBloc>(), isA<BookingHistoryBloc>());
+      expect(
+        identical(getIt<BookingHistoryBloc>(), getIt<BookingHistoryBloc>()),
+        isFalse,
+      );
+      expect(getIt.isRegistered<TicketCancellationBloc>(), isTrue);
+      expect(getIt<TicketCancellationBloc>(), isA<TicketCancellationBloc>());
+      expect(
+        identical(
+          getIt<TicketCancellationBloc>(),
+          getIt<TicketCancellationBloc>(),
+        ),
+        isFalse,
+      );
+      expect(getIt.isRegistered<DemoRefundBloc>(), isTrue);
+      expect(getIt<DemoRefundBloc>(), isA<DemoRefundBloc>());
+      expect(
+        identical(getIt<DemoRefundBloc>(), getIt<DemoRefundBloc>()),
+        isFalse,
+      );
+      expect(getIt.isRegistered<ILoadTicketFlexEligibilityUsecase>(), isTrue);
+      expect(getIt.isRegistered<ICreateTicketFlexRequestUsecase>(), isTrue);
+      expect(getIt.isRegistered<ICancelTicketFlexRequestUsecase>(), isTrue);
+      expect(
+        getIt.isRegistered<ILoadSenderTicketFlexRequestsUsecase>(),
+        isTrue,
+      );
+      expect(
+        getIt.isRegistered<ILoadReceiverTicketFlexRequestsUsecase>(),
+        isTrue,
+      );
+      expect(getIt.isRegistered<IAcceptTicketFlexRequestUsecase>(), isTrue);
+      expect(getIt.isRegistered<IDeclineTicketFlexRequestUsecase>(), isTrue);
+      expect(getIt.isRegistered<ILoadDemoOperatorRequestsUsecase>(), isTrue);
+      expect(getIt.isRegistered<IDecideDemoOperatorRequestUsecase>(), isTrue);
+      expect(getIt.isRegistered<IHandoverLocalDataSource>(), isTrue);
+      expect(getIt.isRegistered<IHandoverRepository>(), isTrue);
+      expect(getIt.isRegistered<INotificationsLocalDataSource>(), isTrue);
+      expect(getIt.isRegistered<INotificationsRepository>(), isTrue);
+      expect(getIt.isRegistered<ILoadNotificationsUsecase>(), isTrue);
+      expect(getIt.isRegistered<IMarkNotificationReadUsecase>(), isTrue);
+      expect(getIt.isRegistered<IMarkAllNotificationsReadUsecase>(), isTrue);
+      expect(getIt.isRegistered<TicketMutationSignal>(), isTrue);
+      expect(getIt.isRegistered<TicketFlexSenderBloc>(), isTrue);
+      expect(getIt<TicketFlexSenderBloc>(), isA<TicketFlexSenderBloc>());
+      expect(
+        identical(getIt<TicketFlexSenderBloc>(), getIt<TicketFlexSenderBloc>()),
+        isFalse,
+      );
+      expect(getIt.isRegistered<TicketFlexReceiverBloc>(), isTrue);
+      expect(getIt<TicketFlexReceiverBloc>(), isA<TicketFlexReceiverBloc>());
+      expect(
+        identical(
+          getIt<TicketFlexReceiverBloc>(),
+          getIt<TicketFlexReceiverBloc>(),
+        ),
+        isFalse,
+      );
+      expect(getIt.isRegistered<DemoOperatorFlexBloc>(), isTrue);
+      expect(getIt<DemoOperatorFlexBloc>(), isA<DemoOperatorFlexBloc>());
+      expect(
+        identical(getIt<DemoOperatorFlexBloc>(), getIt<DemoOperatorFlexBloc>()),
+        isFalse,
+      );
+      expect(getIt.isRegistered<NotificationsBloc>(), isTrue);
+      expect(getIt<NotificationsBloc>(), isA<NotificationsBloc>());
+      expect(
+        identical(getIt<NotificationsBloc>(), getIt<NotificationsBloc>()),
+        isFalse,
+      );
       expect(getIt.isRegistered<AppRoute>(), isTrue);
     },
   );

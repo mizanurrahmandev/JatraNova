@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +10,7 @@ import 'package:jatra_nova/core/di/injection.dart';
 import 'package:jatra_nova/core/error/failure.dart';
 import 'package:jatra_nova/core/localization/locale_bloc.dart';
 import 'package:jatra_nova/core/localization/locale_state.dart';
+import 'package:jatra_nova/core/theme/app_colors.dart';
 import 'package:jatra_nova/core/theme/app_theme.dart';
 import 'package:jatra_nova/features/tickets/domain/entities/e_ticket_entities.dart';
 import 'package:jatra_nova/features/tickets/domain/entities/guest_ticket_entities.dart';
@@ -17,6 +20,7 @@ import 'package:jatra_nova/features/tickets/presentation/bloc/e_ticket_bloc.dart
 import 'package:jatra_nova/features/tickets/presentation/bloc/e_ticket_event.dart';
 import 'package:jatra_nova/features/tickets/presentation/bloc/e_ticket_state.dart';
 import 'package:jatra_nova/features/tickets/presentation/pages/e_ticket_page.dart';
+import 'package:jatra_nova/features/tickets/presentation/widgets/qr_matrix_widget.dart';
 import 'package:jatra_nova/l10n/app_localizations.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -241,5 +245,168 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
     expect(find.byKey(const Key('e_ticket_pdf_success_snackbar')), findsOneWidget);
+  });
+
+  testWidgets(
+      'QrMatrixWidget renders exact 4-module white quiet zone, square aspect ratio, and crisp contrast across V1/V3/V5 and Light/Dark themes',
+      (WidgetTester tester) async {
+    expect(QrMatrixWidget.quietZoneModules, 4);
+
+    final versions = <({String token, int expectedDim})>[
+      (token: 'DUMMY_V1_1', expectedDim: 21),
+      (token: 'TestDummyToken_0123456789_AbCdEfGhIjKlMnOpQ', expectedDim: 29),
+      (token: 'DUMMY_V5_MAX_${'x9Y8z7W6v5' * 9}123', expectedDim: 37),
+    ];
+
+    for (final themeMode in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
+      for (final v in versions) {
+        final matrix = QrMatrixEncoder.encode(v.token);
+        expect(matrix.dimension, v.expectedDim);
+
+        final paintKey = GlobalKey();
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light,
+            darkTheme: AppTheme.dark,
+            themeMode: themeMode,
+            home: Scaffold(
+              body: Center(
+                child: RepaintBoundary(
+                  key: paintKey,
+                  child: QrMatrixWidget(
+                    matrix: matrix,
+                    semanticLabel: 'QR',
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final widgetSize = tester.getSize(find.byType(QrMatrixWidget));
+        expect(widgetSize.width, 188.0);
+        expect(widgetSize.height, 188.0);
+
+        final customPaintSize = tester.getSize(
+          find.byKey(const Key('e_ticket_qr_custom_paint')),
+        );
+        expect(customPaintSize.width, customPaintSize.height);
+        expect(customPaintSize.width, 186.0);
+
+        await tester.runAsync(() async {
+          final boundary =
+              paintKey.currentContext!.findRenderObject()!
+                  as RenderRepaintBoundary;
+          // Render at 2x so each logical module has >= 8px resolution.
+          final image = await boundary.toImage(pixelRatio: 2.0);
+          final data = (await image.toByteData(
+            format: ui.ImageByteFormat.rawRgba,
+          ))!;
+          final width = image.width;
+          final height = image.height;
+          expect(width, height);
+
+          bool isDarkPixel(int x, int y) {
+            final idx = (y * width + x) * 4;
+            final r = data.getUint8(idx);
+            final g = data.getUint8(idx + 1);
+            final b = data.getUint8(idx + 2);
+            final a = data.getUint8(idx + 3);
+            return a > 200 && r < 80 && g < 80 && b < 80;
+          }
+
+          bool isWhitePixel(int x, int y) {
+            final idx = (y * width + x) * 4;
+            final r = data.getUint8(idx);
+            final g = data.getUint8(idx + 1);
+            final b = data.getUint8(idx + 2);
+            return r == 255 && g == 255 && b == 255;
+          }
+
+          // Find tight dark module bounding box inside the rendered image.
+          var minX = width;
+          var maxX = -1;
+          var minY = height;
+          var maxY = -1;
+          for (var y = 0; y < height; y++) {
+            for (var x = 0; x < width; x++) {
+              if (isDarkPixel(x, y)) {
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+              }
+            }
+          }
+
+          final renderedMatrixW = maxX - minX + 1;
+          final renderedMatrixH = maxY - minY + 1;
+          // Square QR matrix proportions preserved within 2px raster rounding.
+          expect((renderedMatrixW - renderedMatrixH).abs(), lessThanOrEqualTo(2));
+
+          final totalModules = matrix.dimension + 8;
+          // CustomPaint inner side = 186 logical px * 2.0 pixelRatio = 372 px,
+          // inset by 1 logical px (2px) border on each side.
+          final expectedModulePx = 372.0 / totalModules;
+          final expectedQuietPx = 4.0 * expectedModulePx;
+
+          final leftQuietPx = minX - 2.0;
+          final topQuietPx = minY - 2.0;
+          final rightQuietPx = (width - 2.0) - (maxX + 1);
+          final bottomQuietPx = (height - 2.0) - (maxY + 1);
+
+          expect(leftQuietPx / expectedModulePx, closeTo(4.0, 0.2));
+          expect(topQuietPx / expectedModulePx, closeTo(4.0, 0.2));
+          expect(rightQuietPx / expectedModulePx, closeTo(4.0, 0.2));
+          expect(bottomQuietPx / expectedModulePx, closeTo(4.0, 0.2));
+
+          // Verify quiet zone pixels outside the finder area are pure white even in Dark Mode.
+          final midQuietSample = (2.0 + expectedQuietPx * 0.5).round();
+          expect(
+            isWhitePixel(midQuietSample, height ~/ 2),
+            isTrue,
+          );
+          expect(
+            isWhitePixel(width - 1 - midQuietSample, height ~/ 2),
+            isTrue,
+          );
+          expect(
+            isWhitePixel(width ~/ 2, midQuietSample),
+            isTrue,
+          );
+          expect(
+            isWhitePixel(width ~/ 2, height - 1 - midQuietSample),
+            isTrue,
+          );
+          expect(AppColors.white.toARGB32(), 0xFFFFFFFF);
+        });
+      }
+    }
+
+    // Verify constrained narrow parent preserves square 1:1 aspect ratio without clipping.
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: 140.0,
+              child: QrMatrixWidget(
+                matrix: QrMatrixEncoder.encode(
+                  'TestDummyToken_0123456789_AbCdEfGhIjKlMnOpQ',
+                ),
+                semanticLabel: 'Constrained QR',
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final constrainedSize = tester.getSize(find.byType(QrMatrixWidget));
+    expect(constrainedSize.width, 140.0);
+    expect(constrainedSize.height, 140.0);
+    expect(tester.takeException(), isNull);
   });
 }

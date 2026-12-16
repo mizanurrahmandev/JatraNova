@@ -129,7 +129,7 @@ void main() {
           find.byKey(const Key('profile_account_features_section')),
           findsOneWidget,
         );
-        expect(find.text('Login Required'), findsNWidgets(5));
+        expect(find.text('Login Required'), findsNWidgets(8));
         expect(
           find.byKey(const Key('profile_support_info_section')),
           findsOneWidget,
@@ -268,7 +268,7 @@ void main() {
 
         expect(find.text('অতিথি ব্যবহারকারী'), findsOneWidget);
         expect(find.text('অ্যাপ পছন্দসমূহ'), findsOneWidget);
-        expect(find.text('লগইন প্রয়োজন'), findsNWidgets(5));
+        expect(find.text('লগইন প্রয়োজন'), findsNWidgets(8));
         expect(getIt<IPreferencesService>().selectedLanguage, 'bn');
         expect(tester.takeException(), isNull);
 

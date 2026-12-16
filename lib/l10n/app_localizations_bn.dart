@@ -296,7 +296,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get connectingJourneyDesc => 'একই অপারেটরে হাব ট্রান্সফার';
 
   @override
-  String get ticketHandover => 'টিকিট\nবিনিময়';
+  String get ticketHandover => 'টিকিট\nফ্লেক্স';
 
   @override
   String get ticketHandoverDesc => '৫০% ফেরত পাবেন হস্তান্তরকারী';
@@ -351,7 +351,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get connectingJourneyPlaceholderTitle => 'সংযুক্ত যাত্রা';
 
   @override
-  String get handoverPlaceholderTitle => 'টিকিট বিনিময়';
+  String get handoverPlaceholderTitle => 'টিকিট ফ্লেক্স';
 
   @override
   String get searchTagline => 'যাত্রানোভার সাথে\nস্মার্ট যাত্রা';
@@ -613,7 +613,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get guestProfileSubtitle =>
-      'ব্যক্তিগত তথ্য, সংরক্ষিত যাত্রী, টিকিট বিনিময় এবং নোটিফিকেশন ব্যবহার করতে লগইন করুন।';
+      'ব্যক্তিগত তথ্য, সংরক্ষিত যাত্রী, টিকিট ফ্লেক্স এবং নোটিফিকেশন ব্যবহার করতে লগইন করুন।';
 
   @override
   String get appPreferencesTitle => 'অ্যাপ পছন্দসমূহ';
@@ -1109,20 +1109,20 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get ticketExchangePolicyTitle => 'টিকিট বিনিময় নীতি';
+  String get ticketExchangePolicyTitle => 'টিকিট ফ্লেক্স নীতি';
 
   @override
   String exchangeEligibleNotice(int minutes) {
-    return 'যাত্রার $minutes মিনিট আগে পর্যন্ত বিনিময়যোগ্য (শুধুমাত্র সরাসরি টিকিট)। মূল দামের বিভাজন: ৩০% অপারেটর, ৫০% বিনিময়কারী, ২০% যাত্রানোভা।';
+    return 'যাত্রার $minutes মিনিট আগে পর্যন্ত টিকিট ফ্লেক্স প্রযোজ্য (শুধুমাত্র সরাসরি টিকিট)। মূল দামের বিভাজন: ৩০% অপারেটর, ৫০% বিনিময়কারী, ২০% যাত্রানোভা।';
   }
 
   @override
   String get exchangeNotSupportedNotice =>
-      'এই অপারেটর টিকিট বিনিময় অনুমোদন করে না।';
+      'এই অপারেটর টিকিট ফ্লেক্স অনুমোদন করে না।';
 
   @override
   String get connectingNonExchangeableNotice =>
-      'এই ডেমোতে সংযুক্ত যাত্রার টিকিট বিনিময় করা যায় না।';
+      'এই ডেমোতে সংযুক্ত যাত্রার টিকিটে টিকিট ফ্লেক্স ব্যবহার করা যায় না।';
 
   @override
   String legLabel(int order) {
@@ -1669,4 +1669,966 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get pdfAsciiFallbackNote =>
       'দ্রষ্টব্য: বাংলা ফন্ট এম্বেডিং না থাকায় রপ্তানিকৃত PDF ইংরেজি ASCII টেক্সট ব্যবহার করে।';
+
+  @override
+  String get myTicketsFilterUpcoming => 'আসন্ন';
+
+  @override
+  String get myTicketsFilterCompleted => 'সম্পন্ন';
+
+  @override
+  String get myTicketsFilterHistory => 'ইতিহাস';
+
+  @override
+  String get myTicketsViewTicketButton => 'টিকিট দেখুন';
+
+  @override
+  String get myTicketsEmptyAllTitle => 'কোনো টিকিট পাওয়া যায়নি';
+
+  @override
+  String get myTicketsEmptyAllSubtitle => 'আপনি এখনো কোনো টিকিট বুক করেননি।';
+
+  @override
+  String get myTicketsEmptyUpcomingTitle => 'কোনো আসন্ন টিকিট নেই';
+
+  @override
+  String get myTicketsEmptyUpcomingSubtitle =>
+      'আপনার আসন্ন বাস যাত্রাগুলো এখানে দেখা যাবে।';
+
+  @override
+  String get myTicketsEmptyCompletedTitle => 'কোনো সম্পন্ন টিকিট নেই';
+
+  @override
+  String get myTicketsEmptyCompletedSubtitle =>
+      'আপনার সম্পন্ন হওয়া যাত্রাগুলো এখানে দেখা যাবে।';
+
+  @override
+  String get myTicketsEmptyHistoryTitle => 'কোনো টিকিট ইতিহাস নেই';
+
+  @override
+  String get myTicketsEmptyHistorySubtitle =>
+      'সম্পন্ন, বাতিল, মেয়াদোত্তীর্ণ বা টিকিট ফ্লেক্স টিকিট এখানে দেখা যাবে।';
+
+  @override
+  String get myTicketsRefreshTooltip => 'টিকিট রিফ্রেশ করুন';
+
+  @override
+  String get myTicketsRefreshButton => 'রিফ্রেশ';
+
+  @override
+  String myTicketsSeatsValue(String seats) {
+    return 'আসন: $seats';
+  }
+
+  @override
+  String myTicketsTransferHubNote(String hub, int minutes) {
+    return '$hub-এ ট্রান্সফার ($minutes মি.)';
+  }
+
+  @override
+  String myTicketsTransferHubOnlyNote(String hub) {
+    return '$hub-এ ট্রান্সফার';
+  }
+
+  @override
+  String get myTicketsTicketFlexRevokedStatus => 'বাতিল (টিকিট ফ্লেক্স)';
+
+  @override
+  String get myTicketsActiveQrAvailableLabel => 'QR প্রস্তুত';
+
+  @override
+  String get myTicketsNoActiveQrLabel => 'QR নিষ্ক্রিয়';
+
+  @override
+  String get myTicketsDemoDataNote =>
+      'ডিভাইসে স্থানীয়ভাবে সংরক্ষিত ডেমো টিকিট';
+
+  @override
+  String myTicketsFilterTabSemantic(String filter) {
+    return '$filter টিকিট ফিল্টার';
+  }
+
+  @override
+  String get ticketDetailsTitle => 'টিকিটের বিস্তারিত';
+
+  @override
+  String get copyTicketNumberTooltip => 'টিকিট নম্বর কপি করুন';
+
+  @override
+  String get ticketNumberCopiedNotice =>
+      'টিকিট নম্বর ক্লিপবোর্ডে কপি করা হয়েছে';
+
+  @override
+  String get ticketDetailsOperatorCoachTitle => 'বাস ও অপারেটর';
+
+  @override
+  String get ticketDetailsPassengerInfoTitle => 'যাত্রীর তথ্য';
+
+  @override
+  String get ticketDetailsEmailLabel => 'ইমেইল';
+
+  @override
+  String get ticketDetailsBookingStatusLabel => 'বুকিং অবস্থা';
+
+  @override
+  String get ticketDetailsPaymentStatusLabel => 'পেমেন্টের অবস্থা';
+
+  @override
+  String get ticketDetailsPaymentAttemptLabel => 'ডেমো পেমেন্ট অবস্থা';
+
+  @override
+  String get ticketDetailsPaidAtLabel => 'পেমেন্টের সময়';
+
+  @override
+  String get ticketDetailsBookedAtLabel => 'বুকিংয়ের সময়';
+
+  @override
+  String get ticketDetailsBookingTotalLabel => 'মোট বুকিং মূল্য';
+
+  @override
+  String get ticketDetailsRefundInfoTitle => 'রিফান্ডের তথ্য';
+
+  @override
+  String ticketDetailsRefundAmountLabel(int percent) {
+    return 'রিফান্ডের পরিমাণ ($percent%)';
+  }
+
+  @override
+  String get ticketDetailsRefundStatusLabel => 'রিফান্ডের অবস্থা';
+
+  @override
+  String get ticketDetailsCancelledAtLabel => 'বাতিলের সময়';
+
+  @override
+  String get ticketDetailsCancelReasonLabel => 'কারণ';
+
+  @override
+  String get ticketDetailsTicketFlexStatusLabel => 'টিকিট ফ্লেক্স';
+
+  @override
+  String get ticketDetailsFlexNone => 'অনুরোধ করা হয়নি';
+
+  @override
+  String get ticketDetailsFlexPending => 'টিকিট ফ্লেক্স অপেক্ষমাণ';
+
+  @override
+  String get ticketDetailsFlexApproved => 'টিকিট ফ্লেক্স অনুমোদিত';
+
+  @override
+  String get ticketDetailsFlexRejected => 'টিকিট ফ্লেক্স প্রত্যাখ্যাত';
+
+  @override
+  String get ticketDetailsFlexCancelled => 'টিকিট ফ্লেক্স বাতিল';
+
+  @override
+  String get ticketDetailsFlexDeclined => 'টিকিট ফ্লেক্স অসম্মত';
+
+  @override
+  String get ticketDetailsFlexCompleted => 'টিকিট ফ্লেক্স সম্পন্ন';
+
+  @override
+  String get ticketDetailsBookingStatusConfirmed => 'নিশ্চিত';
+
+  @override
+  String get ticketDetailsBookingStatusPartiallyCancelled => 'আংশিক বাতিল';
+
+  @override
+  String get ticketDetailsBookingStatusCancelled => 'বাতিল';
+
+  @override
+  String get ticketDetailsBookingStatusPendingPayment => 'পেমেন্ট অপেক্ষমাণ';
+
+  @override
+  String get ticketDetailsBookingStatusPaymentFailed => 'পেমেন্ট ব্যর্থ';
+
+  @override
+  String get ticketDetailsBookingStatusPaymentCancelled => 'পেমেন্ট বাতিল';
+
+  @override
+  String get ticketDetailsPaymentStatusPending => 'অপেক্ষমাণ';
+
+  @override
+  String get ticketDetailsPaymentStatusPaid => 'পরিশোধিত (ডেমো)';
+
+  @override
+  String get ticketDetailsPaymentStatusPartiallyRefundedDemo =>
+      'আংশিক রিফান্ড (ডেমো)';
+
+  @override
+  String get ticketDetailsPaymentStatusRefundedDemo =>
+      'সম্পূর্ণ রিফান্ড (ডেমো)';
+
+  @override
+  String get ticketDetailsAttemptStatusPending => 'অপেক্ষমাণ';
+
+  @override
+  String get ticketDetailsAttemptStatusSuccess => 'সফল (ডেমো)';
+
+  @override
+  String get ticketDetailsAttemptStatusFailed => 'ব্যর্থ';
+
+  @override
+  String get ticketDetailsAttemptStatusCancelled => 'বাতিল';
+
+  @override
+  String get ticketDetailsRefundStatusPendingDemo => 'রিফান্ড অপেক্ষমাণ (ডেমো)';
+
+  @override
+  String get ticketDetailsRefundStatusCompletedDemo => 'রিফান্ড সম্পন্ন (ডেমো)';
+
+  @override
+  String get ticketDetailsRefundStatusNone => 'কোনো রিফান্ড প্রযোজ্য নয়';
+
+  @override
+  String get ticketDetailsRevokedNeutralTitle => 'টিকিটটি আর সক্রিয় নেই';
+
+  @override
+  String get ticketDetailsRevokedNeutralMessage =>
+      'টিকিট ফ্লেক্সের আওতায় এই টিকিটটি আর সক্রিয় নেই। হস্তান্তরের ব্যক্তিগত তথ্য ও কিউআর কোড পাওয়া যাবে না।';
+
+  @override
+  String get ticketDetailsSignInRequiredSubtitle =>
+      'আপনার সংরক্ষিত টিকিটের বিস্তারিত দেখতে সাইন ইন করুন, অথবা আমার টিকিট থেকে গেস্ট টিকিট খুঁজুন।';
+
+  @override
+  String ticketDetailsConnectingLegSeat(int order, String seat) {
+    return 'ধাপ $order: $seat';
+  }
+
+  @override
+  String ticketDetailsTransferSummary(String hub) {
+    return 'ট্রান্সফার হাব: $hub';
+  }
+
+  @override
+  String get ticketDetailsViewDetailsButton => 'বিস্তারিত দেখুন';
+
+  @override
+  String get ticketDetailsQrUnavailableHint =>
+      'এই টিকিটের অবস্থার জন্য বোর্ডিং কিউআর কোড নিষ্ক্রিয়।';
+
+  @override
+  String get ticketDetailsShareSemantic =>
+      'টিকিটের পিডিএফ সংরক্ষণ ও শেয়ার করুন';
+
+  @override
+  String get bookingHistoryTitle => 'বুকিং ইতিহাস';
+
+  @override
+  String get bookingHistoryFilterAll => 'সবগুলো';
+
+  @override
+  String get bookingHistoryFilterTicketFlex => 'টিকিট ফ্লেক্স';
+
+  @override
+  String bookingHistoryFilterSemantic(String filter) {
+    return '$filter বুকিং ইতিহাস ফিল্টার';
+  }
+
+  @override
+  String get bookingHistoryOtherStatus => 'পূর্ববর্তী রেকর্ড';
+
+  @override
+  String get bookingHistoryNoEligibleTicketTitle =>
+      'টিকিটের বিস্তারিত পাওয়া যাচ্ছে না';
+
+  @override
+  String get bookingHistoryNoEligibleTicketMessage =>
+      'এই বুকিংয়ের জন্য দেখার মতো কোনো ইস্যুকৃত টিকিট নেই (যেমন অসম্পূর্ণ ডেমো পেমেন্ট প্রচেষ্টা)।';
+
+  @override
+  String get bookingHistoryEmptyAllTitle => 'এখনো কোনো বুকিং নেই';
+
+  @override
+  String get bookingHistoryEmptyAllSubtitle =>
+      'আপনার পূর্ববর্তী এবং আসন্ন বাস বুকিংগুলো এখানে দেখা যাবে।';
+
+  @override
+  String get bookingHistoryEmptyCancelledTitle => 'কোনো বাতিল বুকিং নেই';
+
+  @override
+  String get bookingHistoryEmptyCancelledSubtitle =>
+      'বাতিল হওয়া বুকিং এবং রিফান্ডের তথ্য এখানে দেখা যাবে।';
+
+  @override
+  String get bookingHistoryEmptyTicketFlexTitle =>
+      'কোনো টিকিট ফ্লেক্স কার্যক্রম নেই';
+
+  @override
+  String get bookingHistoryEmptyTicketFlexSubtitle =>
+      'টিকিট ফ্লেক্স অনুরোধ বা হস্তান্তরযুক্ত বুকিংগুলো এখানে দেখা যাবে।';
+
+  @override
+  String get bookingHistorySignInSubtitle =>
+      'আপনার অ্যাকাউন্টের বুকিং ইতিহাস দেখতে সাইন ইন করুন।';
+
+  @override
+  String get bookingHistoryDemoDataNote =>
+      'ডিভাইসে স্থানীয়ভাবে সংরক্ষিত ডেমো বুকিং ইতিহাস';
+
+  @override
+  String get bookingHistoryRefreshTooltip => 'বুকিং ইতিহাস রিফ্রেশ করুন';
+
+  @override
+  String get bookingHistoryCloseButton => 'ঠিক আছে';
+
+  @override
+  String get ticketDetailsCancelTicketButton => 'টিকিট বাতিল করুন';
+
+  @override
+  String get ticketDetailsViewRefundStatusButton => 'রিফান্ডের অবস্থা দেখুন';
+
+  @override
+  String get cancelTicketTitle => 'টিকিট বাতিল করুন';
+
+  @override
+  String get cancelTicketHeading => 'আপনি কি এই টিকিটটি বাতিল করতে নিশ্চিত?';
+
+  @override
+  String get cancelTicketSubtitle =>
+      'অপারেটরের ডেমো নীতিমালা অনুযায়ী প্রথম ধাপের যাত্রা শুরুর সময়ের ভিত্তিতে রিফান্ডের যোগ্যতা নির্ধারণ করা হয়।';
+
+  @override
+  String get cancelTicketRefundAmountTitle => 'আনুমানিক ডেমো রিফান্ড';
+
+  @override
+  String cancelTicketRefundPercentOfFare(int percent) {
+    return 'মূল ভাড়ার $percent%';
+  }
+
+  @override
+  String get cancelTicketZeroRefundTitle => '০% রিফান্ড স্তর';
+
+  @override
+  String get cancelTicketZeroRefundNotice =>
+      'যাত্রা শুরু হতে ৬ ঘণ্টার কম সময় বাকি। এখন বাতিল করলে ডেমো তথ্যে কোনো রিফান্ড প্রযোজ্য নয় (৳ ০) হিসেবে সংরক্ষিত হবে।';
+
+  @override
+  String get cancelTicketReasonLabel => 'কারণ (ঐচ্ছিক)';
+
+  @override
+  String cancelTicketReasonHint(int max) {
+    return 'বাতিল করার কারণ লিখুন (সর্বোচ্চ $max অক্ষর)';
+  }
+
+  @override
+  String get cancelTicketConfirmButton => 'বাতিল নিশ্চিত করুন';
+
+  @override
+  String get cancelTicketGoBackButton => 'ফিরে যান';
+
+  @override
+  String get cancelTicketConnectingNotice =>
+      'এটি একটি সংযোগ যাত্রার টিকিট। বাতিল করলে এই যাত্রীর মাস্টার ই-টিকিটের উভয় ধাপ একসাথে বাতিল হবে, তবে অন্যান্য যাত্রীদের টিকিট সক্রিয় থাকবে।';
+
+  @override
+  String get cancelTicketCutoffLabel => 'প্রথম ধাপ যাত্রার সময়';
+
+  @override
+  String get cancelTicketOriginalFareLabel => 'মূল টিকিট ভাড়া';
+
+  @override
+  String get cancelTicketDemoDisclaimer =>
+      'শুধুমাত্র ডেমো: রিফান্ডের পরিমাণ এবং অবস্থা ডিভাইসে স্থানীয়ভাবে সংরক্ষিত হয়। কোনো বাস্তব ব্যাংক বা পেমেন্ট গেটওয়ে রিফান্ড প্রক্রিয়া করা হয় না।';
+
+  @override
+  String get cancelTicketDialogTitle => 'টিকিট বাতিল করবেন?';
+
+  @override
+  String get cancelTicketDialogMessage =>
+      'এতে এই যাত্রীর টিকিট স্থায়ীভাবে বাতিল হবে এবং বোর্ডিং কিউআর কোড নিষ্ক্রিয় হয়ে যাবে। এটি আর পূর্বাবস্থায় ফেরানো যাবে না।';
+
+  @override
+  String cancelTicketDialogRefundNote(String amount, int percent) {
+    return 'সংরক্ষিতব্য ডেমো রিফান্ড: $amount ($percent%)';
+  }
+
+  @override
+  String get cancelTicketDialogConfirmAction => 'হ্যাঁ, টিকিট বাতিল করুন';
+
+  @override
+  String get cancelTicketDialogKeepAction => 'না, টিকিট রাখুন';
+
+  @override
+  String get cancelTicketSuccessNotice =>
+      'টিকিট বাতিল করা হয়েছে। ডেমো রিফান্ডের অবস্থা সংরক্ষিত হয়েছে।';
+
+  @override
+  String get cancelTicketSignInSubtitle =>
+      'আপনার অ্যাকাউন্টের টিকিট বাতিল করতে সাইন ইন করুন। এই ডেমোতে গেস্ট টিকিট শুধুমাত্র দেখার জন্য।';
+
+  @override
+  String get cancelTicketIneligibleTitle => 'টিকিট বাতিলযোগ্য নয়';
+
+  @override
+  String get cancelTicketErrorAlreadyCancelled =>
+      'এই টিকিটটি ইতিমধ্যেই বাতিল করা হয়েছে।';
+
+  @override
+  String get cancelTicketErrorActiveFlex =>
+      'টিকিট বাতিল করার আগে সক্রিয় টিকিট ফ্লেক্স অনুরোধটি বাতিল করুন।';
+
+  @override
+  String get cancelTicketErrorTransferredTicket =>
+      'টিকিট ফ্লেক্সের মাধ্যমে প্রাপ্ত টিকিট সাধারণ নিয়মে বাতিল করা যায় না।';
+
+  @override
+  String get cancelTicketErrorDeparturePassed =>
+      'এই যাত্রার সময় ইতিমধ্যে অতিক্রম করেছে, তাই টিকিটটি আর বাতিল করা যাবে না।';
+
+  @override
+  String get cancelTicketErrorNotFound =>
+      'আপনার সাইন-ইন করা অ্যাকাউন্টে এই টিকিটটি পাওয়া যায়নি।';
+
+  @override
+  String get cancelTicketErrorConflict =>
+      'এই টিকিটের অবস্থা পরিবর্তিত হয়েছে। রিফ্রেশ করে সর্বশেষ অবস্থা দেখুন।';
+
+  @override
+  String get cancelTicketErrorGeneric =>
+      'এই মুহূর্তে টিকিট বাতিল করা সম্ভব হচ্ছে না। আবার চেষ্টা করুন।';
+
+  @override
+  String get cancelTicketPreviewLoadFailed =>
+      'বাতিল সংক্রান্ত তথ্য এখন লোড করা যাচ্ছে না। আবার চেষ্টা করুন।';
+
+  @override
+  String cancelTicketReasonTooLongError(int max) {
+    return 'বাতিল করার কারণ $max অক্ষর বা তার কম হতে হবে।';
+  }
+
+  @override
+  String get refundStatusTitle => 'রিফান্ডের অবস্থা';
+
+  @override
+  String get refundStatusPendingTitle => 'ডেমো রিফান্ড অপেক্ষমাণ';
+
+  @override
+  String get refundStatusPendingSubtitle =>
+      'আপনার বাতিলকরণ স্থানীয়ভাবে সংরক্ষিত হয়েছে। রিফান্ড সম্পন্ন হওয়ার ডেমো অনুকরণ করতে নিচের বাটন ব্যবহার করুন।';
+
+  @override
+  String get refundStatusCompletedTitle => 'ডেমো রিফান্ড সম্পন্ন হয়েছে!';
+
+  @override
+  String get refundStatusCompletedSubtitle =>
+      'অ্যাপের স্থানীয় ডেটাবেসে এই ডেমো রিফান্ডটি সম্পন্ন হিসেবে চিহ্নিত হয়েছে।';
+
+  @override
+  String get refundStatusNoRefundTitle => 'কোনো রিফান্ড প্রযোজ্য নয়';
+
+  @override
+  String get refundStatusNoRefundSubtitle =>
+      'যাত্রার ৬ ঘণ্টার কম সময় আগে ০% রিফান্ড স্তরে টিকিটটি বাতিল হওয়ায় কোনো ডেমো রিফান্ড প্রযোজ্য নয়।';
+
+  @override
+  String get refundStatusAmountLabel => 'রিফান্ডের পরিমাণ';
+
+  @override
+  String get refundStatusCancelledDateLabel => 'বাতিলের তারিখ';
+
+  @override
+  String get refundStatusOriginalTicketPriceLabel => 'মূল টিকিট মূল্য';
+
+  @override
+  String get refundStatusBookingNumberLabel => 'বুকিং নম্বর';
+
+  @override
+  String get refundStatusPaymentStatusLabel => 'বুকিং পেমেন্ট অবস্থা';
+
+  @override
+  String get refundStatusDemoPendingBanner =>
+      'শুধুমাত্র ডেমো অবস্থা: কোনো বাস্তব পেমেন্ট গেটওয়ে বা ব্যাংক স্থানান্তর স্বয়ংক্রিয়ভাবে হয় না। নিচ থেকে আপনি ডেমো সম্পন্ন হওয়া অনুকরণ করতে পারেন।';
+
+  @override
+  String get refundStatusDemoCompletedBanner =>
+      'ডেমো সম্পন্ন: এটি শুধুমাত্র ডেমো ডেটাবেসে স্থানীয়ভাবে সংরক্ষিত হয়েছে। কোনো বাস্তব ব্যাংক বা মোবাইল ওয়ালেট ক্রেডিট হয় না।';
+
+  @override
+  String get refundStatusNoRefundBanner =>
+      'নীতিমালা অনুযায়ী (প্রথম ধাপ যাত্রার ৬ ঘণ্টার কম আগে) ০% রিফান্ড প্রযোজ্য। এই বাতিলকরণের জন্য কোনো ডেমো রিফান্ড নেই।';
+
+  @override
+  String get refundStatusSimulateButton => 'ডেমো রিফান্ড সম্পন্ন অনুকরণ করুন';
+
+  @override
+  String get refundStatusSimulateDialogTitle => 'ডেমো রিফান্ড অনুকরণ করবেন?';
+
+  @override
+  String refundStatusSimulateDialogMessage(String amount) {
+    return 'এটি $amount-এর স্থানীয় ডেমো রিফান্ডটি সম্পন্ন হিসেবে চিহ্নিত করবে এবং বুকিংয়ের ডেমো পেমেন্ট অবস্থা হালনাগাদ করবে। কোনো বাস্তব অর্থ লেনদেন হয় না।';
+  }
+
+  @override
+  String get refundStatusSimulateDialogConfirm => 'ডেমো রিফান্ড সম্পন্ন করুন';
+
+  @override
+  String get refundStatusBackToTicketsButton => 'টিকিটের বিস্তারিতে ফিরুন';
+
+  @override
+  String get refundStatusSimulateSuccessNotice =>
+      'ডেমো রিফান্ড স্থানীয়ভাবে সম্পন্ন হিসেবে চিহ্নিত হয়েছে।';
+
+  @override
+  String get refundStatusAlreadyCompletedError =>
+      'এই ডেমো রিফান্ডটি ইতিমধ্যেই সম্পন্ন হয়েছে।';
+
+  @override
+  String get refundStatusNotFoundError =>
+      'আপনার অ্যাকাউন্টের অধীনে এই টিকিটের কোনো বাতিল রেকর্ড পাওয়া যায়নি।';
+
+  @override
+  String get refundStatusSignInSubtitle =>
+      'আপনার টিকিটের রিফান্ড অবস্থা দেখতে সাইন ইন করুন। গেস্ট অনুসন্ধানে রিফান্ড অনুকরণ সমর্থিত নয়।';
+
+  @override
+  String get refundStatusLoadFailed =>
+      'এই মুহূর্তে রিফান্ডের অবস্থা লোড করা যাচ্ছে না। আবার চেষ্টা করুন।';
+
+  @override
+  String get refundStatusRefreshTooltip => 'রিফান্ড অবস্থা রিফ্রেশ করুন';
+
+  @override
+  String get ticketFlexTitle => 'টিকিট ফ্লেক্স';
+
+  @override
+  String get ticketFlexOutgoingTab => 'প্রেরিত';
+
+  @override
+  String get ticketFlexIncomingTab => 'প্রাপ্ত';
+
+  @override
+  String get ticketFlexHubProfileSubtitle =>
+      'আপনার পাঠানো ও আসা টিকিট ফ্লেক্স অনুরোধ দেখুন';
+
+  @override
+  String get ticketFlexIncomingProfileTitle => 'আসা টিকিট ফ্লেক্স অনুরোধ';
+
+  @override
+  String get ticketFlexIncomingProfileSubtitle =>
+      'আপনার কাছে শেয়ার করা টিকিট পর্যালোচনা ও গ্রহণ করুন';
+
+  @override
+  String get ticketFlexOutgoingEmptyTitle =>
+      'কোনো প্রেরিত টিকিট ফ্লেক্স অনুরোধ নেই';
+
+  @override
+  String get ticketFlexOutgoingEmptySubtitle =>
+      'টিকিট ফ্লেক্সের মাধ্যমে শেয়ার করা উপযুক্ত সরাসরি টিকিট এখানে দেখা যাবে।';
+
+  @override
+  String get ticketFlexIncomingEmptyTitle =>
+      'কোনো আসা টিকিট ফ্লেক্স অনুরোধ নেই';
+
+  @override
+  String get ticketFlexIncomingEmptySubtitle =>
+      'আপনার নিবন্ধিত মোবাইলে শেয়ার করা টিকিট ফ্লেক্স অনুরোধ এখানে দেখা যাবে।';
+
+  @override
+  String get ticketFlexStartCta => 'টিকিট ফ্লেক্স শুরু করুন';
+
+  @override
+  String get ticketFlexCreateTitle => 'টিকিট ফ্লেক্স অনুরোধ';
+
+  @override
+  String get ticketFlexCreateHeroTitle => 'আপনার সরাসরি টিকিট শেয়ার করুন';
+
+  @override
+  String get ticketFlexCreateHeroSubtitle =>
+      'অপারেটর পর্যালোচনার জন্য টিকিট ফ্লেক্স অনুরোধ পাঠাতে প্রাপকের তথ্য লিখুন।';
+
+  @override
+  String get ticketFlexEligibilitySectionTitle => 'যোগ্যতা ও নীতিমালা';
+
+  @override
+  String get ticketFlexEligibilityEligibleBadge => 'যোগ্য';
+
+  @override
+  String get ticketFlexEligibilityIneligibleBadge => 'অযোগ্য';
+
+  @override
+  String get ticketFlexCutoffDeadlineLabel => 'অপারেটর কাটঅফ সময়সীমা';
+
+  @override
+  String get ticketFlexDemoSplitTitle => 'ডেমো আয় বিভাজন (৩০ / ৫০ / ২০)';
+
+  @override
+  String ticketFlexDemoSplitSubtitle(String amount) {
+    return 'মূল টিকিট মূল্য ($amount) থেকে শুধুমাত্র ডেমো হিসাব। কোনো বাস্তব অর্থ লেনদেন হয় না।';
+  }
+
+  @override
+  String get ticketFlexSplitOperator => 'বাস অপারেটর (৩০%)';
+
+  @override
+  String get ticketFlexSplitExchanger => 'টিকিট বিনিময়কারী (৫০%)';
+
+  @override
+  String get ticketFlexSplitPlatform => 'যাত্রানোভা প্ল্যাটফর্ম (২০%)';
+
+  @override
+  String get ticketFlexReceiverFormTitle => 'প্রাপকের তথ্য';
+
+  @override
+  String get ticketFlexReceiverNameLabel => 'প্রাপকের পূর্ণ নাম';
+
+  @override
+  String get ticketFlexReceiverNameHint => 'প্রাপকের পূর্ণ নাম লিখুন';
+
+  @override
+  String get ticketFlexReceiverMobileLabel => 'প্রাপকের নিবন্ধিত মোবাইল';
+
+  @override
+  String get ticketFlexReceiverMobileHint => 'যেমন: 017XXXXXXXX';
+
+  @override
+  String get ticketFlexOptionalMessageLabel => 'ঐচ্ছিক বার্তা';
+
+  @override
+  String get ticketFlexOptionalMessageHint =>
+      'প্রাপকের জন্য সংক্ষিপ্ত বার্তা লিখুন (সর্বোচ্চ ২৫০ অক্ষর)';
+
+  @override
+  String ticketFlexMessageLengthCount(int count) {
+    return '$count/২৫০';
+  }
+
+  @override
+  String get ticketFlexReceiverNotice =>
+      'দুই ধাপের ডেমো প্রক্রিয়া: প্রথমে ডেমো অপারেটর পর্যালোচনা করবেন, এরপর অ্যাকাউন্ট পরিবর্তন করে প্রাপক গ্রহণ বা প্রত্যাখ্যান করবেন।';
+
+  @override
+  String get ticketFlexDemoDisclaimer =>
+      'শুধুমাত্র ডেমো: স্থানান্তর, অপারেটর অনুমোদন এবং ৩০/৫০/২০ বিভাজন স্থানীয় ডেটাবেসে অনুকরণ করা হয়।';
+
+  @override
+  String get ticketFlexSubmitButton => 'টিকিট ফ্লেক্স অনুরোধ পাঠান';
+
+  @override
+  String get ticketFlexSubmitConfirmTitle => 'টিকিট ফ্লেক্স অনুরোধ পাঠাবেন?';
+
+  @override
+  String ticketFlexSubmitConfirmDescription(
+    String ticketNumber,
+    String receiver,
+  ) {
+    return 'টিকিট $ticketNumber-এর জন্য $receiver-এর কাছে টিকিট ফ্লেক্স অনুরোধ পাঠাবেন? স্থানান্তর সম্পন্ন না হওয়া পর্যন্ত আপনার বর্তমান টিকিট সক্রিয় থাকবে।';
+  }
+
+  @override
+  String get ticketFlexCreateSuccessNotice =>
+      'ডেমো অপারেটর পর্যালোচনার জন্য টিকিট ফ্লেক্স অনুরোধ পাঠানো হয়েছে।';
+
+  @override
+  String get ticketFlexReceiverNameRequiredError =>
+      'প্রাপকের পূর্ণ নাম প্রয়োজন।';
+
+  @override
+  String get ticketFlexOptionalMessageMaxError =>
+      'ঐচ্ছিক বার্তা ২৫০ অক্ষরের বেশি হতে পারবে না।';
+
+  @override
+  String get ticketFlexInvalidArgsError => 'টিকিটের তথ্য অনুপস্থিত বা অবৈধ।';
+
+  @override
+  String get ticketFlexCancelRequestCta => 'অনুরোধ বাতিল করুন';
+
+  @override
+  String get ticketFlexCancelConfirmTitle =>
+      'টিকিট ফ্লেক্স অনুরোধ বাতিল করবেন?';
+
+  @override
+  String ticketFlexCancelConfirmDescription(String ticketNumber) {
+    return 'টিকিট $ticketNumber-এর জন্য আপনার অপেক্ষমাণ বা অনুমোদিত টিকিট ফ্লেক্স অনুরোধ বাতিল করবেন? আপনার টিকিট ভ্রমণের জন্য সক্রিয় থাকবে।';
+  }
+
+  @override
+  String get ticketFlexCancelSuccessNotice =>
+      'টিকিট ফ্লেক্স অনুরোধ বাতিল হয়েছে।';
+
+  @override
+  String get ticketFlexRequestIdLabel => 'অনুরোধ নম্বর';
+
+  @override
+  String get ticketFlexReceiverLabel => 'প্রাপক';
+
+  @override
+  String get ticketFlexSenderLabel => 'প্রেরক';
+
+  @override
+  String get ticketFlexMessageLabel => 'বার্তা';
+
+  @override
+  String get ticketFlexRequestedAtLabel => 'অনুরোধের সময়';
+
+  @override
+  String get ticketFlexCompletedAtLabel => 'সম্পন্ন হয়েছে';
+
+  @override
+  String get ticketFlexStatusPending => 'অপারেটর পর্যালোচনায় অপেক্ষমাণ';
+
+  @override
+  String get ticketFlexStatusApproved =>
+      'অনুমোদিত — প্রাপকের সিদ্ধান্তের অপেক্ষায়';
+
+  @override
+  String get ticketFlexStatusRejected => 'প্রত্যাখ্যাত / অসম্মত';
+
+  @override
+  String get ticketFlexStatusCancelled => 'বাতিলকৃত';
+
+  @override
+  String get ticketFlexStatusCompleted => 'স্থানান্তর সম্পন্ন';
+
+  @override
+  String get ticketFlexSenderCompletedNote =>
+      'স্থানান্তর স্থানীয়ভাবে সম্পন্ন হয়েছে। প্রেরকের গোপনীয়তা নীতি অনুযায়ী প্রাপকের নতুন টিকিট ও কিউআর কেবল প্রাপকের জন্যই সংরক্ষিত।';
+
+  @override
+  String get ticketFlexIncomingTitle => 'প্রাপ্ত টিকিট ফ্লেক্স';
+
+  @override
+  String get ticketFlexAcceptButton => 'টিকিট গ্রহণ করুন';
+
+  @override
+  String get ticketFlexDeclineButton => 'অসম্মতি';
+
+  @override
+  String get ticketFlexAcceptConfirmTitle => 'টিকিট ফ্লেক্স গ্রহণ করবেন?';
+
+  @override
+  String ticketFlexAcceptConfirmDescription(String sender, String route) {
+    return '$route রুটে $sender-এর এই স্থানান্তর গ্রহণ করবেন? শুধুমাত্র আপনার অ্যাকাউন্টের জন্য একটি নতুন প্রতিস্থাপন টিকিট ও কিউআর ইস্যু হবে।';
+  }
+
+  @override
+  String get ticketFlexDeclineConfirmTitle =>
+      'টিকিট ফ্লেক্স প্রত্যাখ্যান করবেন?';
+
+  @override
+  String ticketFlexDeclineConfirmDescription(String sender) {
+    return '$sender-এর এই টিকিট ফ্লেক্স অনুরোধ প্রত্যাখ্যান করবেন? প্রেরকের মূল টিকিট সক্রিয় থাকবে।';
+  }
+
+  @override
+  String get ticketFlexAcceptSuccessTitle =>
+      'নতুন প্রতিস্থাপন টিকিট ইস্যু হয়েছে!';
+
+  @override
+  String get ticketFlexAcceptSuccessSubtitle =>
+      'টিকিট ফ্লেক্সের মাধ্যমে মালিকানা আপনার অ্যাকাউন্টে স্থানান্তরিত হয়েছে।';
+
+  @override
+  String get ticketFlexReplacementTicketLabel => 'নতুন প্রতিস্থাপন টিকিট নম্বর';
+
+  @override
+  String get ticketFlexRouteLabel => 'রুট';
+
+  @override
+  String get ticketFlexReplacementNonCancellableNote =>
+      'টিকিট ফ্লেক্সের মাধ্যমে পাওয়া প্রতিস্থাপন টিকিট সাধারণ নীতিতে বাতিল বা পুনরায় স্থানান্তর করা যায় না।';
+
+  @override
+  String get ticketFlexViewNewTicketButton => 'নতুন টিকিট দেখুন';
+
+  @override
+  String get ticketFlexGoToMyTicketsButton => 'আমার টিকিটে যান';
+
+  @override
+  String get ticketFlexDeclineSuccessNotice =>
+      'আসা টিকিট ফ্লেক্স অনুরোধ প্রত্যাখ্যান করা হয়েছে।';
+
+  @override
+  String get ticketFlexAwaitingOperatorHint =>
+      'গ্রহণ করার আগে ডেমো অপারেটর পর্যালোচনার অপেক্ষায় রয়েছে।';
+
+  @override
+  String get ticketFlexSignInSubtitle =>
+      'টিকিট ফ্লেক্স অনুরোধ তৈরি বা পরিচালনা করতে সাইন ইন করুন।';
+
+  @override
+  String get ticketFlexIneligibleFallback =>
+      'এই টিকিটটি টিকিট ফ্লেক্সের জন্য উপযুক্ত নয়।';
+
+  @override
+  String get ticketFlexIneligibleConnecting =>
+      'এই ডেমোতে সংযুক্ত যাত্রার টিকিটে টিকিট ফ্লেক্স ব্যবহার করা যায় না।';
+
+  @override
+  String get ticketFlexIneligibleNotIssued =>
+      'শুধুমাত্র ইস্যুকৃত ও অব্যবহৃত টিকিটে টিকিট ফ্লেক্স ব্যবহার করা যায়।';
+
+  @override
+  String get ticketFlexIneligibleBookingStatus =>
+      'টিকিট ফ্লেক্স শুরু করতে বুকিং নিশ্চিত বা সক্রিয় থাকতে হবে।';
+
+  @override
+  String get ticketFlexIneligibleCancelled =>
+      'বাতিলকৃত টিকিটে টিকিট ফ্লেক্স ব্যবহার করা যায় না।';
+
+  @override
+  String get ticketFlexIneligibleTransferred =>
+      'টিকিট ফ্লেক্সের মাধ্যমে পাওয়া টিকিট পুনরায় স্থানান্তর করা যায় না।';
+
+  @override
+  String get ticketFlexIneligibleActiveRequest =>
+      'এই টিকিটের জন্য ইতিমধ্যেই একটি সক্রিয় টিকিট ফ্লেক্স অনুরোধ রয়েছে।';
+
+  @override
+  String get ticketFlexIneligibleOperatorDisabled =>
+      'এই বাস অপারেটর টিকিট ফ্লেক্স অনুমোদন করে না।';
+
+  @override
+  String get ticketFlexIneligibleCutoffPassed =>
+      'যাত্রার আগে অপারেটরের টিকিট ফ্লেক্স সময়সীমা অতিক্রান্ত হয়েছে।';
+
+  @override
+  String get ticketFlexIneligibleInvalidState =>
+      'এই মুহূর্তে এই টিকিটে টিকিট ফ্লেক্স শুরু করা যাচ্ছে না।';
+
+  @override
+  String get ticketFlexErrorReceiverNotFound =>
+      'এই মোবাইল নম্বরে কোনো নিবন্ধিত যাত্রানোভা যাত্রী পাওয়া যায়নি।';
+
+  @override
+  String get ticketFlexErrorSelfTransfer =>
+      'আপনি নিজের অ্যাকাউন্টে টিকিট স্থানান্তর করতে পারবেন না।';
+
+  @override
+  String get ticketFlexErrorConflict =>
+      'এই টিকিট ফ্লেক্স অনুরোধের অবস্থা ইতিমধ্যেই পরিবর্তিত হয়েছে। সর্বশেষ তথ্য লোড হচ্ছে।';
+
+  @override
+  String get ticketFlexErrorCutoffPassed =>
+      'এই স্থানান্তরের জন্য অপারেটর কাটঅফ সময়সীমা শেষ হয়েছে।';
+
+  @override
+  String get ticketFlexErrorValidation =>
+      'দয়া করে প্রাপকের নাম, মোবাইল নম্বর এবং বার্তা যাচাই করুন।';
+
+  @override
+  String get demoOperatorTitle => 'ডেমো অপারেটর (টিকিট ফ্লেক্স)';
+
+  @override
+  String get demoOperatorProfileSubtitle =>
+      'অপেক্ষমাণ টিকিট ফ্লেক্স অনুরোধের জন্য অপারেটর অনুমোদন বা প্রত্যাখ্যান অনুকরণ করুন';
+
+  @override
+  String get demoOperatorBannerNotice =>
+      'অনুকৃত ডেমো অপারেটর টুল (একই ডিভাইসে ডেমো)। অনুমোদন করলে প্রাপক সিদ্ধান্ত নিতে পারবেন; প্রত্যাখ্যান করলে মূল টিকিট অক্ষত থাকবে।';
+
+  @override
+  String get demoOperatorEmptyTitle => 'কোনো অপেক্ষমাণ পর্যালোচনা নেই';
+
+  @override
+  String get demoOperatorEmptySubtitle =>
+      'ডেমো অপারেটরের পর্যালোচনার অপেক্ষায় থাকা টিকিট ফ্লেক্স অনুরোধ এখানে দেখা যাবে।';
+
+  @override
+  String get demoOperatorApproveButton => 'অনুমোদন';
+
+  @override
+  String get demoOperatorRejectButton => 'প্রত্যাখ্যান';
+
+  @override
+  String get demoOperatorApproveConfirmTitle =>
+      'টিকিট ফ্লেক্স অনুরোধ অনুমোদন করবেন?';
+
+  @override
+  String demoOperatorApproveConfirmDescription(String route, String seat) {
+    return '$route (আসন $seat)-এর জন্য অনুরোধ অনুমোদন করবেন যাতে প্রাপক গ্রহণ বা প্রত্যাখ্যান করতে পারেন?';
+  }
+
+  @override
+  String get demoOperatorRejectConfirmTitle =>
+      'টিকিট ফ্লেক্স অনুরোধ প্রত্যাখ্যান করবেন?';
+
+  @override
+  String demoOperatorRejectConfirmDescription(String route, String seat) {
+    return '$route (আসন $seat)-এর এই টিকিট ফ্লেক্স অনুরোধ প্রত্যাখ্যান করবেন? মূল টিকিট সক্রিয় থাকবে।';
+  }
+
+  @override
+  String get demoOperatorApprovedNotice =>
+      'অনুরোধ অনুমোদিত হয়েছে (ডেমো অপারেটর)। গ্রহণ বা প্রত্যাখ্যান করতে প্রাপকের অ্যাকাউন্টে যান।';
+
+  @override
+  String get demoOperatorRejectedNotice =>
+      'অনুরোধ প্রত্যাখ্যাত হয়েছে (ডেমো অপারেটর)। মূল টিকিট সক্রিয় রয়েছে।';
+
+  @override
+  String get demoOperatorSignInSubtitle =>
+      'অপেক্ষমাণ টিকিট ফ্লেক্স পর্যালোচনা দেখতে যেকোনো ডেমো অ্যাকাউন্ট দিয়ে সাইন ইন করুন।';
+
+  @override
+  String get notificationsTitle => 'নোটিফিকেশন';
+
+  @override
+  String get notificationsProfileSubtitle =>
+      'টিকিট ফ্লেক্স, বাতিলকরণ এবং ডেমো বুকিং সতর্কতা';
+
+  @override
+  String get notificationsMarkAllReadButton => 'সব পঠিত চিহ্নিত করুন';
+
+  @override
+  String get notificationsMarkReadTooltip => 'পঠিত চিহ্নিত করুন';
+
+  @override
+  String notificationsUnreadCountLabel(int count) {
+    return '$countটি অপঠিত';
+  }
+
+  @override
+  String get notificationsUnreadBadge => 'অপঠিত';
+
+  @override
+  String get notificationsReadBadge => 'পঠিত';
+
+  @override
+  String get notificationsEmptyTitle => 'এখনও কোনো নোটিফিকেশন নেই';
+
+  @override
+  String get notificationsEmptySubtitle =>
+      'আপনার টিকিট ফ্লেক্স, বাতিলকরণ ও বুকিং সংক্রান্ত আপডেট এখানে দেখা যাবে।';
+
+  @override
+  String get notificationsSignInSubtitle =>
+      'আপনার অ্যাকাউন্টের নোটিফিকেশন দেখতে সাইন ইন করুন।';
+
+  @override
+  String get notificationsCategoryBooking => 'বুকিং';
+
+  @override
+  String get notificationsCategoryPayment => 'পেমেন্ট';
+
+  @override
+  String get notificationsCategoryReminder => 'স্মারক';
+
+  @override
+  String get notificationsCategoryDelay => 'সময়সূচি';
+
+  @override
+  String get notificationsCategoryCancellation => 'বাতিলকরণ';
+
+  @override
+  String get notificationsCategoryExchange => 'টিকিট ফ্লেক্স';
+
+  @override
+  String get notificationsDeepLinkMissingNotice =>
+      'এই নোটিফিকেশনের লক্ষ্যবস্তু খুঁজে পাওয়া যায়নি বা আপনার অ্যাকাউন্টে প্রবেশযোগ্য নয়।';
+
+  @override
+  String get notificationsMarkedAllReadNotice =>
+      'সব নোটিফিকেশন পঠিত হিসেবে চিহ্নিত হয়েছে।';
+
+  @override
+  String ticketDetailsActiveFlexBanner(String status) {
+    return 'সক্রিয় টিকিট ফ্লেক্স অনুরোধের অবস্থা: $status। এই টিকিট বাতিল করতে চাইলে আগে অনুরোধটি বাতিল করুন।';
+  }
+
+  @override
+  String get ticketDetailsViewFlexStatusButton => 'টিকিট ফ্লেক্স অনুরোধ দেখুন';
+
+  @override
+  String get refreshActionLabel => 'রিফ্রেশ';
 }

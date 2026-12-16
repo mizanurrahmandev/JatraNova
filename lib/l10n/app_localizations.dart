@@ -641,7 +641,7 @@ abstract class AppLocalizations {
   /// No description provided for @ticketHandover.
   ///
   /// In en, this message translates to:
-  /// **'Ticket\nExchange'**
+  /// **'Ticket\nFlex'**
   String get ticketHandover;
 
   /// No description provided for @ticketHandoverDesc.
@@ -749,7 +749,7 @@ abstract class AppLocalizations {
   /// No description provided for @handoverPlaceholderTitle.
   ///
   /// In en, this message translates to:
-  /// **'Ticket Exchange'**
+  /// **'Ticket Flex'**
   String get handoverPlaceholderTitle;
 
   /// No description provided for @searchTagline.
@@ -1205,7 +1205,7 @@ abstract class AppLocalizations {
   /// No description provided for @guestProfileSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Log in to unlock personal details, saved passengers, ticket exchange, and notifications.'**
+  /// **'Log in to unlock personal details, saved passengers, Ticket Flex, and notifications.'**
   String get guestProfileSubtitle;
 
   /// No description provided for @appPreferencesTitle.
@@ -2123,25 +2123,25 @@ abstract class AppLocalizations {
   /// No description provided for @ticketExchangePolicyTitle.
   ///
   /// In en, this message translates to:
-  /// **'Ticket Exchange Policy'**
+  /// **'Ticket Flex Policy'**
   String get ticketExchangePolicyTitle;
 
   /// No description provided for @exchangeEligibleNotice.
   ///
   /// In en, this message translates to:
-  /// **'Eligible up to {minutes} minutes before departure (direct tickets only). Split on Original Price: 30% Operator, 50% Exchanger, 20% JatraNova.'**
+  /// **'Eligible for Ticket Flex up to {minutes} minutes before departure (direct tickets only). Split on Original Price: 30% Operator, 50% Exchanger, 20% JatraNova.'**
   String exchangeEligibleNotice(int minutes);
 
   /// No description provided for @exchangeNotSupportedNotice.
   ///
   /// In en, this message translates to:
-  /// **'This operator does not allow Ticket Exchange.'**
+  /// **'This operator does not allow Ticket Flex.'**
   String get exchangeNotSupportedNotice;
 
   /// No description provided for @connectingNonExchangeableNotice.
   ///
   /// In en, this message translates to:
-  /// **'Connecting Journey tickets cannot be exchanged in this demo.'**
+  /// **'Connecting Journey tickets cannot use Ticket Flex in this demo.'**
   String get connectingNonExchangeableNotice;
 
   /// No description provided for @legLabel.
@@ -3031,6 +3031,1641 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Note: Exported PDF uses English ASCII text where Bangla font embedding is unavailable.'**
   String get pdfAsciiFallbackNote;
+
+  /// No description provided for @myTicketsFilterUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get myTicketsFilterUpcoming;
+
+  /// No description provided for @myTicketsFilterCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get myTicketsFilterCompleted;
+
+  /// No description provided for @myTicketsFilterHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get myTicketsFilterHistory;
+
+  /// No description provided for @myTicketsViewTicketButton.
+  ///
+  /// In en, this message translates to:
+  /// **'View Ticket'**
+  String get myTicketsViewTicketButton;
+
+  /// No description provided for @myTicketsEmptyAllTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Tickets Found'**
+  String get myTicketsEmptyAllTitle;
+
+  /// No description provided for @myTicketsEmptyAllSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t booked any tickets yet.'**
+  String get myTicketsEmptyAllSubtitle;
+
+  /// No description provided for @myTicketsEmptyUpcomingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Upcoming Tickets'**
+  String get myTicketsEmptyUpcomingTitle;
+
+  /// No description provided for @myTicketsEmptyUpcomingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your upcoming bus journeys will appear here.'**
+  String get myTicketsEmptyUpcomingSubtitle;
+
+  /// No description provided for @myTicketsEmptyCompletedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Completed Tickets'**
+  String get myTicketsEmptyCompletedTitle;
+
+  /// No description provided for @myTicketsEmptyCompletedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your completed bus journeys will appear here.'**
+  String get myTicketsEmptyCompletedSubtitle;
+
+  /// No description provided for @myTicketsEmptyHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Ticket History'**
+  String get myTicketsEmptyHistoryTitle;
+
+  /// No description provided for @myTicketsEmptyHistorySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed, cancelled, expired, or Ticket Flex tickets will appear here.'**
+  String get myTicketsEmptyHistorySubtitle;
+
+  /// No description provided for @myTicketsRefreshTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh tickets'**
+  String get myTicketsRefreshTooltip;
+
+  /// No description provided for @myTicketsRefreshButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get myTicketsRefreshButton;
+
+  /// No description provided for @myTicketsSeatsValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Seats: {seats}'**
+  String myTicketsSeatsValue(String seats);
+
+  /// No description provided for @myTicketsTransferHubNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer at {hub} ({minutes} min)'**
+  String myTicketsTransferHubNote(String hub, int minutes);
+
+  /// No description provided for @myTicketsTransferHubOnlyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer at {hub}'**
+  String myTicketsTransferHubOnlyNote(String hub);
+
+  /// No description provided for @myTicketsTicketFlexRevokedStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoked (Ticket Flex)'**
+  String get myTicketsTicketFlexRevokedStatus;
+
+  /// No description provided for @myTicketsActiveQrAvailableLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'QR Ready'**
+  String get myTicketsActiveQrAvailableLabel;
+
+  /// No description provided for @myTicketsNoActiveQrLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'QR Inactive'**
+  String get myTicketsNoActiveQrLabel;
+
+  /// No description provided for @myTicketsDemoDataNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo tickets stored locally on device'**
+  String get myTicketsDemoDataNote;
+
+  /// No description provided for @myTicketsFilterTabSemantic.
+  ///
+  /// In en, this message translates to:
+  /// **'{filter} tickets filter'**
+  String myTicketsFilterTabSemantic(String filter);
+
+  /// No description provided for @ticketDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket Details'**
+  String get ticketDetailsTitle;
+
+  /// No description provided for @copyTicketNumberTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Ticket Number'**
+  String get copyTicketNumberTooltip;
+
+  /// No description provided for @ticketNumberCopiedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket number copied to clipboard'**
+  String get ticketNumberCopiedNotice;
+
+  /// No description provided for @ticketDetailsOperatorCoachTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bus & Operator'**
+  String get ticketDetailsOperatorCoachTitle;
+
+  /// No description provided for @ticketDetailsPassengerInfoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Passenger Information'**
+  String get ticketDetailsPassengerInfoTitle;
+
+  /// No description provided for @ticketDetailsEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get ticketDetailsEmailLabel;
+
+  /// No description provided for @ticketDetailsBookingStatusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking Status'**
+  String get ticketDetailsBookingStatusLabel;
+
+  /// No description provided for @ticketDetailsPaymentStatusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Status'**
+  String get ticketDetailsPaymentStatusLabel;
+
+  /// No description provided for @ticketDetailsPaymentAttemptLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo Payment Attempt'**
+  String get ticketDetailsPaymentAttemptLabel;
+
+  /// No description provided for @ticketDetailsPaidAtLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid At'**
+  String get ticketDetailsPaidAtLabel;
+
+  /// No description provided for @ticketDetailsBookedAtLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked At'**
+  String get ticketDetailsBookedAtLabel;
+
+  /// No description provided for @ticketDetailsBookingTotalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking Total'**
+  String get ticketDetailsBookingTotalLabel;
+
+  /// No description provided for @ticketDetailsRefundInfoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund Summary'**
+  String get ticketDetailsRefundInfoTitle;
+
+  /// No description provided for @ticketDetailsRefundAmountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund Amount ({percent}%)'**
+  String ticketDetailsRefundAmountLabel(int percent);
+
+  /// No description provided for @ticketDetailsRefundStatusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund Status'**
+  String get ticketDetailsRefundStatusLabel;
+
+  /// No description provided for @ticketDetailsCancelledAtLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled At'**
+  String get ticketDetailsCancelledAtLabel;
+
+  /// No description provided for @ticketDetailsCancelReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get ticketDetailsCancelReasonLabel;
+
+  /// No description provided for @ticketDetailsTicketFlexStatusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket Flex'**
+  String get ticketDetailsTicketFlexStatusLabel;
+
+  /// No description provided for @ticketDetailsFlexNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not requested'**
+  String get ticketDetailsFlexNone;
+
+  /// No description provided for @ticketDetailsFlexPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket Flex Pending'**
+  String get ticketDetailsFlexPending;
+
+  /// No description provided for @ticketDetailsFlexApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket Flex Approved'**
+  String get ticketDetailsFlexApproved;
+
+  /// No description provided for @ticketDetailsFlexRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket Flex Rejected'**
+  String get ticketDetailsFlexRejected;
+
+  /// No description provided for @ticketDetailsFlexCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket Flex Cancelled'**
+  String get ticketDetailsFlexCancelled;
+
+  /// No description provided for @ticketDetailsFlexDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket Flex Declined'**
+  String get ticketDetailsFlexDeclined;
+
+  /// No description provided for @ticketDetailsFlexCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket Flex Completed'**
+  String get ticketDetailsFlexCompleted;
+
+  /// No description provided for @ticketDetailsBookingStatusConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get ticketDetailsBookingStatusConfirmed;
+
+  /// No description provided for @ticketDetailsBookingStatusPartiallyCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Partially Cancelled'**
+  String get ticketDetailsBookingStatusPartiallyCancelled;
+
+  /// No description provided for @ticketDetailsBookingStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get ticketDetailsBookingStatusCancelled;
+
+  /// No description provided for @ticketDetailsBookingStatusPendingPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Payment'**
+  String get ticketDetailsBookingStatusPendingPayment;
+
+  /// No description provided for @ticketDetailsBookingStatusPaymentFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Failed'**
+  String get ticketDetailsBookingStatusPaymentFailed;
+
+  /// No description provided for @ticketDetailsBookingStatusPaymentCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Cancelled'**
+  String get ticketDetailsBookingStatusPaymentCancelled;
+
+  /// No description provided for @ticketDetailsPaymentStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get ticketDetailsPaymentStatusPending;
+
+  /// No description provided for @ticketDetailsPaymentStatusPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid (Demo)'**
+  String get ticketDetailsPaymentStatusPaid;
+
+  /// No description provided for @ticketDetailsPaymentStatusPartiallyRefundedDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Partially Refunded (Demo)'**
+  String get ticketDetailsPaymentStatusPartiallyRefundedDemo;
+
+  /// No description provided for @ticketDetailsPaymentStatusRefundedDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded (Demo)'**
+  String get ticketDetailsPaymentStatusRefundedDemo;
+
+  /// No description provided for @ticketDetailsAttemptStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get ticketDetailsAttemptStatusPending;
+
+  /// No description provided for @ticketDetailsAttemptStatusSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Success (Demo)'**
+  String get ticketDetailsAttemptStatusSuccess;
+
+  /// No description provided for @ticketDetailsAttemptStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get ticketDetailsAttemptStatusFailed;
+
+  /// No description provided for @ticketDetailsAttemptStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get ticketDetailsAttemptStatusCancelled;
+
+  /// No description provided for @ticketDetailsRefundStatusPendingDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund Pending (Demo)'**
+  String get ticketDetailsRefundStatusPendingDemo;
+
+  /// No description provided for @ticketDetailsRefundStatusCompletedDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund Completed (Demo)'**
+  String get ticketDetailsRefundStatusCompletedDemo;
+
+  /// No description provided for @ticketDetailsRefundStatusNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No Refund Applicable'**
+  String get ticketDetailsRefundStatusNone;
+
+  /// No description provided for @ticketDetailsRevokedNeutralTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket No Longer Active'**
+  String get ticketDetailsRevokedNeutralTitle;
+
+  /// No description provided for @ticketDetailsRevokedNeutralMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This ticket is no longer active under Ticket Flex. Private handover details and QR access are unavailable.'**
+  String get ticketDetailsRevokedNeutralMessage;
+
+  /// No description provided for @ticketDetailsSignInRequiredSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to view your saved ticket details, or look up a guest ticket from My Tickets.'**
+  String get ticketDetailsSignInRequiredSubtitle;
+
+  /// No description provided for @ticketDetailsConnectingLegSeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Leg {order}: {seat}'**
+  String ticketDetailsConnectingLegSeat(int order, String seat);
+
+  /// No description provided for @ticketDetailsTransferSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer Hub: {hub}'**
+  String ticketDetailsTransferSummary(String hub);
+
+  /// No description provided for @ticketDetailsViewDetailsButton.
+  ///
+  /// In en, this message translates to:
+  /// **'View Details'**
+  String get ticketDetailsViewDetailsButton;
+
+  /// No description provided for @ticketDetailsQrUnavailableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Boarding QR code is inactive for this ticket status.'**
+  String get ticketDetailsQrUnavailableHint;
+
+  /// No description provided for @ticketDetailsShareSemantic.
+  ///
+  /// In en, this message translates to:
+  /// **'Export and share ticket PDF'**
+  String get ticketDetailsShareSemantic;
+
+  /// No description provided for @bookingHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking History'**
+  String get bookingHistoryTitle;
+
+  /// No description provided for @bookingHistoryFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get bookingHistoryFilterAll;
+
+  /// No description provided for @bookingHistoryFilterTicketFlex.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket Flex'**
+  String get bookingHistoryFilterTicketFlex;
+
+  /// No description provided for @bookingHistoryFilterSemantic.
+  ///
+  /// In en, this message translates to:
+  /// **'{filter} booking history filter'**
+  String bookingHistoryFilterSemantic(String filter);
+
+  /// No description provided for @bookingHistoryOtherStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Past Record'**
+  String get bookingHistoryOtherStatus;
+
+  /// No description provided for @bookingHistoryNoEligibleTicketTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket Details Unavailable'**
+  String get bookingHistoryNoEligibleTicketTitle;
+
+  /// No description provided for @bookingHistoryNoEligibleTicketMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This booking does not have an issued ticket to view (for example, an incomplete demo payment attempt).'**
+  String get bookingHistoryNoEligibleTicketMessage;
+
+  /// No description provided for @bookingHistoryEmptyAllTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Bookings Yet'**
+  String get bookingHistoryEmptyAllTitle;
+
+  /// No description provided for @bookingHistoryEmptyAllSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your past and upcoming bus bookings will appear here.'**
+  String get bookingHistoryEmptyAllSubtitle;
+
+  /// No description provided for @bookingHistoryEmptyCancelledTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Cancelled Bookings'**
+  String get bookingHistoryEmptyCancelledTitle;
+
+  /// No description provided for @bookingHistoryEmptyCancelledSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled bookings and refund summaries will appear here.'**
+  String get bookingHistoryEmptyCancelledSubtitle;
+
+  /// No description provided for @bookingHistoryEmptyTicketFlexTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Ticket Flex Activity'**
+  String get bookingHistoryEmptyTicketFlexTitle;
+
+  /// No description provided for @bookingHistoryEmptyTicketFlexSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookings with Ticket Flex requests or transfers will appear here.'**
+  String get bookingHistoryEmptyTicketFlexSubtitle;
+
+  /// No description provided for @bookingHistorySignInSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to view your authenticated booking history.'**
+  String get bookingHistorySignInSubtitle;
+
+  /// No description provided for @bookingHistoryDemoDataNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo booking history stored locally on device'**
+  String get bookingHistoryDemoDataNote;
+
+  /// No description provided for @bookingHistoryRefreshTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh booking history'**
+  String get bookingHistoryRefreshTooltip;
+
+  /// No description provided for @bookingHistoryCloseButton.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get bookingHistoryCloseButton;
+
+  /// No description provided for @ticketDetailsCancelTicketButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel Ticket'**
+  String get ticketDetailsCancelTicketButton;
+
+  /// No description provided for @ticketDetailsViewRefundStatusButton.
+  ///
+  /// In en, this message translates to:
+  /// **'View Refund Status'**
+  String get ticketDetailsViewRefundStatusButton;
+
+  /// No description provided for @cancelTicketTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel Ticket'**
+  String get cancelTicketTitle;
+
+  /// No description provided for @cancelTicketHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure to cancel this ticket?'**
+  String get cancelTicketHeading;
+
+  /// No description provided for @cancelTicketSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund eligibility is calculated from your Leg 1 departure cutoff using the operator\'s demo policy.'**
+  String get cancelTicketSubtitle;
+
+  /// No description provided for @cancelTicketRefundAmountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated Demo Refund'**
+  String get cancelTicketRefundAmountTitle;
+
+  /// No description provided for @cancelTicketRefundPercentOfFare.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of original ticket fare'**
+  String cancelTicketRefundPercentOfFare(int percent);
+
+  /// No description provided for @cancelTicketZeroRefundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'0% Refund Tier'**
+  String get cancelTicketZeroRefundTitle;
+
+  /// No description provided for @cancelTicketZeroRefundNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Departure is under 6 hours away. Cancelling now records no refund applicable (৳ 0) in demo data.'**
+  String get cancelTicketZeroRefundNotice;
+
+  /// No description provided for @cancelTicketReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (Optional)'**
+  String get cancelTicketReasonLabel;
+
+  /// No description provided for @cancelTicketReasonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Share why you are cancelling (up to {max} characters)'**
+  String cancelTicketReasonHint(int max);
+
+  /// No description provided for @cancelTicketConfirmButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Cancel'**
+  String get cancelTicketConfirmButton;
+
+  /// No description provided for @cancelTicketGoBackButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Go Back'**
+  String get cancelTicketGoBackButton;
+
+  /// No description provided for @cancelTicketConnectingNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a connecting journey ticket. Cancelling will cancel both legs of this passenger\'s Master E-Ticket together while other passengers remain unaffected.'**
+  String get cancelTicketConnectingNotice;
+
+  /// No description provided for @cancelTicketCutoffLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Leg 1 Departure Cutoff'**
+  String get cancelTicketCutoffLabel;
+
+  /// No description provided for @cancelTicketOriginalFareLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Original Ticket Fare'**
+  String get cancelTicketOriginalFareLabel;
+
+  /// No description provided for @cancelTicketDemoDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo only: Refund amounts and statuses are stored locally on this device. No real bank or payment gateway refund is processed.'**
+  String get cancelTicketDemoDisclaimer;
+
+  /// No description provided for @cancelTicketDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel Ticket?'**
+  String get cancelTicketDialogTitle;
+
+  /// No description provided for @cancelTicketDialogMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently cancels this passenger ticket, revokes its boarding QR code, and cannot be undone.'**
+  String get cancelTicketDialogMessage;
+
+  /// No description provided for @cancelTicketDialogRefundNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo refund to be recorded: {amount} ({percent}%)'**
+  String cancelTicketDialogRefundNote(String amount, int percent);
+
+  /// No description provided for @cancelTicketDialogConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, Cancel Ticket'**
+  String get cancelTicketDialogConfirmAction;
+
+  /// No description provided for @cancelTicketDialogKeepAction.
+  ///
+  /// In en, this message translates to:
+  /// **'No, Keep Ticket'**
+  String get cancelTicketDialogKeepAction;
+
+  /// No description provided for @cancelTicketSuccessNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket cancelled. Demo refund status has been recorded.'**
+  String get cancelTicketSuccessNotice;
+
+  /// No description provided for @cancelTicketSignInSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to cancel your authenticated tickets. Guest tickets are read-only in this demo.'**
+  String get cancelTicketSignInSubtitle;
+
+  /// No description provided for @cancelTicketIneligibleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancellation Unavailable'**
+  String get cancelTicketIneligibleTitle;
+
+  /// No description provided for @cancelTicketErrorAlreadyCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'This ticket has already been cancelled.'**
+  String get cancelTicketErrorAlreadyCancelled;
+
+  /// No description provided for @cancelTicketErrorActiveFlex.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel the active Ticket Flex request for this ticket before cancelling.'**
+  String get cancelTicketErrorActiveFlex;
+
+  /// No description provided for @cancelTicketErrorTransferredTicket.
+  ///
+  /// In en, this message translates to:
+  /// **'Tickets received via Ticket Flex cannot be cancelled under standard cancellation.'**
+  String get cancelTicketErrorTransferredTicket;
+
+  /// No description provided for @cancelTicketErrorDeparturePassed.
+  ///
+  /// In en, this message translates to:
+  /// **'This trip has already departed, so the ticket can no longer be cancelled.'**
+  String get cancelTicketErrorDeparturePassed;
+
+  /// No description provided for @cancelTicketErrorNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This ticket could not be found under your signed-in account.'**
+  String get cancelTicketErrorNotFound;
+
+  /// No description provided for @cancelTicketErrorConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This ticket\'s status changed. Refresh and check its latest status.'**
+  String get cancelTicketErrorConflict;
+
+  /// No description provided for @cancelTicketErrorGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to cancel this ticket right now. Please try again.'**
+  String get cancelTicketErrorGeneric;
+
+  /// No description provided for @cancelTicketPreviewLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load cancellation details right now. Please try again.'**
+  String get cancelTicketPreviewLoadFailed;
+
+  /// No description provided for @cancelTicketReasonTooLongError.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancellation reason must be {max} characters or fewer.'**
+  String cancelTicketReasonTooLongError(int max);
+
+  /// No description provided for @refundStatusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund Status'**
+  String get refundStatusTitle;
+
+  /// No description provided for @refundStatusPendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo Refund Pending'**
+  String get refundStatusPendingTitle;
+
+  /// No description provided for @refundStatusPendingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your cancellation is recorded locally. Use the demo action below to simulate refund completion.'**
+  String get refundStatusPendingSubtitle;
+
+  /// No description provided for @refundStatusCompletedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo Refund Completed!'**
+  String get refundStatusCompletedTitle;
+
+  /// No description provided for @refundStatusCompletedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This demo refund has been marked completed locally in the app database.'**
+  String get refundStatusCompletedSubtitle;
+
+  /// No description provided for @refundStatusNoRefundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Refund Applicable'**
+  String get refundStatusNoRefundTitle;
+
+  /// No description provided for @refundStatusNoRefundSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This ticket was cancelled within the 0% refund tier (under 6 hours before departure), so no demo refund applies.'**
+  String get refundStatusNoRefundSubtitle;
+
+  /// No description provided for @refundStatusAmountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund Amount'**
+  String get refundStatusAmountLabel;
+
+  /// No description provided for @refundStatusCancelledDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancellation Date'**
+  String get refundStatusCancelledDateLabel;
+
+  /// No description provided for @refundStatusOriginalTicketPriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Original Ticket Price'**
+  String get refundStatusOriginalTicketPriceLabel;
+
+  /// No description provided for @refundStatusBookingNumberLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking Reference'**
+  String get refundStatusBookingNumberLabel;
+
+  /// No description provided for @refundStatusPaymentStatusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking Payment Status'**
+  String get refundStatusPaymentStatusLabel;
+
+  /// No description provided for @refundStatusDemoPendingBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo status only: No real payment gateway or bank transfer is triggered automatically. You may simulate completion below.'**
+  String get refundStatusDemoPendingBanner;
+
+  /// No description provided for @refundStatusDemoCompletedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo complete: Recorded locally in this demo database. No real bank or mobile wallet credit occurs.'**
+  String get refundStatusDemoCompletedBanner;
+
+  /// No description provided for @refundStatusNoRefundBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Per policy (under 6 hours before Leg 1 departure), 0% refund applies. No simulated refund is available for this cancellation.'**
+  String get refundStatusNoRefundBanner;
+
+  /// No description provided for @refundStatusSimulateButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulate Demo Refund Completion'**
+  String get refundStatusSimulateButton;
+
+  /// No description provided for @refundStatusSimulateDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulate Demo Refund?'**
+  String get refundStatusSimulateDialogTitle;
+
+  /// No description provided for @refundStatusSimulateDialogMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This marks the local demo refund of {amount} as completed and updates the booking\'s demo payment status. No real money is moved.'**
+  String refundStatusSimulateDialogMessage(String amount);
+
+  /// No description provided for @refundStatusSimulateDialogConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete Demo Refund'**
+  String get refundStatusSimulateDialogConfirm;
+
+  /// No description provided for @refundStatusBackToTicketsButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Ticket Details'**
+  String get refundStatusBackToTicketsButton;
+
+  /// No description provided for @refundStatusSimulateSuccessNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo refund marked as completed locally.'**
+  String get refundStatusSimulateSuccessNotice;
+
+  /// No description provided for @refundStatusAlreadyCompletedError.
+  ///
+  /// In en, this message translates to:
+  /// **'This demo refund has already been completed.'**
+  String get refundStatusAlreadyCompletedError;
+
+  /// No description provided for @refundStatusNotFoundError.
+  ///
+  /// In en, this message translates to:
+  /// **'No cancellation record found for this ticket under your account.'**
+  String get refundStatusNotFoundError;
+
+  /// No description provided for @refundStatusSignInSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to inspect your ticket refund status. Guest lookup does not support refund simulation.'**
+  String get refundStatusSignInSubtitle;
+
+  /// No description provided for @refundStatusLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load refund status right now. Please try again.'**
+  String get refundStatusLoadFailed;
+
+  /// No description provided for @refundStatusRefreshTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh refund status'**
+  String get refundStatusRefreshTooltip;
+
+  /// No description provided for @ticketFlexTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket Flex'**
+  String get ticketFlexTitle;
+
+  /// No description provided for @ticketFlexOutgoingTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Outgoing'**
+  String get ticketFlexOutgoingTab;
+
+  /// No description provided for @ticketFlexIncomingTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming'**
+  String get ticketFlexIncomingTab;
+
+  /// No description provided for @ticketFlexHubProfileSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage sent and incoming Ticket Flex transfers'**
+  String get ticketFlexHubProfileSubtitle;
+
+  /// No description provided for @ticketFlexIncomingProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming Ticket Flex Requests'**
+  String get ticketFlexIncomingProfileTitle;
+
+  /// No description provided for @ticketFlexIncomingProfileSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review and respond to tickets shared with you'**
+  String get ticketFlexIncomingProfileSubtitle;
+
+  /// No description provided for @ticketFlexOutgoingEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Outgoing Ticket Flex Requests'**
+  String get ticketFlexOutgoingEmptyTitle;
+
+  /// No description provided for @ticketFlexOutgoingEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Eligible direct tickets you share via Ticket Flex will appear here.'**
+  String get ticketFlexOutgoingEmptySubtitle;
+
+  /// No description provided for @ticketFlexIncomingEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Incoming Ticket Flex Requests'**
+  String get ticketFlexIncomingEmptyTitle;
+
+  /// No description provided for @ticketFlexIncomingEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket Flex transfers shared with your registered mobile will appear here.'**
+  String get ticketFlexIncomingEmptySubtitle;
+
+  /// No description provided for @ticketFlexStartCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Ticket Flex'**
+  String get ticketFlexStartCta;
+
+  /// No description provided for @ticketFlexCreateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket Flex Request'**
+  String get ticketFlexCreateTitle;
+
+  /// No description provided for @ticketFlexCreateHeroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share Your Direct Ticket'**
+  String get ticketFlexCreateHeroTitle;
+
+  /// No description provided for @ticketFlexCreateHeroSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the recipient\'s details to submit a Ticket Flex request for operator review.'**
+  String get ticketFlexCreateHeroSubtitle;
+
+  /// No description provided for @ticketFlexEligibilitySectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Eligibility & Policy'**
+  String get ticketFlexEligibilitySectionTitle;
+
+  /// No description provided for @ticketFlexEligibilityEligibleBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Eligible'**
+  String get ticketFlexEligibilityEligibleBadge;
+
+  /// No description provided for @ticketFlexEligibilityIneligibleBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Eligible'**
+  String get ticketFlexEligibilityIneligibleBadge;
+
+  /// No description provided for @ticketFlexCutoffDeadlineLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Operator Cutoff Deadline'**
+  String get ticketFlexCutoffDeadlineLabel;
+
+  /// No description provided for @ticketFlexDemoSplitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo Revenue Split (30 / 50 / 20)'**
+  String get ticketFlexDemoSplitTitle;
+
+  /// No description provided for @ticketFlexDemoSplitSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo calculation only from Original Ticket Price ({amount}). No real payout is processed.'**
+  String ticketFlexDemoSplitSubtitle(String amount);
+
+  /// No description provided for @ticketFlexSplitOperator.
+  ///
+  /// In en, this message translates to:
+  /// **'Bus Operator (30%)'**
+  String get ticketFlexSplitOperator;
+
+  /// No description provided for @ticketFlexSplitExchanger.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket Exchanger (50%)'**
+  String get ticketFlexSplitExchanger;
+
+  /// No description provided for @ticketFlexSplitPlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'JatraNova Platform (20%)'**
+  String get ticketFlexSplitPlatform;
+
+  /// No description provided for @ticketFlexReceiverFormTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipient Details'**
+  String get ticketFlexReceiverFormTitle;
+
+  /// No description provided for @ticketFlexReceiverNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Receiver Full Name'**
+  String get ticketFlexReceiverNameLabel;
+
+  /// No description provided for @ticketFlexReceiverNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter recipient\'s full name'**
+  String get ticketFlexReceiverNameHint;
+
+  /// No description provided for @ticketFlexReceiverMobileLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Receiver Registered Mobile'**
+  String get ticketFlexReceiverMobileLabel;
+
+  /// No description provided for @ticketFlexReceiverMobileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 017XXXXXXXX'**
+  String get ticketFlexReceiverMobileHint;
+
+  /// No description provided for @ticketFlexOptionalMessageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional Message'**
+  String get ticketFlexOptionalMessageLabel;
+
+  /// No description provided for @ticketFlexOptionalMessageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a short note for the recipient (max 250 characters)'**
+  String get ticketFlexOptionalMessageHint;
+
+  /// No description provided for @ticketFlexMessageLengthCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}/250'**
+  String ticketFlexMessageLengthCount(int count);
+
+  /// No description provided for @ticketFlexReceiverNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-step demo flow: the Demo Operator reviews first, then the recipient accepts or declines after switching accounts.'**
+  String get ticketFlexReceiverNotice;
+
+  /// No description provided for @ticketFlexDemoDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo only: Transfers, operator approval, and 30/50/20 splits are simulated in the local database.'**
+  String get ticketFlexDemoDisclaimer;
+
+  /// No description provided for @ticketFlexSubmitButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Ticket Flex Request'**
+  String get ticketFlexSubmitButton;
+
+  /// No description provided for @ticketFlexSubmitConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit Ticket Flex Request?'**
+  String get ticketFlexSubmitConfirmTitle;
+
+  /// No description provided for @ticketFlexSubmitConfirmDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a Ticket Flex request for ticket {ticketNumber} to {receiver}? Your current ticket remains active until the transfer is completed.'**
+  String ticketFlexSubmitConfirmDescription(
+    String ticketNumber,
+    String receiver,
+  );
+
+  /// No description provided for @ticketFlexCreateSuccessNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket Flex request sent for Demo Operator review.'**
+  String get ticketFlexCreateSuccessNotice;
+
+  /// No description provided for @ticketFlexReceiverNameRequiredError.
+  ///
+  /// In en, this message translates to:
+  /// **'Receiver full name is required.'**
+  String get ticketFlexReceiverNameRequiredError;
+
+  /// No description provided for @ticketFlexOptionalMessageMaxError.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional message cannot exceed 250 characters.'**
+  String get ticketFlexOptionalMessageMaxError;
+
+  /// No description provided for @ticketFlexInvalidArgsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket reference is missing or invalid.'**
+  String get ticketFlexInvalidArgsError;
+
+  /// No description provided for @ticketFlexCancelRequestCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel Request'**
+  String get ticketFlexCancelRequestCta;
+
+  /// No description provided for @ticketFlexCancelConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel Ticket Flex Request?'**
+  String get ticketFlexCancelConfirmTitle;
+
+  /// No description provided for @ticketFlexCancelConfirmDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel your pending or approved Ticket Flex request for ticket {ticketNumber}? Your ticket stays active for travel.'**
+  String ticketFlexCancelConfirmDescription(String ticketNumber);
+
+  /// No description provided for @ticketFlexCancelSuccessNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket Flex request cancelled.'**
+  String get ticketFlexCancelSuccessNotice;
+
+  /// No description provided for @ticketFlexRequestIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Request Ref'**
+  String get ticketFlexRequestIdLabel;
+
+  /// No description provided for @ticketFlexReceiverLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Receiver'**
+  String get ticketFlexReceiverLabel;
+
+  /// No description provided for @ticketFlexSenderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'From Sender'**
+  String get ticketFlexSenderLabel;
+
+  /// No description provided for @ticketFlexMessageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get ticketFlexMessageLabel;
+
+  /// No description provided for @ticketFlexRequestedAtLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested'**
+  String get ticketFlexRequestedAtLabel;
+
+  /// No description provided for @ticketFlexCompletedAtLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get ticketFlexCompletedAtLabel;
+
+  /// No description provided for @ticketFlexStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Operator Review'**
+  String get ticketFlexStatusPending;
+
+  /// No description provided for @ticketFlexStatusApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved — Ready for Receiver'**
+  String get ticketFlexStatusApproved;
+
+  /// No description provided for @ticketFlexStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected / Declined'**
+  String get ticketFlexStatusRejected;
+
+  /// No description provided for @ticketFlexStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get ticketFlexStatusCancelled;
+
+  /// No description provided for @ticketFlexStatusCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer Completed'**
+  String get ticketFlexStatusCompleted;
+
+  /// No description provided for @ticketFlexSenderCompletedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer completed locally. Under sender privacy rules, the recipient\'s replacement ticket and QR remain private to the receiver.'**
+  String get ticketFlexSenderCompletedNote;
+
+  /// No description provided for @ticketFlexIncomingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming Ticket Flex'**
+  String get ticketFlexIncomingTitle;
+
+  /// No description provided for @ticketFlexAcceptButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept Ticket'**
+  String get ticketFlexAcceptButton;
+
+  /// No description provided for @ticketFlexDeclineButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get ticketFlexDeclineButton;
+
+  /// No description provided for @ticketFlexAcceptConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept Ticket Flex?'**
+  String get ticketFlexAcceptConfirmTitle;
+
+  /// No description provided for @ticketFlexAcceptConfirmDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept this transfer from {sender} on {route}? A new replacement ticket and QR will be issued strictly for your account.'**
+  String ticketFlexAcceptConfirmDescription(String sender, String route);
+
+  /// No description provided for @ticketFlexDeclineConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline Ticket Flex?'**
+  String get ticketFlexDeclineConfirmTitle;
+
+  /// No description provided for @ticketFlexDeclineConfirmDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline this Ticket Flex transfer from {sender}? The sender\'s original ticket will remain active.'**
+  String ticketFlexDeclineConfirmDescription(String sender);
+
+  /// No description provided for @ticketFlexAcceptSuccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replacement Ticket Issued!'**
+  String get ticketFlexAcceptSuccessTitle;
+
+  /// No description provided for @ticketFlexAcceptSuccessSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ownership has been transferred to your account via Ticket Flex.'**
+  String get ticketFlexAcceptSuccessSubtitle;
+
+  /// No description provided for @ticketFlexReplacementTicketLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Replacement Ticket Number'**
+  String get ticketFlexReplacementTicketLabel;
+
+  /// No description provided for @ticketFlexRouteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Route'**
+  String get ticketFlexRouteLabel;
+
+  /// No description provided for @ticketFlexReplacementNonCancellableNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Replacement tickets issued through Ticket Flex cannot be cancelled under standard policy or transferred again.'**
+  String get ticketFlexReplacementNonCancellableNote;
+
+  /// No description provided for @ticketFlexViewNewTicketButton.
+  ///
+  /// In en, this message translates to:
+  /// **'View Replacement Ticket'**
+  String get ticketFlexViewNewTicketButton;
+
+  /// No description provided for @ticketFlexGoToMyTicketsButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to My Tickets'**
+  String get ticketFlexGoToMyTicketsButton;
+
+  /// No description provided for @ticketFlexDeclineSuccessNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming Ticket Flex request declined.'**
+  String get ticketFlexDeclineSuccessNotice;
+
+  /// No description provided for @ticketFlexAwaitingOperatorHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for Demo Operator review before acceptance is available.'**
+  String get ticketFlexAwaitingOperatorHint;
+
+  /// No description provided for @ticketFlexSignInSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to create or manage Ticket Flex requests.'**
+  String get ticketFlexSignInSubtitle;
+
+  /// No description provided for @ticketFlexIneligibleFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'This ticket is not eligible for Ticket Flex.'**
+  String get ticketFlexIneligibleFallback;
+
+  /// No description provided for @ticketFlexIneligibleConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting journey tickets cannot use Ticket Flex in this demo.'**
+  String get ticketFlexIneligibleConnecting;
+
+  /// No description provided for @ticketFlexIneligibleNotIssued.
+  ///
+  /// In en, this message translates to:
+  /// **'Only issued, untraveled tickets can use Ticket Flex.'**
+  String get ticketFlexIneligibleNotIssued;
+
+  /// No description provided for @ticketFlexIneligibleBookingStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking must be confirmed or active before starting Ticket Flex.'**
+  String get ticketFlexIneligibleBookingStatus;
+
+  /// No description provided for @ticketFlexIneligibleCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled tickets cannot use Ticket Flex.'**
+  String get ticketFlexIneligibleCancelled;
+
+  /// No description provided for @ticketFlexIneligibleTransferred.
+  ///
+  /// In en, this message translates to:
+  /// **'Tickets received via Ticket Flex cannot be transferred again.'**
+  String get ticketFlexIneligibleTransferred;
+
+  /// No description provided for @ticketFlexIneligibleActiveRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'An active Ticket Flex request already exists for this ticket.'**
+  String get ticketFlexIneligibleActiveRequest;
+
+  /// No description provided for @ticketFlexIneligibleOperatorDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'This bus operator does not permit Ticket Flex.'**
+  String get ticketFlexIneligibleOperatorDisabled;
+
+  /// No description provided for @ticketFlexIneligibleCutoffPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'The operator\'s Ticket Flex cutoff window before departure has passed.'**
+  String get ticketFlexIneligibleCutoffPassed;
+
+  /// No description provided for @ticketFlexIneligibleInvalidState.
+  ///
+  /// In en, this message translates to:
+  /// **'This ticket cannot enter Ticket Flex right now.'**
+  String get ticketFlexIneligibleInvalidState;
+
+  /// No description provided for @ticketFlexErrorReceiverNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No registered JatraNova passenger matched that mobile number.'**
+  String get ticketFlexErrorReceiverNotFound;
+
+  /// No description provided for @ticketFlexErrorSelfTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot transfer a ticket to your own account.'**
+  String get ticketFlexErrorSelfTransfer;
+
+  /// No description provided for @ticketFlexErrorConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This Ticket Flex request has already changed state. Refreshing latest status.'**
+  String get ticketFlexErrorConflict;
+
+  /// No description provided for @ticketFlexErrorCutoffPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'The operator cutoff deadline for this transfer has passed.'**
+  String get ticketFlexErrorCutoffPassed;
+
+  /// No description provided for @ticketFlexErrorValidation.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check the recipient name, mobile number, and message.'**
+  String get ticketFlexErrorValidation;
+
+  /// No description provided for @demoOperatorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo Operator (Ticket Flex)'**
+  String get demoOperatorTitle;
+
+  /// No description provided for @demoOperatorProfileSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulate operator approval or rejection for pending Ticket Flex requests'**
+  String get demoOperatorProfileSubtitle;
+
+  /// No description provided for @demoOperatorBannerNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated Demo Operator tool (same-device demo). Approving moves a pending request to receiver acceptance; rejecting returns the ticket cleanly.'**
+  String get demoOperatorBannerNotice;
+
+  /// No description provided for @demoOperatorEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Pending Reviews'**
+  String get demoOperatorEmptyTitle;
+
+  /// No description provided for @demoOperatorEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Ticket Flex requests waiting for Demo Operator review will appear here.'**
+  String get demoOperatorEmptySubtitle;
+
+  /// No description provided for @demoOperatorApproveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get demoOperatorApproveButton;
+
+  /// No description provided for @demoOperatorRejectButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get demoOperatorRejectButton;
+
+  /// No description provided for @demoOperatorApproveConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve Ticket Flex Request?'**
+  String get demoOperatorApproveConfirmTitle;
+
+  /// No description provided for @demoOperatorApproveConfirmDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve request for {route} (Seat {seat}) so the recipient can accept or decline it?'**
+  String demoOperatorApproveConfirmDescription(String route, String seat);
+
+  /// No description provided for @demoOperatorRejectConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject Ticket Flex Request?'**
+  String get demoOperatorRejectConfirmTitle;
+
+  /// No description provided for @demoOperatorRejectConfirmDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject this Ticket Flex request for {route} (Seat {seat})? The original ticket stays active.'**
+  String demoOperatorRejectConfirmDescription(String route, String seat);
+
+  /// No description provided for @demoOperatorApprovedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Request approved (Demo Operator). Switch to the receiver account to accept or decline.'**
+  String get demoOperatorApprovedNotice;
+
+  /// No description provided for @demoOperatorRejectedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Request rejected (Demo Operator). The original ticket remains active.'**
+  String get demoOperatorRejectedNotice;
+
+  /// No description provided for @demoOperatorSignInSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with any demo account to inspect and simulate pending Ticket Flex reviews.'**
+  String get demoOperatorSignInSubtitle;
+
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notificationsTitle;
+
+  /// No description provided for @notificationsProfileSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket Flex, cancellation, and demo booking alerts'**
+  String get notificationsProfileSubtitle;
+
+  /// No description provided for @notificationsMarkAllReadButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark All Read'**
+  String get notificationsMarkAllReadButton;
+
+  /// No description provided for @notificationsMarkReadTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as read'**
+  String get notificationsMarkReadTooltip;
+
+  /// No description provided for @notificationsUnreadCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} unread'**
+  String notificationsUnreadCountLabel(int count);
+
+  /// No description provided for @notificationsUnreadBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread'**
+  String get notificationsUnreadBadge;
+
+  /// No description provided for @notificationsReadBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get notificationsReadBadge;
+
+  /// No description provided for @notificationsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Notifications Yet'**
+  String get notificationsEmptyTitle;
+
+  /// No description provided for @notificationsEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Ticket Flex, cancellation, and booking updates will appear here.'**
+  String get notificationsEmptySubtitle;
+
+  /// No description provided for @notificationsSignInSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to view your account notifications.'**
+  String get notificationsSignInSubtitle;
+
+  /// No description provided for @notificationsCategoryBooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking'**
+  String get notificationsCategoryBooking;
+
+  /// No description provided for @notificationsCategoryPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get notificationsCategoryPayment;
+
+  /// No description provided for @notificationsCategoryReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get notificationsCategoryReminder;
+
+  /// No description provided for @notificationsCategoryDelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get notificationsCategoryDelay;
+
+  /// No description provided for @notificationsCategoryCancellation.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancellation'**
+  String get notificationsCategoryCancellation;
+
+  /// No description provided for @notificationsCategoryExchange.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket Flex'**
+  String get notificationsCategoryExchange;
+
+  /// No description provided for @notificationsDeepLinkMissingNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This notification target is missing or no longer accessible under your account.'**
+  String get notificationsDeepLinkMissingNotice;
+
+  /// No description provided for @notificationsMarkedAllReadNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'All notifications marked as read.'**
+  String get notificationsMarkedAllReadNotice;
+
+  /// No description provided for @ticketDetailsActiveFlexBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Active Ticket Flex request status: {status}. Cancel that request first if you want to cancel this ticket.'**
+  String ticketDetailsActiveFlexBanner(String status);
+
+  /// No description provided for @ticketDetailsViewFlexStatusButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Ticket Flex Request'**
+  String get ticketDetailsViewFlexStatusButton;
+
+  /// No description provided for @refreshActionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get refreshActionLabel;
 }
 
 class _AppLocalizationsDelegate

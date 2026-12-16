@@ -38,3 +38,10 @@ class GuestTicketLocaleRefreshed extends TicketsEvent {
 class GuestTicketLookupReset extends TicketsEvent {
   const GuestTicketLookupReset();
 }
+
+/// Internal reset emitted when the app [SessionBloc] crosses an
+/// authentication boundary so guest lookup state cannot linger across
+/// login/logout/account switches while the shell remains mounted.
+class GuestTicketSessionReset extends TicketsEvent {
+  const GuestTicketSessionReset();
+}

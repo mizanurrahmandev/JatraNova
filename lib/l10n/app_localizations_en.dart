@@ -299,7 +299,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connectingJourneyDesc => 'Same-operator hub transfer';
 
   @override
-  String get ticketHandover => 'Ticket\nExchange';
+  String get ticketHandover => 'Ticket\nFlex';
 
   @override
   String get ticketHandoverDesc => '50% back to exchanger';
@@ -354,7 +354,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connectingJourneyPlaceholderTitle => 'Connecting Journey';
 
   @override
-  String get handoverPlaceholderTitle => 'Ticket Exchange';
+  String get handoverPlaceholderTitle => 'Ticket Flex';
 
   @override
   String get searchTagline => 'Travel Smart\nwith JatraNova';
@@ -650,7 +650,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guestProfileSubtitle =>
-      'Log in to unlock personal details, saved passengers, ticket exchange, and notifications.';
+      'Log in to unlock personal details, saved passengers, Ticket Flex, and notifications.';
 
   @override
   String get appPreferencesTitle => 'App Preferences';
@@ -1150,20 +1150,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get ticketExchangePolicyTitle => 'Ticket Exchange Policy';
+  String get ticketExchangePolicyTitle => 'Ticket Flex Policy';
 
   @override
   String exchangeEligibleNotice(int minutes) {
-    return 'Eligible up to $minutes minutes before departure (direct tickets only). Split on Original Price: 30% Operator, 50% Exchanger, 20% JatraNova.';
+    return 'Eligible for Ticket Flex up to $minutes minutes before departure (direct tickets only). Split on Original Price: 30% Operator, 50% Exchanger, 20% JatraNova.';
   }
 
   @override
   String get exchangeNotSupportedNotice =>
-      'This operator does not allow Ticket Exchange.';
+      'This operator does not allow Ticket Flex.';
 
   @override
   String get connectingNonExchangeableNotice =>
-      'Connecting Journey tickets cannot be exchanged in this demo.';
+      'Connecting Journey tickets cannot use Ticket Flex in this demo.';
 
   @override
   String legLabel(int order) {
@@ -1714,4 +1714,956 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pdfAsciiFallbackNote =>
       'Note: Exported PDF uses English ASCII text where Bangla font embedding is unavailable.';
+
+  @override
+  String get myTicketsFilterUpcoming => 'Upcoming';
+
+  @override
+  String get myTicketsFilterCompleted => 'Completed';
+
+  @override
+  String get myTicketsFilterHistory => 'History';
+
+  @override
+  String get myTicketsViewTicketButton => 'View Ticket';
+
+  @override
+  String get myTicketsEmptyAllTitle => 'No Tickets Found';
+
+  @override
+  String get myTicketsEmptyAllSubtitle =>
+      'You haven\'t booked any tickets yet.';
+
+  @override
+  String get myTicketsEmptyUpcomingTitle => 'No Upcoming Tickets';
+
+  @override
+  String get myTicketsEmptyUpcomingSubtitle =>
+      'Your upcoming bus journeys will appear here.';
+
+  @override
+  String get myTicketsEmptyCompletedTitle => 'No Completed Tickets';
+
+  @override
+  String get myTicketsEmptyCompletedSubtitle =>
+      'Your completed bus journeys will appear here.';
+
+  @override
+  String get myTicketsEmptyHistoryTitle => 'No Ticket History';
+
+  @override
+  String get myTicketsEmptyHistorySubtitle =>
+      'Completed, cancelled, expired, or Ticket Flex tickets will appear here.';
+
+  @override
+  String get myTicketsRefreshTooltip => 'Refresh tickets';
+
+  @override
+  String get myTicketsRefreshButton => 'Refresh';
+
+  @override
+  String myTicketsSeatsValue(String seats) {
+    return 'Seats: $seats';
+  }
+
+  @override
+  String myTicketsTransferHubNote(String hub, int minutes) {
+    return 'Transfer at $hub ($minutes min)';
+  }
+
+  @override
+  String myTicketsTransferHubOnlyNote(String hub) {
+    return 'Transfer at $hub';
+  }
+
+  @override
+  String get myTicketsTicketFlexRevokedStatus => 'Revoked (Ticket Flex)';
+
+  @override
+  String get myTicketsActiveQrAvailableLabel => 'QR Ready';
+
+  @override
+  String get myTicketsNoActiveQrLabel => 'QR Inactive';
+
+  @override
+  String get myTicketsDemoDataNote => 'Demo tickets stored locally on device';
+
+  @override
+  String myTicketsFilterTabSemantic(String filter) {
+    return '$filter tickets filter';
+  }
+
+  @override
+  String get ticketDetailsTitle => 'Ticket Details';
+
+  @override
+  String get copyTicketNumberTooltip => 'Copy Ticket Number';
+
+  @override
+  String get ticketNumberCopiedNotice => 'Ticket number copied to clipboard';
+
+  @override
+  String get ticketDetailsOperatorCoachTitle => 'Bus & Operator';
+
+  @override
+  String get ticketDetailsPassengerInfoTitle => 'Passenger Information';
+
+  @override
+  String get ticketDetailsEmailLabel => 'Email';
+
+  @override
+  String get ticketDetailsBookingStatusLabel => 'Booking Status';
+
+  @override
+  String get ticketDetailsPaymentStatusLabel => 'Payment Status';
+
+  @override
+  String get ticketDetailsPaymentAttemptLabel => 'Demo Payment Attempt';
+
+  @override
+  String get ticketDetailsPaidAtLabel => 'Paid At';
+
+  @override
+  String get ticketDetailsBookedAtLabel => 'Booked At';
+
+  @override
+  String get ticketDetailsBookingTotalLabel => 'Booking Total';
+
+  @override
+  String get ticketDetailsRefundInfoTitle => 'Refund Summary';
+
+  @override
+  String ticketDetailsRefundAmountLabel(int percent) {
+    return 'Refund Amount ($percent%)';
+  }
+
+  @override
+  String get ticketDetailsRefundStatusLabel => 'Refund Status';
+
+  @override
+  String get ticketDetailsCancelledAtLabel => 'Cancelled At';
+
+  @override
+  String get ticketDetailsCancelReasonLabel => 'Reason';
+
+  @override
+  String get ticketDetailsTicketFlexStatusLabel => 'Ticket Flex';
+
+  @override
+  String get ticketDetailsFlexNone => 'Not requested';
+
+  @override
+  String get ticketDetailsFlexPending => 'Ticket Flex Pending';
+
+  @override
+  String get ticketDetailsFlexApproved => 'Ticket Flex Approved';
+
+  @override
+  String get ticketDetailsFlexRejected => 'Ticket Flex Rejected';
+
+  @override
+  String get ticketDetailsFlexCancelled => 'Ticket Flex Cancelled';
+
+  @override
+  String get ticketDetailsFlexDeclined => 'Ticket Flex Declined';
+
+  @override
+  String get ticketDetailsFlexCompleted => 'Ticket Flex Completed';
+
+  @override
+  String get ticketDetailsBookingStatusConfirmed => 'Confirmed';
+
+  @override
+  String get ticketDetailsBookingStatusPartiallyCancelled =>
+      'Partially Cancelled';
+
+  @override
+  String get ticketDetailsBookingStatusCancelled => 'Cancelled';
+
+  @override
+  String get ticketDetailsBookingStatusPendingPayment => 'Pending Payment';
+
+  @override
+  String get ticketDetailsBookingStatusPaymentFailed => 'Payment Failed';
+
+  @override
+  String get ticketDetailsBookingStatusPaymentCancelled => 'Payment Cancelled';
+
+  @override
+  String get ticketDetailsPaymentStatusPending => 'Pending';
+
+  @override
+  String get ticketDetailsPaymentStatusPaid => 'Paid (Demo)';
+
+  @override
+  String get ticketDetailsPaymentStatusPartiallyRefundedDemo =>
+      'Partially Refunded (Demo)';
+
+  @override
+  String get ticketDetailsPaymentStatusRefundedDemo => 'Refunded (Demo)';
+
+  @override
+  String get ticketDetailsAttemptStatusPending => 'Pending';
+
+  @override
+  String get ticketDetailsAttemptStatusSuccess => 'Success (Demo)';
+
+  @override
+  String get ticketDetailsAttemptStatusFailed => 'Failed';
+
+  @override
+  String get ticketDetailsAttemptStatusCancelled => 'Cancelled';
+
+  @override
+  String get ticketDetailsRefundStatusPendingDemo => 'Refund Pending (Demo)';
+
+  @override
+  String get ticketDetailsRefundStatusCompletedDemo =>
+      'Refund Completed (Demo)';
+
+  @override
+  String get ticketDetailsRefundStatusNone => 'No Refund Applicable';
+
+  @override
+  String get ticketDetailsRevokedNeutralTitle => 'Ticket No Longer Active';
+
+  @override
+  String get ticketDetailsRevokedNeutralMessage =>
+      'This ticket is no longer active under Ticket Flex. Private handover details and QR access are unavailable.';
+
+  @override
+  String get ticketDetailsSignInRequiredSubtitle =>
+      'Sign in to view your saved ticket details, or look up a guest ticket from My Tickets.';
+
+  @override
+  String ticketDetailsConnectingLegSeat(int order, String seat) {
+    return 'Leg $order: $seat';
+  }
+
+  @override
+  String ticketDetailsTransferSummary(String hub) {
+    return 'Transfer Hub: $hub';
+  }
+
+  @override
+  String get ticketDetailsViewDetailsButton => 'View Details';
+
+  @override
+  String get ticketDetailsQrUnavailableHint =>
+      'Boarding QR code is inactive for this ticket status.';
+
+  @override
+  String get ticketDetailsShareSemantic => 'Export and share ticket PDF';
+
+  @override
+  String get bookingHistoryTitle => 'Booking History';
+
+  @override
+  String get bookingHistoryFilterAll => 'All';
+
+  @override
+  String get bookingHistoryFilterTicketFlex => 'Ticket Flex';
+
+  @override
+  String bookingHistoryFilterSemantic(String filter) {
+    return '$filter booking history filter';
+  }
+
+  @override
+  String get bookingHistoryOtherStatus => 'Past Record';
+
+  @override
+  String get bookingHistoryNoEligibleTicketTitle =>
+      'Ticket Details Unavailable';
+
+  @override
+  String get bookingHistoryNoEligibleTicketMessage =>
+      'This booking does not have an issued ticket to view (for example, an incomplete demo payment attempt).';
+
+  @override
+  String get bookingHistoryEmptyAllTitle => 'No Bookings Yet';
+
+  @override
+  String get bookingHistoryEmptyAllSubtitle =>
+      'Your past and upcoming bus bookings will appear here.';
+
+  @override
+  String get bookingHistoryEmptyCancelledTitle => 'No Cancelled Bookings';
+
+  @override
+  String get bookingHistoryEmptyCancelledSubtitle =>
+      'Cancelled bookings and refund summaries will appear here.';
+
+  @override
+  String get bookingHistoryEmptyTicketFlexTitle => 'No Ticket Flex Activity';
+
+  @override
+  String get bookingHistoryEmptyTicketFlexSubtitle =>
+      'Bookings with Ticket Flex requests or transfers will appear here.';
+
+  @override
+  String get bookingHistorySignInSubtitle =>
+      'Sign in to view your authenticated booking history.';
+
+  @override
+  String get bookingHistoryDemoDataNote =>
+      'Demo booking history stored locally on device';
+
+  @override
+  String get bookingHistoryRefreshTooltip => 'Refresh booking history';
+
+  @override
+  String get bookingHistoryCloseButton => 'OK';
+
+  @override
+  String get ticketDetailsCancelTicketButton => 'Cancel Ticket';
+
+  @override
+  String get ticketDetailsViewRefundStatusButton => 'View Refund Status';
+
+  @override
+  String get cancelTicketTitle => 'Cancel Ticket';
+
+  @override
+  String get cancelTicketHeading => 'Are you sure to cancel this ticket?';
+
+  @override
+  String get cancelTicketSubtitle =>
+      'Refund eligibility is calculated from your Leg 1 departure cutoff using the operator\'s demo policy.';
+
+  @override
+  String get cancelTicketRefundAmountTitle => 'Estimated Demo Refund';
+
+  @override
+  String cancelTicketRefundPercentOfFare(int percent) {
+    return '$percent% of original ticket fare';
+  }
+
+  @override
+  String get cancelTicketZeroRefundTitle => '0% Refund Tier';
+
+  @override
+  String get cancelTicketZeroRefundNotice =>
+      'Departure is under 6 hours away. Cancelling now records no refund applicable (৳ 0) in demo data.';
+
+  @override
+  String get cancelTicketReasonLabel => 'Reason (Optional)';
+
+  @override
+  String cancelTicketReasonHint(int max) {
+    return 'Share why you are cancelling (up to $max characters)';
+  }
+
+  @override
+  String get cancelTicketConfirmButton => 'Confirm Cancel';
+
+  @override
+  String get cancelTicketGoBackButton => 'Go Back';
+
+  @override
+  String get cancelTicketConnectingNotice =>
+      'This is a connecting journey ticket. Cancelling will cancel both legs of this passenger\'s Master E-Ticket together while other passengers remain unaffected.';
+
+  @override
+  String get cancelTicketCutoffLabel => 'Leg 1 Departure Cutoff';
+
+  @override
+  String get cancelTicketOriginalFareLabel => 'Original Ticket Fare';
+
+  @override
+  String get cancelTicketDemoDisclaimer =>
+      'Demo only: Refund amounts and statuses are stored locally on this device. No real bank or payment gateway refund is processed.';
+
+  @override
+  String get cancelTicketDialogTitle => 'Cancel Ticket?';
+
+  @override
+  String get cancelTicketDialogMessage =>
+      'This permanently cancels this passenger ticket, revokes its boarding QR code, and cannot be undone.';
+
+  @override
+  String cancelTicketDialogRefundNote(String amount, int percent) {
+    return 'Demo refund to be recorded: $amount ($percent%)';
+  }
+
+  @override
+  String get cancelTicketDialogConfirmAction => 'Yes, Cancel Ticket';
+
+  @override
+  String get cancelTicketDialogKeepAction => 'No, Keep Ticket';
+
+  @override
+  String get cancelTicketSuccessNotice =>
+      'Ticket cancelled. Demo refund status has been recorded.';
+
+  @override
+  String get cancelTicketSignInSubtitle =>
+      'Sign in to cancel your authenticated tickets. Guest tickets are read-only in this demo.';
+
+  @override
+  String get cancelTicketIneligibleTitle => 'Cancellation Unavailable';
+
+  @override
+  String get cancelTicketErrorAlreadyCancelled =>
+      'This ticket has already been cancelled.';
+
+  @override
+  String get cancelTicketErrorActiveFlex =>
+      'Cancel the active Ticket Flex request for this ticket before cancelling.';
+
+  @override
+  String get cancelTicketErrorTransferredTicket =>
+      'Tickets received via Ticket Flex cannot be cancelled under standard cancellation.';
+
+  @override
+  String get cancelTicketErrorDeparturePassed =>
+      'This trip has already departed, so the ticket can no longer be cancelled.';
+
+  @override
+  String get cancelTicketErrorNotFound =>
+      'This ticket could not be found under your signed-in account.';
+
+  @override
+  String get cancelTicketErrorConflict =>
+      'This ticket\'s status changed. Refresh and check its latest status.';
+
+  @override
+  String get cancelTicketErrorGeneric =>
+      'Unable to cancel this ticket right now. Please try again.';
+
+  @override
+  String get cancelTicketPreviewLoadFailed =>
+      'Unable to load cancellation details right now. Please try again.';
+
+  @override
+  String cancelTicketReasonTooLongError(int max) {
+    return 'Cancellation reason must be $max characters or fewer.';
+  }
+
+  @override
+  String get refundStatusTitle => 'Refund Status';
+
+  @override
+  String get refundStatusPendingTitle => 'Demo Refund Pending';
+
+  @override
+  String get refundStatusPendingSubtitle =>
+      'Your cancellation is recorded locally. Use the demo action below to simulate refund completion.';
+
+  @override
+  String get refundStatusCompletedTitle => 'Demo Refund Completed!';
+
+  @override
+  String get refundStatusCompletedSubtitle =>
+      'This demo refund has been marked completed locally in the app database.';
+
+  @override
+  String get refundStatusNoRefundTitle => 'No Refund Applicable';
+
+  @override
+  String get refundStatusNoRefundSubtitle =>
+      'This ticket was cancelled within the 0% refund tier (under 6 hours before departure), so no demo refund applies.';
+
+  @override
+  String get refundStatusAmountLabel => 'Refund Amount';
+
+  @override
+  String get refundStatusCancelledDateLabel => 'Cancellation Date';
+
+  @override
+  String get refundStatusOriginalTicketPriceLabel => 'Original Ticket Price';
+
+  @override
+  String get refundStatusBookingNumberLabel => 'Booking Reference';
+
+  @override
+  String get refundStatusPaymentStatusLabel => 'Booking Payment Status';
+
+  @override
+  String get refundStatusDemoPendingBanner =>
+      'Demo status only: No real payment gateway or bank transfer is triggered automatically. You may simulate completion below.';
+
+  @override
+  String get refundStatusDemoCompletedBanner =>
+      'Demo complete: Recorded locally in this demo database. No real bank or mobile wallet credit occurs.';
+
+  @override
+  String get refundStatusNoRefundBanner =>
+      'Per policy (under 6 hours before Leg 1 departure), 0% refund applies. No simulated refund is available for this cancellation.';
+
+  @override
+  String get refundStatusSimulateButton => 'Simulate Demo Refund Completion';
+
+  @override
+  String get refundStatusSimulateDialogTitle => 'Simulate Demo Refund?';
+
+  @override
+  String refundStatusSimulateDialogMessage(String amount) {
+    return 'This marks the local demo refund of $amount as completed and updates the booking\'s demo payment status. No real money is moved.';
+  }
+
+  @override
+  String get refundStatusSimulateDialogConfirm => 'Complete Demo Refund';
+
+  @override
+  String get refundStatusBackToTicketsButton => 'Back to Ticket Details';
+
+  @override
+  String get refundStatusSimulateSuccessNotice =>
+      'Demo refund marked as completed locally.';
+
+  @override
+  String get refundStatusAlreadyCompletedError =>
+      'This demo refund has already been completed.';
+
+  @override
+  String get refundStatusNotFoundError =>
+      'No cancellation record found for this ticket under your account.';
+
+  @override
+  String get refundStatusSignInSubtitle =>
+      'Sign in to inspect your ticket refund status. Guest lookup does not support refund simulation.';
+
+  @override
+  String get refundStatusLoadFailed =>
+      'Unable to load refund status right now. Please try again.';
+
+  @override
+  String get refundStatusRefreshTooltip => 'Refresh refund status';
+
+  @override
+  String get ticketFlexTitle => 'Ticket Flex';
+
+  @override
+  String get ticketFlexOutgoingTab => 'Outgoing';
+
+  @override
+  String get ticketFlexIncomingTab => 'Incoming';
+
+  @override
+  String get ticketFlexHubProfileSubtitle =>
+      'Manage sent and incoming Ticket Flex transfers';
+
+  @override
+  String get ticketFlexIncomingProfileTitle => 'Incoming Ticket Flex Requests';
+
+  @override
+  String get ticketFlexIncomingProfileSubtitle =>
+      'Review and respond to tickets shared with you';
+
+  @override
+  String get ticketFlexOutgoingEmptyTitle => 'No Outgoing Ticket Flex Requests';
+
+  @override
+  String get ticketFlexOutgoingEmptySubtitle =>
+      'Eligible direct tickets you share via Ticket Flex will appear here.';
+
+  @override
+  String get ticketFlexIncomingEmptyTitle => 'No Incoming Ticket Flex Requests';
+
+  @override
+  String get ticketFlexIncomingEmptySubtitle =>
+      'Ticket Flex transfers shared with your registered mobile will appear here.';
+
+  @override
+  String get ticketFlexStartCta => 'Start Ticket Flex';
+
+  @override
+  String get ticketFlexCreateTitle => 'Ticket Flex Request';
+
+  @override
+  String get ticketFlexCreateHeroTitle => 'Share Your Direct Ticket';
+
+  @override
+  String get ticketFlexCreateHeroSubtitle =>
+      'Enter the recipient\'s details to submit a Ticket Flex request for operator review.';
+
+  @override
+  String get ticketFlexEligibilitySectionTitle => 'Eligibility & Policy';
+
+  @override
+  String get ticketFlexEligibilityEligibleBadge => 'Eligible';
+
+  @override
+  String get ticketFlexEligibilityIneligibleBadge => 'Not Eligible';
+
+  @override
+  String get ticketFlexCutoffDeadlineLabel => 'Operator Cutoff Deadline';
+
+  @override
+  String get ticketFlexDemoSplitTitle => 'Demo Revenue Split (30 / 50 / 20)';
+
+  @override
+  String ticketFlexDemoSplitSubtitle(String amount) {
+    return 'Demo calculation only from Original Ticket Price ($amount). No real payout is processed.';
+  }
+
+  @override
+  String get ticketFlexSplitOperator => 'Bus Operator (30%)';
+
+  @override
+  String get ticketFlexSplitExchanger => 'Ticket Exchanger (50%)';
+
+  @override
+  String get ticketFlexSplitPlatform => 'JatraNova Platform (20%)';
+
+  @override
+  String get ticketFlexReceiverFormTitle => 'Recipient Details';
+
+  @override
+  String get ticketFlexReceiverNameLabel => 'Receiver Full Name';
+
+  @override
+  String get ticketFlexReceiverNameHint => 'Enter recipient\'s full name';
+
+  @override
+  String get ticketFlexReceiverMobileLabel => 'Receiver Registered Mobile';
+
+  @override
+  String get ticketFlexReceiverMobileHint => 'e.g. 017XXXXXXXX';
+
+  @override
+  String get ticketFlexOptionalMessageLabel => 'Optional Message';
+
+  @override
+  String get ticketFlexOptionalMessageHint =>
+      'Add a short note for the recipient (max 250 characters)';
+
+  @override
+  String ticketFlexMessageLengthCount(int count) {
+    return '$count/250';
+  }
+
+  @override
+  String get ticketFlexReceiverNotice =>
+      'Two-step demo flow: the Demo Operator reviews first, then the recipient accepts or declines after switching accounts.';
+
+  @override
+  String get ticketFlexDemoDisclaimer =>
+      'Demo only: Transfers, operator approval, and 30/50/20 splits are simulated in the local database.';
+
+  @override
+  String get ticketFlexSubmitButton => 'Send Ticket Flex Request';
+
+  @override
+  String get ticketFlexSubmitConfirmTitle => 'Submit Ticket Flex Request?';
+
+  @override
+  String ticketFlexSubmitConfirmDescription(
+    String ticketNumber,
+    String receiver,
+  ) {
+    return 'Send a Ticket Flex request for ticket $ticketNumber to $receiver? Your current ticket remains active until the transfer is completed.';
+  }
+
+  @override
+  String get ticketFlexCreateSuccessNotice =>
+      'Ticket Flex request sent for Demo Operator review.';
+
+  @override
+  String get ticketFlexReceiverNameRequiredError =>
+      'Receiver full name is required.';
+
+  @override
+  String get ticketFlexOptionalMessageMaxError =>
+      'Optional message cannot exceed 250 characters.';
+
+  @override
+  String get ticketFlexInvalidArgsError =>
+      'Ticket reference is missing or invalid.';
+
+  @override
+  String get ticketFlexCancelRequestCta => 'Cancel Request';
+
+  @override
+  String get ticketFlexCancelConfirmTitle => 'Cancel Ticket Flex Request?';
+
+  @override
+  String ticketFlexCancelConfirmDescription(String ticketNumber) {
+    return 'Cancel your pending or approved Ticket Flex request for ticket $ticketNumber? Your ticket stays active for travel.';
+  }
+
+  @override
+  String get ticketFlexCancelSuccessNotice => 'Ticket Flex request cancelled.';
+
+  @override
+  String get ticketFlexRequestIdLabel => 'Request Ref';
+
+  @override
+  String get ticketFlexReceiverLabel => 'Receiver';
+
+  @override
+  String get ticketFlexSenderLabel => 'From Sender';
+
+  @override
+  String get ticketFlexMessageLabel => 'Message';
+
+  @override
+  String get ticketFlexRequestedAtLabel => 'Requested';
+
+  @override
+  String get ticketFlexCompletedAtLabel => 'Completed';
+
+  @override
+  String get ticketFlexStatusPending => 'Pending Operator Review';
+
+  @override
+  String get ticketFlexStatusApproved => 'Approved — Ready for Receiver';
+
+  @override
+  String get ticketFlexStatusRejected => 'Rejected / Declined';
+
+  @override
+  String get ticketFlexStatusCancelled => 'Cancelled';
+
+  @override
+  String get ticketFlexStatusCompleted => 'Transfer Completed';
+
+  @override
+  String get ticketFlexSenderCompletedNote =>
+      'Transfer completed locally. Under sender privacy rules, the recipient\'s replacement ticket and QR remain private to the receiver.';
+
+  @override
+  String get ticketFlexIncomingTitle => 'Incoming Ticket Flex';
+
+  @override
+  String get ticketFlexAcceptButton => 'Accept Ticket';
+
+  @override
+  String get ticketFlexDeclineButton => 'Decline';
+
+  @override
+  String get ticketFlexAcceptConfirmTitle => 'Accept Ticket Flex?';
+
+  @override
+  String ticketFlexAcceptConfirmDescription(String sender, String route) {
+    return 'Accept this transfer from $sender on $route? A new replacement ticket and QR will be issued strictly for your account.';
+  }
+
+  @override
+  String get ticketFlexDeclineConfirmTitle => 'Decline Ticket Flex?';
+
+  @override
+  String ticketFlexDeclineConfirmDescription(String sender) {
+    return 'Decline this Ticket Flex transfer from $sender? The sender\'s original ticket will remain active.';
+  }
+
+  @override
+  String get ticketFlexAcceptSuccessTitle => 'Replacement Ticket Issued!';
+
+  @override
+  String get ticketFlexAcceptSuccessSubtitle =>
+      'Ownership has been transferred to your account via Ticket Flex.';
+
+  @override
+  String get ticketFlexReplacementTicketLabel => 'Replacement Ticket Number';
+
+  @override
+  String get ticketFlexRouteLabel => 'Route';
+
+  @override
+  String get ticketFlexReplacementNonCancellableNote =>
+      'Replacement tickets issued through Ticket Flex cannot be cancelled under standard policy or transferred again.';
+
+  @override
+  String get ticketFlexViewNewTicketButton => 'View Replacement Ticket';
+
+  @override
+  String get ticketFlexGoToMyTicketsButton => 'Go to My Tickets';
+
+  @override
+  String get ticketFlexDeclineSuccessNotice =>
+      'Incoming Ticket Flex request declined.';
+
+  @override
+  String get ticketFlexAwaitingOperatorHint =>
+      'Waiting for Demo Operator review before acceptance is available.';
+
+  @override
+  String get ticketFlexSignInSubtitle =>
+      'Sign in to create or manage Ticket Flex requests.';
+
+  @override
+  String get ticketFlexIneligibleFallback =>
+      'This ticket is not eligible for Ticket Flex.';
+
+  @override
+  String get ticketFlexIneligibleConnecting =>
+      'Connecting journey tickets cannot use Ticket Flex in this demo.';
+
+  @override
+  String get ticketFlexIneligibleNotIssued =>
+      'Only issued, untraveled tickets can use Ticket Flex.';
+
+  @override
+  String get ticketFlexIneligibleBookingStatus =>
+      'Booking must be confirmed or active before starting Ticket Flex.';
+
+  @override
+  String get ticketFlexIneligibleCancelled =>
+      'Cancelled tickets cannot use Ticket Flex.';
+
+  @override
+  String get ticketFlexIneligibleTransferred =>
+      'Tickets received via Ticket Flex cannot be transferred again.';
+
+  @override
+  String get ticketFlexIneligibleActiveRequest =>
+      'An active Ticket Flex request already exists for this ticket.';
+
+  @override
+  String get ticketFlexIneligibleOperatorDisabled =>
+      'This bus operator does not permit Ticket Flex.';
+
+  @override
+  String get ticketFlexIneligibleCutoffPassed =>
+      'The operator\'s Ticket Flex cutoff window before departure has passed.';
+
+  @override
+  String get ticketFlexIneligibleInvalidState =>
+      'This ticket cannot enter Ticket Flex right now.';
+
+  @override
+  String get ticketFlexErrorReceiverNotFound =>
+      'No registered JatraNova passenger matched that mobile number.';
+
+  @override
+  String get ticketFlexErrorSelfTransfer =>
+      'You cannot transfer a ticket to your own account.';
+
+  @override
+  String get ticketFlexErrorConflict =>
+      'This Ticket Flex request has already changed state. Refreshing latest status.';
+
+  @override
+  String get ticketFlexErrorCutoffPassed =>
+      'The operator cutoff deadline for this transfer has passed.';
+
+  @override
+  String get ticketFlexErrorValidation =>
+      'Please check the recipient name, mobile number, and message.';
+
+  @override
+  String get demoOperatorTitle => 'Demo Operator (Ticket Flex)';
+
+  @override
+  String get demoOperatorProfileSubtitle =>
+      'Simulate operator approval or rejection for pending Ticket Flex requests';
+
+  @override
+  String get demoOperatorBannerNotice =>
+      'Simulated Demo Operator tool (same-device demo). Approving moves a pending request to receiver acceptance; rejecting returns the ticket cleanly.';
+
+  @override
+  String get demoOperatorEmptyTitle => 'No Pending Reviews';
+
+  @override
+  String get demoOperatorEmptySubtitle =>
+      'Pending Ticket Flex requests waiting for Demo Operator review will appear here.';
+
+  @override
+  String get demoOperatorApproveButton => 'Approve';
+
+  @override
+  String get demoOperatorRejectButton => 'Reject';
+
+  @override
+  String get demoOperatorApproveConfirmTitle => 'Approve Ticket Flex Request?';
+
+  @override
+  String demoOperatorApproveConfirmDescription(String route, String seat) {
+    return 'Approve request for $route (Seat $seat) so the recipient can accept or decline it?';
+  }
+
+  @override
+  String get demoOperatorRejectConfirmTitle => 'Reject Ticket Flex Request?';
+
+  @override
+  String demoOperatorRejectConfirmDescription(String route, String seat) {
+    return 'Reject this Ticket Flex request for $route (Seat $seat)? The original ticket stays active.';
+  }
+
+  @override
+  String get demoOperatorApprovedNotice =>
+      'Request approved (Demo Operator). Switch to the receiver account to accept or decline.';
+
+  @override
+  String get demoOperatorRejectedNotice =>
+      'Request rejected (Demo Operator). The original ticket remains active.';
+
+  @override
+  String get demoOperatorSignInSubtitle =>
+      'Sign in with any demo account to inspect and simulate pending Ticket Flex reviews.';
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get notificationsProfileSubtitle =>
+      'Ticket Flex, cancellation, and demo booking alerts';
+
+  @override
+  String get notificationsMarkAllReadButton => 'Mark All Read';
+
+  @override
+  String get notificationsMarkReadTooltip => 'Mark as read';
+
+  @override
+  String notificationsUnreadCountLabel(int count) {
+    return '$count unread';
+  }
+
+  @override
+  String get notificationsUnreadBadge => 'Unread';
+
+  @override
+  String get notificationsReadBadge => 'Read';
+
+  @override
+  String get notificationsEmptyTitle => 'No Notifications Yet';
+
+  @override
+  String get notificationsEmptySubtitle =>
+      'Your Ticket Flex, cancellation, and booking updates will appear here.';
+
+  @override
+  String get notificationsSignInSubtitle =>
+      'Sign in to view your account notifications.';
+
+  @override
+  String get notificationsCategoryBooking => 'Booking';
+
+  @override
+  String get notificationsCategoryPayment => 'Payment';
+
+  @override
+  String get notificationsCategoryReminder => 'Reminder';
+
+  @override
+  String get notificationsCategoryDelay => 'Schedule';
+
+  @override
+  String get notificationsCategoryCancellation => 'Cancellation';
+
+  @override
+  String get notificationsCategoryExchange => 'Ticket Flex';
+
+  @override
+  String get notificationsDeepLinkMissingNotice =>
+      'This notification target is missing or no longer accessible under your account.';
+
+  @override
+  String get notificationsMarkedAllReadNotice =>
+      'All notifications marked as read.';
+
+  @override
+  String ticketDetailsActiveFlexBanner(String status) {
+    return 'Active Ticket Flex request status: $status. Cancel that request first if you want to cancel this ticket.';
+  }
+
+  @override
+  String get ticketDetailsViewFlexStatusButton => 'Manage Ticket Flex Request';
+
+  @override
+  String get refreshActionLabel => 'Refresh';
 }

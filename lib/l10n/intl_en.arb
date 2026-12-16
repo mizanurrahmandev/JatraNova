@@ -118,7 +118,7 @@
   },
   "connectingJourney": "Connecting\nJourney",
   "connectingJourneyDesc": "Same-operator hub transfer",
-  "ticketHandover": "Ticket\nExchange",
+  "ticketHandover": "Ticket\nFlex",
   "ticketHandoverDesc": "50% back to exchanger",
   "navHome": "Home",
   "navSearch": "Search",
@@ -136,7 +136,7 @@
   "myTicketsPlaceholderTitle": "My Tickets",
   "profilePlaceholderTitle": "Profile",
   "connectingJourneyPlaceholderTitle": "Connecting Journey",
-  "handoverPlaceholderTitle": "Ticket Exchange",
+  "handoverPlaceholderTitle": "Ticket Flex",
   "searchTagline": "Travel Smart\nwith JatraNova",
   "invalidPassengersError": "Select at least 1 adult, up to 4 seats, and infants cannot exceed adults.",
   "searchSubScreenPendingNotice": "This step will be added in the next screen.",
@@ -281,7 +281,7 @@
   "registrationSuccessMessage": "Account created successfully.",
   "logout": "Logout",
   "guestUserLabel": "Guest User",
-  "guestProfileSubtitle": "Log in to unlock personal details, saved passengers, ticket exchange, and notifications.",
+  "guestProfileSubtitle": "Log in to unlock personal details, saved passengers, Ticket Flex, and notifications.",
   "appPreferencesTitle": "App Preferences",
   "appearanceTitle": "Appearance",
   "themeLight": "Light",
@@ -481,8 +481,8 @@
       }
     }
   },
-  "ticketExchangePolicyTitle": "Ticket Exchange Policy",
-  "exchangeEligibleNotice": "Eligible up to {minutes} minutes before departure (direct tickets only). Split on Original Price: 30% Operator, 50% Exchanger, 20% JatraNova.",
+  "ticketExchangePolicyTitle": "Ticket Flex Policy",
+  "exchangeEligibleNotice": "Eligible for Ticket Flex up to {minutes} minutes before departure (direct tickets only). Split on Original Price: 30% Operator, 50% Exchanger, 20% JatraNova.",
   "@exchangeEligibleNotice": {
     "placeholders": {
       "minutes": {
@@ -490,8 +490,8 @@
       }
     }
   },
-  "exchangeNotSupportedNotice": "This operator does not allow Ticket Exchange.",
-  "connectingNonExchangeableNotice": "Connecting Journey tickets cannot be exchanged in this demo.",
+  "exchangeNotSupportedNotice": "This operator does not allow Ticket Flex.",
+  "connectingNonExchangeableNotice": "Connecting Journey tickets cannot use Ticket Flex in this demo.",
   "legLabel": "Leg {order}",
   "@legLabel": {
     "placeholders": {
@@ -766,5 +766,459 @@
   "copyBookingIdTooltip": "Copy Booking ID",
   "demoTicketNotice": "Demo E-Ticket (Local Offline Data)",
   "eTicketPerPassengerNote": "1 Master E-Ticket per seat-occupying passenger",
-  "pdfAsciiFallbackNote": "Note: Exported PDF uses English ASCII text where Bangla font embedding is unavailable."
+  "pdfAsciiFallbackNote": "Note: Exported PDF uses English ASCII text where Bangla font embedding is unavailable.",
+  "myTicketsFilterUpcoming": "Upcoming",
+  "myTicketsFilterCompleted": "Completed",
+  "myTicketsFilterHistory": "History",
+  "myTicketsViewTicketButton": "View Ticket",
+  "myTicketsEmptyAllTitle": "No Tickets Found",
+  "myTicketsEmptyAllSubtitle": "You haven't booked any tickets yet.",
+  "myTicketsEmptyUpcomingTitle": "No Upcoming Tickets",
+  "myTicketsEmptyUpcomingSubtitle": "Your upcoming bus journeys will appear here.",
+  "myTicketsEmptyCompletedTitle": "No Completed Tickets",
+  "myTicketsEmptyCompletedSubtitle": "Your completed bus journeys will appear here.",
+  "myTicketsEmptyHistoryTitle": "No Ticket History",
+  "myTicketsEmptyHistorySubtitle": "Completed, cancelled, expired, or Ticket Flex tickets will appear here.",
+  "myTicketsRefreshTooltip": "Refresh tickets",
+  "myTicketsRefreshButton": "Refresh",
+  "myTicketsSeatsValue": "Seats: {seats}",
+  "@myTicketsSeatsValue": {
+    "placeholders": {
+      "seats": {
+        "type": "String"
+      }
+    }
+  },
+  "myTicketsTransferHubNote": "Transfer at {hub} ({minutes} min)",
+  "@myTicketsTransferHubNote": {
+    "placeholders": {
+      "hub": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "myTicketsTransferHubOnlyNote": "Transfer at {hub}",
+  "@myTicketsTransferHubOnlyNote": {
+    "placeholders": {
+      "hub": {
+        "type": "String"
+      }
+    }
+  },
+  "myTicketsTicketFlexRevokedStatus": "Revoked (Ticket Flex)",
+  "myTicketsActiveQrAvailableLabel": "QR Ready",
+  "myTicketsNoActiveQrLabel": "QR Inactive",
+  "myTicketsDemoDataNote": "Demo tickets stored locally on device",
+  "myTicketsFilterTabSemantic": "{filter} tickets filter",
+  "@myTicketsFilterTabSemantic": {
+    "placeholders": {
+      "filter": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketDetailsTitle": "Ticket Details",
+  "copyTicketNumberTooltip": "Copy Ticket Number",
+  "ticketNumberCopiedNotice": "Ticket number copied to clipboard",
+  "ticketDetailsOperatorCoachTitle": "Bus & Operator",
+  "ticketDetailsPassengerInfoTitle": "Passenger Information",
+  "ticketDetailsEmailLabel": "Email",
+  "ticketDetailsBookingStatusLabel": "Booking Status",
+  "ticketDetailsPaymentStatusLabel": "Payment Status",
+  "ticketDetailsPaymentAttemptLabel": "Demo Payment Attempt",
+  "ticketDetailsPaidAtLabel": "Paid At",
+  "ticketDetailsBookedAtLabel": "Booked At",
+  "ticketDetailsBookingTotalLabel": "Booking Total",
+  "ticketDetailsRefundInfoTitle": "Refund Summary",
+  "ticketDetailsRefundAmountLabel": "Refund Amount ({percent}%)",
+  "@ticketDetailsRefundAmountLabel": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "ticketDetailsRefundStatusLabel": "Refund Status",
+  "ticketDetailsCancelledAtLabel": "Cancelled At",
+  "ticketDetailsCancelReasonLabel": "Reason",
+  "ticketDetailsTicketFlexStatusLabel": "Ticket Flex",
+  "ticketDetailsFlexNone": "Not requested",
+  "ticketDetailsFlexPending": "Ticket Flex Pending",
+  "ticketDetailsFlexApproved": "Ticket Flex Approved",
+  "ticketDetailsFlexRejected": "Ticket Flex Rejected",
+  "ticketDetailsFlexCancelled": "Ticket Flex Cancelled",
+  "ticketDetailsFlexDeclined": "Ticket Flex Declined",
+  "ticketDetailsFlexCompleted": "Ticket Flex Completed",
+  "ticketDetailsBookingStatusConfirmed": "Confirmed",
+  "ticketDetailsBookingStatusPartiallyCancelled": "Partially Cancelled",
+  "ticketDetailsBookingStatusCancelled": "Cancelled",
+  "ticketDetailsBookingStatusPendingPayment": "Pending Payment",
+  "ticketDetailsBookingStatusPaymentFailed": "Payment Failed",
+  "ticketDetailsBookingStatusPaymentCancelled": "Payment Cancelled",
+  "ticketDetailsPaymentStatusPending": "Pending",
+  "ticketDetailsPaymentStatusPaid": "Paid (Demo)",
+  "ticketDetailsPaymentStatusPartiallyRefundedDemo": "Partially Refunded (Demo)",
+  "ticketDetailsPaymentStatusRefundedDemo": "Refunded (Demo)",
+  "ticketDetailsAttemptStatusPending": "Pending",
+  "ticketDetailsAttemptStatusSuccess": "Success (Demo)",
+  "ticketDetailsAttemptStatusFailed": "Failed",
+  "ticketDetailsAttemptStatusCancelled": "Cancelled",
+  "ticketDetailsRefundStatusPendingDemo": "Refund Pending (Demo)",
+  "ticketDetailsRefundStatusCompletedDemo": "Refund Completed (Demo)",
+  "ticketDetailsRefundStatusNone": "No Refund Applicable",
+  "ticketDetailsRevokedNeutralTitle": "Ticket No Longer Active",
+  "ticketDetailsRevokedNeutralMessage": "This ticket is no longer active under Ticket Flex. Private handover details and QR access are unavailable.",
+  "ticketDetailsSignInRequiredSubtitle": "Sign in to view your saved ticket details, or look up a guest ticket from My Tickets.",
+  "ticketDetailsConnectingLegSeat": "Leg {order}: {seat}",
+  "@ticketDetailsConnectingLegSeat": {
+    "placeholders": {
+      "order": {
+        "type": "int"
+      },
+      "seat": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketDetailsTransferSummary": "Transfer Hub: {hub}",
+  "@ticketDetailsTransferSummary": {
+    "placeholders": {
+      "hub": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketDetailsViewDetailsButton": "View Details",
+  "ticketDetailsQrUnavailableHint": "Boarding QR code is inactive for this ticket status.",
+  "ticketDetailsShareSemantic": "Export and share ticket PDF",
+  "bookingHistoryTitle": "Booking History",
+  "bookingHistoryFilterAll": "All",
+  "bookingHistoryFilterTicketFlex": "Ticket Flex",
+  "bookingHistoryFilterSemantic": "{filter} booking history filter",
+  "@bookingHistoryFilterSemantic": {
+    "placeholders": {
+      "filter": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingHistoryOtherStatus": "Past Record",
+  "bookingHistoryNoEligibleTicketTitle": "Ticket Details Unavailable",
+  "bookingHistoryNoEligibleTicketMessage": "This booking does not have an issued ticket to view (for example, an incomplete demo payment attempt).",
+  "bookingHistoryEmptyAllTitle": "No Bookings Yet",
+  "bookingHistoryEmptyAllSubtitle": "Your past and upcoming bus bookings will appear here.",
+  "bookingHistoryEmptyCancelledTitle": "No Cancelled Bookings",
+  "bookingHistoryEmptyCancelledSubtitle": "Cancelled bookings and refund summaries will appear here.",
+  "bookingHistoryEmptyTicketFlexTitle": "No Ticket Flex Activity",
+  "bookingHistoryEmptyTicketFlexSubtitle": "Bookings with Ticket Flex requests or transfers will appear here.",
+  "bookingHistorySignInSubtitle": "Sign in to view your authenticated booking history.",
+  "bookingHistoryDemoDataNote": "Demo booking history stored locally on device",
+  "bookingHistoryRefreshTooltip": "Refresh booking history",
+  "bookingHistoryCloseButton": "OK",
+  "ticketDetailsCancelTicketButton": "Cancel Ticket",
+  "ticketDetailsViewRefundStatusButton": "View Refund Status",
+  "cancelTicketTitle": "Cancel Ticket",
+  "cancelTicketHeading": "Are you sure to cancel this ticket?",
+  "cancelTicketSubtitle": "Refund eligibility is calculated from your Leg 1 departure cutoff using the operator's demo policy.",
+  "cancelTicketRefundAmountTitle": "Estimated Demo Refund",
+  "cancelTicketRefundPercentOfFare": "{percent}% of original ticket fare",
+  "@cancelTicketRefundPercentOfFare": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "cancelTicketZeroRefundTitle": "0% Refund Tier",
+  "cancelTicketZeroRefundNotice": "Departure is under 6 hours away. Cancelling now records no refund applicable (৳ 0) in demo data.",
+  "cancelTicketReasonLabel": "Reason (Optional)",
+  "cancelTicketReasonHint": "Share why you are cancelling (up to {max} characters)",
+  "@cancelTicketReasonHint": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "cancelTicketConfirmButton": "Confirm Cancel",
+  "cancelTicketGoBackButton": "Go Back",
+  "cancelTicketConnectingNotice": "This is a connecting journey ticket. Cancelling will cancel both legs of this passenger's Master E-Ticket together while other passengers remain unaffected.",
+  "cancelTicketCutoffLabel": "Leg 1 Departure Cutoff",
+  "cancelTicketOriginalFareLabel": "Original Ticket Fare",
+  "cancelTicketDemoDisclaimer": "Demo only: Refund amounts and statuses are stored locally on this device. No real bank or payment gateway refund is processed.",
+  "cancelTicketDialogTitle": "Cancel Ticket?",
+  "cancelTicketDialogMessage": "This permanently cancels this passenger ticket, revokes its boarding QR code, and cannot be undone.",
+  "cancelTicketDialogRefundNote": "Demo refund to be recorded: {amount} ({percent}%)",
+  "@cancelTicketDialogRefundNote": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "cancelTicketDialogConfirmAction": "Yes, Cancel Ticket",
+  "cancelTicketDialogKeepAction": "No, Keep Ticket",
+  "cancelTicketSuccessNotice": "Ticket cancelled. Demo refund status has been recorded.",
+  "cancelTicketSignInSubtitle": "Sign in to cancel your authenticated tickets. Guest tickets are read-only in this demo.",
+  "cancelTicketIneligibleTitle": "Cancellation Unavailable",
+  "cancelTicketErrorAlreadyCancelled": "This ticket has already been cancelled.",
+  "cancelTicketErrorActiveFlex": "Cancel the active Ticket Flex request for this ticket before cancelling.",
+  "cancelTicketErrorTransferredTicket": "Tickets received via Ticket Flex cannot be cancelled under standard cancellation.",
+  "cancelTicketErrorDeparturePassed": "This trip has already departed, so the ticket can no longer be cancelled.",
+  "cancelTicketErrorNotFound": "This ticket could not be found under your signed-in account.",
+  "cancelTicketErrorConflict": "This ticket's status changed. Refresh and check its latest status.",
+  "cancelTicketErrorGeneric": "Unable to cancel this ticket right now. Please try again.",
+  "cancelTicketPreviewLoadFailed": "Unable to load cancellation details right now. Please try again.",
+  "cancelTicketReasonTooLongError": "Cancellation reason must be {max} characters or fewer.",
+  "@cancelTicketReasonTooLongError": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "refundStatusTitle": "Refund Status",
+  "refundStatusPendingTitle": "Demo Refund Pending",
+  "refundStatusPendingSubtitle": "Your cancellation is recorded locally. Use the demo action below to simulate refund completion.",
+  "refundStatusCompletedTitle": "Demo Refund Completed!",
+  "refundStatusCompletedSubtitle": "This demo refund has been marked completed locally in the app database.",
+  "refundStatusNoRefundTitle": "No Refund Applicable",
+  "refundStatusNoRefundSubtitle": "This ticket was cancelled within the 0% refund tier (under 6 hours before departure), so no demo refund applies.",
+  "refundStatusAmountLabel": "Refund Amount",
+  "refundStatusCancelledDateLabel": "Cancellation Date",
+  "refundStatusOriginalTicketPriceLabel": "Original Ticket Price",
+  "refundStatusBookingNumberLabel": "Booking Reference",
+  "refundStatusPaymentStatusLabel": "Booking Payment Status",
+  "refundStatusDemoPendingBanner": "Demo status only: No real payment gateway or bank transfer is triggered automatically. You may simulate completion below.",
+  "refundStatusDemoCompletedBanner": "Demo complete: Recorded locally in this demo database. No real bank or mobile wallet credit occurs.",
+  "refundStatusNoRefundBanner": "Per policy (under 6 hours before Leg 1 departure), 0% refund applies. No simulated refund is available for this cancellation.",
+  "refundStatusSimulateButton": "Simulate Demo Refund Completion",
+  "refundStatusSimulateDialogTitle": "Simulate Demo Refund?",
+  "refundStatusSimulateDialogMessage": "This marks the local demo refund of {amount} as completed and updates the booking's demo payment status. No real money is moved.",
+  "@refundStatusSimulateDialogMessage": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "refundStatusSimulateDialogConfirm": "Complete Demo Refund",
+  "refundStatusBackToTicketsButton": "Back to Ticket Details",
+  "refundStatusSimulateSuccessNotice": "Demo refund marked as completed locally.",
+  "refundStatusAlreadyCompletedError": "This demo refund has already been completed.",
+  "refundStatusNotFoundError": "No cancellation record found for this ticket under your account.",
+  "refundStatusSignInSubtitle": "Sign in to inspect your ticket refund status. Guest lookup does not support refund simulation.",
+  "refundStatusLoadFailed": "Unable to load refund status right now. Please try again.",
+  "refundStatusRefreshTooltip": "Refresh refund status",
+  "ticketFlexTitle": "Ticket Flex",
+  "ticketFlexOutgoingTab": "Outgoing",
+  "ticketFlexIncomingTab": "Incoming",
+  "ticketFlexHubProfileSubtitle": "Manage sent and incoming Ticket Flex transfers",
+  "ticketFlexIncomingProfileTitle": "Incoming Ticket Flex Requests",
+  "ticketFlexIncomingProfileSubtitle": "Review and respond to tickets shared with you",
+  "ticketFlexOutgoingEmptyTitle": "No Outgoing Ticket Flex Requests",
+  "ticketFlexOutgoingEmptySubtitle": "Eligible direct tickets you share via Ticket Flex will appear here.",
+  "ticketFlexIncomingEmptyTitle": "No Incoming Ticket Flex Requests",
+  "ticketFlexIncomingEmptySubtitle": "Ticket Flex transfers shared with your registered mobile will appear here.",
+  "ticketFlexStartCta": "Start Ticket Flex",
+  "ticketFlexCreateTitle": "Ticket Flex Request",
+  "ticketFlexCreateHeroTitle": "Share Your Direct Ticket",
+  "ticketFlexCreateHeroSubtitle": "Enter the recipient's details to submit a Ticket Flex request for operator review.",
+  "ticketFlexEligibilitySectionTitle": "Eligibility & Policy",
+  "ticketFlexEligibilityEligibleBadge": "Eligible",
+  "ticketFlexEligibilityIneligibleBadge": "Not Eligible",
+  "ticketFlexCutoffDeadlineLabel": "Operator Cutoff Deadline",
+  "ticketFlexDemoSplitTitle": "Demo Revenue Split (30 / 50 / 20)",
+  "ticketFlexDemoSplitSubtitle": "Demo calculation only from Original Ticket Price ({amount}). No real payout is processed.",
+  "@ticketFlexDemoSplitSubtitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketFlexSplitOperator": "Bus Operator (30%)",
+  "ticketFlexSplitExchanger": "Ticket Exchanger (50%)",
+  "ticketFlexSplitPlatform": "JatraNova Platform (20%)",
+  "ticketFlexReceiverFormTitle": "Recipient Details",
+  "ticketFlexReceiverNameLabel": "Receiver Full Name",
+  "ticketFlexReceiverNameHint": "Enter recipient's full name",
+  "ticketFlexReceiverMobileLabel": "Receiver Registered Mobile",
+  "ticketFlexReceiverMobileHint": "e.g. 017XXXXXXXX",
+  "ticketFlexOptionalMessageLabel": "Optional Message",
+  "ticketFlexOptionalMessageHint": "Add a short note for the recipient (max 250 characters)",
+  "ticketFlexMessageLengthCount": "{count}/250",
+  "@ticketFlexMessageLengthCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ticketFlexReceiverNotice": "Two-step demo flow: the Demo Operator reviews first, then the recipient accepts or declines after switching accounts.",
+  "ticketFlexDemoDisclaimer": "Demo only: Transfers, operator approval, and 30/50/20 splits are simulated in the local database.",
+  "ticketFlexSubmitButton": "Send Ticket Flex Request",
+  "ticketFlexSubmitConfirmTitle": "Submit Ticket Flex Request?",
+  "ticketFlexSubmitConfirmDescription": "Send a Ticket Flex request for ticket {ticketNumber} to {receiver}? Your current ticket remains active until the transfer is completed.",
+  "@ticketFlexSubmitConfirmDescription": {
+    "placeholders": {
+      "ticketNumber": {
+        "type": "String"
+      },
+      "receiver": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketFlexCreateSuccessNotice": "Ticket Flex request sent for Demo Operator review.",
+  "ticketFlexReceiverNameRequiredError": "Receiver full name is required.",
+  "ticketFlexOptionalMessageMaxError": "Optional message cannot exceed 250 characters.",
+  "ticketFlexInvalidArgsError": "Ticket reference is missing or invalid.",
+  "ticketFlexCancelRequestCta": "Cancel Request",
+  "ticketFlexCancelConfirmTitle": "Cancel Ticket Flex Request?",
+  "ticketFlexCancelConfirmDescription": "Cancel your pending or approved Ticket Flex request for ticket {ticketNumber}? Your ticket stays active for travel.",
+  "@ticketFlexCancelConfirmDescription": {
+    "placeholders": {
+      "ticketNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketFlexCancelSuccessNotice": "Ticket Flex request cancelled.",
+  "ticketFlexRequestIdLabel": "Request Ref",
+  "ticketFlexReceiverLabel": "Receiver",
+  "ticketFlexSenderLabel": "From Sender",
+  "ticketFlexMessageLabel": "Message",
+  "ticketFlexRequestedAtLabel": "Requested",
+  "ticketFlexCompletedAtLabel": "Completed",
+  "ticketFlexStatusPending": "Pending Operator Review",
+  "ticketFlexStatusApproved": "Approved — Ready for Receiver",
+  "ticketFlexStatusRejected": "Rejected / Declined",
+  "ticketFlexStatusCancelled": "Cancelled",
+  "ticketFlexStatusCompleted": "Transfer Completed",
+  "ticketFlexSenderCompletedNote": "Transfer completed locally. Under sender privacy rules, the recipient's replacement ticket and QR remain private to the receiver.",
+  "ticketFlexIncomingTitle": "Incoming Ticket Flex",
+  "ticketFlexAcceptButton": "Accept Ticket",
+  "ticketFlexDeclineButton": "Decline",
+  "ticketFlexAcceptConfirmTitle": "Accept Ticket Flex?",
+  "ticketFlexAcceptConfirmDescription": "Accept this transfer from {sender} on {route}? A new replacement ticket and QR will be issued strictly for your account.",
+  "@ticketFlexAcceptConfirmDescription": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "route": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketFlexDeclineConfirmTitle": "Decline Ticket Flex?",
+  "ticketFlexDeclineConfirmDescription": "Decline this Ticket Flex transfer from {sender}? The sender's original ticket will remain active.",
+  "@ticketFlexDeclineConfirmDescription": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketFlexAcceptSuccessTitle": "Replacement Ticket Issued!",
+  "ticketFlexAcceptSuccessSubtitle": "Ownership has been transferred to your account via Ticket Flex.",
+  "ticketFlexReplacementTicketLabel": "Replacement Ticket Number",
+  "ticketFlexRouteLabel": "Route",
+  "ticketFlexReplacementNonCancellableNote": "Replacement tickets issued through Ticket Flex cannot be cancelled under standard policy or transferred again.",
+  "ticketFlexViewNewTicketButton": "View Replacement Ticket",
+  "ticketFlexGoToMyTicketsButton": "Go to My Tickets",
+  "ticketFlexDeclineSuccessNotice": "Incoming Ticket Flex request declined.",
+  "ticketFlexAwaitingOperatorHint": "Waiting for Demo Operator review before acceptance is available.",
+  "ticketFlexSignInSubtitle": "Sign in to create or manage Ticket Flex requests.",
+  "ticketFlexIneligibleFallback": "This ticket is not eligible for Ticket Flex.",
+  "ticketFlexIneligibleConnecting": "Connecting journey tickets cannot use Ticket Flex in this demo.",
+  "ticketFlexIneligibleNotIssued": "Only issued, untraveled tickets can use Ticket Flex.",
+  "ticketFlexIneligibleBookingStatus": "Booking must be confirmed or active before starting Ticket Flex.",
+  "ticketFlexIneligibleCancelled": "Cancelled tickets cannot use Ticket Flex.",
+  "ticketFlexIneligibleTransferred": "Tickets received via Ticket Flex cannot be transferred again.",
+  "ticketFlexIneligibleActiveRequest": "An active Ticket Flex request already exists for this ticket.",
+  "ticketFlexIneligibleOperatorDisabled": "This bus operator does not permit Ticket Flex.",
+  "ticketFlexIneligibleCutoffPassed": "The operator's Ticket Flex cutoff window before departure has passed.",
+  "ticketFlexIneligibleInvalidState": "This ticket cannot enter Ticket Flex right now.",
+  "ticketFlexErrorReceiverNotFound": "No registered JatraNova passenger matched that mobile number.",
+  "ticketFlexErrorSelfTransfer": "You cannot transfer a ticket to your own account.",
+  "ticketFlexErrorConflict": "This Ticket Flex request has already changed state. Refreshing latest status.",
+  "ticketFlexErrorCutoffPassed": "The operator cutoff deadline for this transfer has passed.",
+  "ticketFlexErrorValidation": "Please check the recipient name, mobile number, and message.",
+  "demoOperatorTitle": "Demo Operator (Ticket Flex)",
+  "demoOperatorProfileSubtitle": "Simulate operator approval or rejection for pending Ticket Flex requests",
+  "demoOperatorBannerNotice": "Simulated Demo Operator tool (same-device demo). Approving moves a pending request to receiver acceptance; rejecting returns the ticket cleanly.",
+  "demoOperatorEmptyTitle": "No Pending Reviews",
+  "demoOperatorEmptySubtitle": "Pending Ticket Flex requests waiting for Demo Operator review will appear here.",
+  "demoOperatorApproveButton": "Approve",
+  "demoOperatorRejectButton": "Reject",
+  "demoOperatorApproveConfirmTitle": "Approve Ticket Flex Request?",
+  "demoOperatorApproveConfirmDescription": "Approve request for {route} (Seat {seat}) so the recipient can accept or decline it?",
+  "@demoOperatorApproveConfirmDescription": {
+    "placeholders": {
+      "route": {
+        "type": "String"
+      },
+      "seat": {
+        "type": "String"
+      }
+    }
+  },
+  "demoOperatorRejectConfirmTitle": "Reject Ticket Flex Request?",
+  "demoOperatorRejectConfirmDescription": "Reject this Ticket Flex request for {route} (Seat {seat})? The original ticket stays active.",
+  "@demoOperatorRejectConfirmDescription": {
+    "placeholders": {
+      "route": {
+        "type": "String"
+      },
+      "seat": {
+        "type": "String"
+      }
+    }
+  },
+  "demoOperatorApprovedNotice": "Request approved (Demo Operator). Switch to the receiver account to accept or decline.",
+  "demoOperatorRejectedNotice": "Request rejected (Demo Operator). The original ticket remains active.",
+  "demoOperatorSignInSubtitle": "Sign in with any demo account to inspect and simulate pending Ticket Flex reviews.",
+  "notificationsTitle": "Notifications",
+  "notificationsProfileSubtitle": "Ticket Flex, cancellation, and demo booking alerts",
+  "notificationsMarkAllReadButton": "Mark All Read",
+  "notificationsMarkReadTooltip": "Mark as read",
+  "notificationsUnreadCountLabel": "{count} unread",
+  "@notificationsUnreadCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsUnreadBadge": "Unread",
+  "notificationsReadBadge": "Read",
+  "notificationsEmptyTitle": "No Notifications Yet",
+  "notificationsEmptySubtitle": "Your Ticket Flex, cancellation, and booking updates will appear here.",
+  "notificationsSignInSubtitle": "Sign in to view your account notifications.",
+  "notificationsCategoryBooking": "Booking",
+  "notificationsCategoryPayment": "Payment",
+  "notificationsCategoryReminder": "Reminder",
+  "notificationsCategoryDelay": "Schedule",
+  "notificationsCategoryCancellation": "Cancellation",
+  "notificationsCategoryExchange": "Ticket Flex",
+  "notificationsDeepLinkMissingNotice": "This notification target is missing or no longer accessible under your account.",
+  "notificationsMarkedAllReadNotice": "All notifications marked as read.",
+  "ticketDetailsActiveFlexBanner": "Active Ticket Flex request status: {status}. Cancel that request first if you want to cancel this ticket.",
+  "@ticketDetailsActiveFlexBanner": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketDetailsViewFlexStatusButton": "Manage Ticket Flex Request",
+  "refreshActionLabel": "Refresh"
 }

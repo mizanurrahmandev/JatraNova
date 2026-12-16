@@ -1,5 +1,6 @@
 import 'package:jatra_nova/core/database/db_tables.dart';
 import 'package:jatra_nova/features/tickets/domain/entities/guest_ticket_entities.dart';
+import 'package:jatra_nova/features/tickets/domain/services/my_ticket_classifier.dart';
 
 /// Hand-written SQLite model for a single ticket leg joined with trip, route,
 /// operator, and seat snapshot metadata.
@@ -167,11 +168,11 @@ class GuestTicketModel {
     return GuestTicketModel(
       ticketNumber: map[TicketsCols.ticketNumber]! as String,
       bookingNumber: map[BookingsCols.bookingNumber]! as String,
-      bookingType: _parseBookingType(map[BookingsCols.bookingType]! as String),
-      bookingStatus: _parseBookingStatus(
+      bookingType: parseBookingType(map[BookingsCols.bookingType]! as String),
+      bookingStatus: parseBookingStatus(
         map[BookingsCols.bookingStatus]! as String,
       ),
-      ticketStatus: _parseTicketStatus(map[TicketsCols.status]! as String),
+      ticketStatus: parseTicketStatus(map[TicketsCols.status]! as String),
       holderName: map[TicketsCols.holderName]! as String,
       holderMobile: map[TicketsCols.holderMobile]! as String,
       originalTicketPriceMinor:
@@ -195,6 +196,9 @@ class GuestTicketModel {
   final List<GuestTicketLegModel> legs;
 
   GuestTicketEntity toEntity() {
+    final legEntities = legs
+        .map((GuestTicketLegModel leg) => leg.toEntity())
+        .toList(growable: false);
     return GuestTicketEntity(
       ticketNumber: ticketNumber,
       bookingNumber: bookingNumber,
@@ -208,14 +212,17 @@ class GuestTicketModel {
         issuedAtUtcMs,
         isUtc: true,
       ).toLocal(),
-      hasActiveQrToken: hasActiveQrToken,
-      legs: legs
-          .map((GuestTicketLegModel leg) => leg.toEntity())
-          .toList(growable: false),
+      hasActiveQrToken: MyTicketClassifier.isEligibleForActiveQr(
+        ticketStatus: ticketStatus,
+        bookingStatus: bookingStatus,
+        hasActiveQrTokenRow: hasActiveQrToken,
+        legs: legEntities,
+      ),
+      legs: legEntities,
     );
   }
 
-  static BookingType _parseBookingType(String value) {
+  static BookingType parseBookingType(String value) {
     return switch (value) {
       'direct' => BookingType.direct,
       'connecting' => BookingType.connecting,
@@ -223,7 +230,7 @@ class GuestTicketModel {
     };
   }
 
-  static BookingStatus _parseBookingStatus(String value) {
+  static BookingStatus parseBookingStatus(String value) {
     return switch (value) {
       'pending_payment' => BookingStatus.pendingPayment,
       'payment_failed' => BookingStatus.paymentFailed,
@@ -235,7 +242,7 @@ class GuestTicketModel {
     };
   }
 
-  static TicketStatus _parseTicketStatus(String value) {
+  static TicketStatus parseTicketStatus(String value) {
     return switch (value) {
       'issued' => TicketStatus.issued,
       'used' => TicketStatus.used,

@@ -12,29 +12,44 @@ import 'package:jatra_nova/core/localization/locale_state.dart';
 import 'package:jatra_nova/core/route/route_config.dart';
 import 'package:jatra_nova/core/theme/app_text_styles.dart';
 import 'package:jatra_nova/core/utils/session_bloc.dart';
+import 'package:jatra_nova/core/utils/session_state.dart';
+import 'package:jatra_nova/core/utils/ticket_mutation_signal.dart';
 import 'package:jatra_nova/core/widgets/app_card.dart';
 import 'package:jatra_nova/core/widgets/app_primary_button.dart';
 import 'package:jatra_nova/core/widgets/app_secondary_button.dart';
 import 'package:jatra_nova/core/widgets/app_status_badge.dart';
 import 'package:jatra_nova/features/tickets/domain/entities/e_ticket_entities.dart';
 import 'package:jatra_nova/features/tickets/domain/entities/guest_ticket_entities.dart';
+import 'package:jatra_nova/features/tickets/domain/entities/ticket_details_entities.dart';
+import 'package:jatra_nova/features/tickets/presentation/bloc/my_tickets_bloc.dart';
+import 'package:jatra_nova/features/tickets/presentation/bloc/my_tickets_event.dart';
+import 'package:jatra_nova/features/tickets/presentation/bloc/my_tickets_state.dart';
 import 'package:jatra_nova/features/tickets/presentation/bloc/tickets_bloc.dart';
 import 'package:jatra_nova/features/tickets/presentation/bloc/tickets_event.dart';
 import 'package:jatra_nova/features/tickets/presentation/bloc/tickets_state.dart';
+import 'package:jatra_nova/features/tickets/presentation/widgets/authenticated_my_tickets_body.dart';
 import 'package:jatra_nova/l10n/app_localizations.dart';
 
-/// Public My Tickets screen.
+/// Shared My Tickets screen for both Guest and Authenticated users.
 ///
-/// Guests can look up a single ticket using Ticket Number + Mobile Number.
-/// Authenticated users see an honest placeholder until signed-in ticket
-/// history is implemented in a later phase.
+/// Guests look up a single ticket via Ticket Number + canonical mobile number
+/// (`TicketsBloc`), while signed-in passengers manage their Upcoming,
+/// Completed, and History tickets through [MyTicketsBloc].
 class MyTicketsPage extends StatelessWidget {
   const MyTicketsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<TicketsBloc>(
-      create: (_) => getIt<TicketsBloc>(),
+    final languageCode = context.read<LocaleBloc>().state.locale.languageCode;
+    return MultiBlocProvider(
+      providers: <BlocProvider<dynamic>>[
+        BlocProvider<TicketsBloc>(create: (_) => getIt<TicketsBloc>()),
+        BlocProvider<MyTicketsBloc>(
+          create: (_) =>
+              getIt<MyTicketsBloc>()
+                ..add(MyTicketsStarted(languageCode: languageCode)),
+        ),
+      ],
       child: const _MyTicketsView(),
     );
   }
@@ -51,9 +66,32 @@ class _MyTicketsViewState extends State<_MyTicketsView> {
   final TextEditingController _ticketNumberController = TextEditingController();
   final TextEditingController _mobileController = TextEditingController();
   final FocusNode _mobileFocusNode = FocusNode();
+  TicketMutationSignal? _mutationSignal;
+
+  @override
+  void initState() {
+    super.initState();
+    if (getIt.isRegistered<TicketMutationSignal>()) {
+      _mutationSignal = getIt<TicketMutationSignal>()
+        ..addListener(_onTicketsMutated);
+    }
+  }
+
+  void _onTicketsMutated() {
+    if (!mounted) {
+      return;
+    }
+    if (context.read<SessionBloc>().state.isAuthenticated) {
+      final localeCode = context.read<LocaleBloc>().state.locale.languageCode;
+      context.read<MyTicketsBloc>().add(
+        MyTicketsRefreshRequested(languageCode: localeCode),
+      );
+    }
+  }
 
   @override
   void dispose() {
+    _mutationSignal?.removeListener(_onTicketsMutated);
     _ticketNumberController.dispose();
     _mobileController.dispose();
     _mobileFocusNode.dispose();
@@ -111,174 +149,193 @@ class _MyTicketsViewState extends State<_MyTicketsView> {
     final isAuthenticated = context.watch<SessionBloc>().state.isAuthenticated;
     final localeCode = context.watch<LocaleBloc>().state.locale.languageCode;
 
-    return BlocListener<LocaleBloc, LocaleState>(
-      listenWhen: (LocaleState prev, LocaleState curr) =>
-          prev.locale.languageCode != curr.locale.languageCode,
-      listener: (BuildContext context, LocaleState localeState) {
-        final ticketsBloc = context.read<TicketsBloc>();
-        if (ticketsBloc.state.status == TicketsLookupStatus.found) {
-          ticketsBloc.add(
-            GuestTicketLocaleRefreshed(localeState.locale.languageCode),
-          );
-        }
-      },
+    return MultiBlocListener(
+      listeners: <BlocListener<dynamic, dynamic>>[
+        BlocListener<SessionBloc, SessionState>(
+          listenWhen: (SessionState prev, SessionState curr) {
+            final prevIsAuth = prev.isAuthenticated;
+            final currIsAuth = curr.isAuthenticated;
+            final prevUser = prev.userId?.trim();
+            final currUser = curr.userId?.trim();
+            return (prevIsAuth || currIsAuth) &&
+                (prevIsAuth != currIsAuth || prevUser != currUser);
+          },
+          listener: (BuildContext context, SessionState _) {
+            _ticketNumberController.clear();
+            _mobileController.clear();
+            if (_mobileFocusNode.hasFocus) {
+              _mobileFocusNode.unfocus();
+            }
+          },
+        ),
+        BlocListener<LocaleBloc, LocaleState>(
+          listenWhen: (LocaleState prev, LocaleState curr) =>
+              prev.locale.languageCode != curr.locale.languageCode,
+          listener: (BuildContext context, LocaleState localeState) {
+            final nextLang = localeState.locale.languageCode;
+            if (context.read<SessionBloc>().state.isAuthenticated) {
+              context.read<MyTicketsBloc>().add(
+                MyTicketsLocaleRefreshed(nextLang),
+              );
+              return;
+            }
+            final ticketsBloc = context.read<TicketsBloc>();
+            if (ticketsBloc.state.status == TicketsLookupStatus.found) {
+              ticketsBloc.add(GuestTicketLocaleRefreshed(nextLang));
+            }
+          },
+        ),
+      ],
       child: Scaffold(
         appBar: AppBar(
           automaticallyImplyLeading: false,
           title: Text(l10n.navMyTickets),
+          actions: <Widget>[
+            if (isAuthenticated) ...<Widget>[
+              IconButton(
+                key: const Key('my_tickets_booking_history_button'),
+                icon: const Icon(Icons.history_rounded),
+                tooltip: l10n.bookingHistoryTitle,
+                onPressed: () =>
+                    GoRouter.maybeOf(context)?.push(RoutePath.myBookings),
+              ),
+              BlocSelector<MyTicketsBloc, MyTicketsState, bool>(
+                selector: (MyTicketsState s) => s.isLoading,
+                builder: (BuildContext context, bool isLoading) {
+                  return IconButton(
+                    key: const Key('my_tickets_refresh_icon_button'),
+                    icon: const Icon(Icons.refresh_rounded),
+                    tooltip: l10n.myTicketsRefreshTooltip,
+                    onPressed: isLoading
+                        ? null
+                        : () => context.read<MyTicketsBloc>().add(
+                            MyTicketsRefreshRequested(languageCode: localeCode),
+                          ),
+                  );
+                },
+              ),
+            ],
+          ],
         ),
         body: SafeArea(
           child: isAuthenticated
-              ? _AuthenticatedMyTicketsPlaceholder(l10n: l10n, theme: theme)
+              ? AuthenticatedMyTicketsBody(localeCode: localeCode)
               : SingleChildScrollView(
                   keyboardDismissBehavior:
                       ScrollViewKeyboardDismissBehavior.onDrag,
                   padding: EdgeInsets.all(AppSpacing.lg.w),
-                  child: BlocBuilder<TicketsBloc, TicketsState>(
-                    builder: (BuildContext context, TicketsState state) {
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: <Widget>[
-                          Text(
-                            l10n.guestTicketLookupTitle,
-                            style: AppTextStyles.headline(context),
-                          ),
-                          AppSpacing.verticalXs,
-                          Text(
-                            l10n.guestTicketLookupSubtitle,
-                            style: AppTextStyles.bodyMedium(
-                              context,
-                            ).copyWith(color: colorScheme.onSurfaceVariant),
-                          ),
-                          AppSpacing.verticalLg,
-                          AppCard(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: <Widget>[
-                                TextField(
-                                  key: const Key(
-                                    'my_tickets_ticket_number_field',
-                                  ),
-                                  controller: _ticketNumberController,
-                                  enabled: !state.isLoading,
-                                  textInputAction: TextInputAction.next,
-                                  decoration: InputDecoration(
-                                    labelText: l10n.ticketNumberLabel,
-                                    hintText: l10n.ticketNumberHint,
-                                    prefixIcon: const Icon(
-                                      Icons.confirmation_number_outlined,
-                                    ),
-                                    errorText: _resolveTicketNumberError(
-                                      l10n,
-                                      state.ticketNumberError,
-                                    ),
-                                  ),
-                                  onSubmitted: (_) =>
-                                      _mobileFocusNode.requestFocus(),
-                                ),
-                                AppSpacing.verticalMd,
-                                TextField(
-                                  key: const Key('my_tickets_mobile_field'),
-                                  controller: _mobileController,
-                                  focusNode: _mobileFocusNode,
-                                  enabled: !state.isLoading,
-                                  keyboardType: TextInputType.phone,
-                                  textInputAction: TextInputAction.done,
-                                  decoration: InputDecoration(
-                                    labelText: l10n.phoneHint,
-                                    hintText: l10n.phoneHint,
-                                    prefixIcon: const Icon(Icons.phone_rounded),
-                                    errorText: _resolveMobileError(
-                                      l10n,
-                                      state.mobileError,
-                                    ),
-                                  ),
-                                  onSubmitted: (_) => _submitLookup(context),
-                                ),
-                                AppSpacing.verticalLg,
-                                Row(
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 680.0),
+                      child: BlocBuilder<TicketsBloc, TicketsState>(
+                        builder: (BuildContext context, TicketsState state) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: <Widget>[
+                              Text(
+                                l10n.guestTicketLookupTitle,
+                                style: AppTextStyles.headline(context),
+                              ),
+                              AppSpacing.verticalXs,
+                              Text(
+                                l10n.guestTicketLookupSubtitle,
+                                style: AppTextStyles.bodyMedium(
+                                  context,
+                                ).copyWith(color: colorScheme.onSurfaceVariant),
+                              ),
+                              AppSpacing.verticalLg,
+                              AppCard(
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
                                   children: <Widget>[
-                                    Expanded(
-                                      child: AppPrimaryButton(
-                                        key: const Key(
-                                          'my_tickets_lookup_button',
-                                        ),
-                                        label: l10n.lookupTicketButton,
-                                        onPressed: state.isLoading
-                                            ? null
-                                            : () => _submitLookup(context),
+                                    TextField(
+                                      key: const Key(
+                                        'my_tickets_ticket_number_field',
                                       ),
+                                      controller: _ticketNumberController,
+                                      enabled: !state.isLoading,
+                                      textInputAction: TextInputAction.next,
+                                      decoration: InputDecoration(
+                                        labelText: l10n.ticketNumberLabel,
+                                        hintText: l10n.ticketNumberHint,
+                                        prefixIcon: const Icon(
+                                          Icons.confirmation_number_outlined,
+                                        ),
+                                        errorText: _resolveTicketNumberError(
+                                          l10n,
+                                          state.ticketNumberError,
+                                        ),
+                                      ),
+                                      onSubmitted: (_) =>
+                                          _mobileFocusNode.requestFocus(),
                                     ),
-                                    AppSpacing.horizontalSm,
-                                    AppSecondaryButton(
-                                      key: const Key('my_tickets_clear_button'),
-                                      label: l10n.clearLookupButton,
-                                      expand: false,
-                                      onPressed: state.isLoading
-                                          ? null
-                                          : () => _resetLookup(context),
+                                    AppSpacing.verticalMd,
+                                    TextField(
+                                      key: const Key('my_tickets_mobile_field'),
+                                      controller: _mobileController,
+                                      focusNode: _mobileFocusNode,
+                                      enabled: !state.isLoading,
+                                      keyboardType: TextInputType.phone,
+                                      textInputAction: TextInputAction.done,
+                                      decoration: InputDecoration(
+                                        labelText: l10n.phoneHint,
+                                        hintText: l10n.phoneHint,
+                                        prefixIcon: const Icon(
+                                          Icons.phone_rounded,
+                                        ),
+                                        errorText: _resolveMobileError(
+                                          l10n,
+                                          state.mobileError,
+                                        ),
+                                      ),
+                                      onSubmitted: (_) =>
+                                          _submitLookup(context),
+                                    ),
+                                    AppSpacing.verticalLg,
+                                    Row(
+                                      children: <Widget>[
+                                        Expanded(
+                                          child: AppPrimaryButton(
+                                            key: const Key(
+                                              'my_tickets_lookup_button',
+                                            ),
+                                            label: l10n.lookupTicketButton,
+                                            onPressed: state.isLoading
+                                                ? null
+                                                : () => _submitLookup(context),
+                                          ),
+                                        ),
+                                        AppSpacing.horizontalSm,
+                                        AppSecondaryButton(
+                                          key: const Key(
+                                            'my_tickets_clear_button',
+                                          ),
+                                          label: l10n.clearLookupButton,
+                                          expand: false,
+                                          onPressed: state.isLoading
+                                              ? null
+                                              : () => _resetLookup(context),
+                                        ),
+                                      ],
                                     ),
                                   ],
                                 ),
-                              ],
-                            ),
-                          ),
-                          AppSpacing.verticalLg,
-                          _GuestLookupResultArea(
-                            state: state,
-                            l10n: l10n,
-                            theme: theme,
-                            localeCode: localeCode,
-                          ),
-                        ],
-                      );
-                    },
+                              ),
+                              AppSpacing.verticalLg,
+                              _GuestLookupResultArea(
+                                state: state,
+                                l10n: l10n,
+                                theme: theme,
+                                localeCode: localeCode,
+                              ),
+                            ],
+                          );
+                        },
+                      ),
+                    ),
                   ),
                 ),
-        ),
-      ),
-    );
-  }
-}
-
-class _AuthenticatedMyTicketsPlaceholder extends StatelessWidget {
-  const _AuthenticatedMyTicketsPlaceholder({
-    required this.l10n,
-    required this.theme,
-  });
-
-  final AppLocalizations l10n;
-  final ThemeData theme;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      key: const Key('my_tickets_authenticated_placeholder'),
-      child: Padding(
-        padding: EdgeInsets.all(AppSpacing.xl.w),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Icon(
-              Icons.confirmation_number_outlined,
-              size: 48.sp,
-              color: theme.colorScheme.primary,
-            ),
-            AppSpacing.verticalMd,
-            Text(
-              l10n.authenticatedMyTicketsTitle,
-              textAlign: TextAlign.center,
-              style: AppTextStyles.headline(context),
-            ),
-            AppSpacing.verticalSm,
-            Text(
-              l10n.authenticatedMyTicketsSubtitle,
-              textAlign: TextAlign.center,
-              style: AppTextStyles.bodyMedium(
-                context,
-              ).copyWith(color: theme.colorScheme.onSurfaceVariant),
-            ),
-          ],
         ),
       ),
     );
@@ -581,6 +638,21 @@ class _GuestTicketSummaryCard extends StatelessWidget {
                     ticketNumber: ticket.ticketNumber,
                     guestMobile: ticket.holderMobile,
                     bookingNumberHint: ticket.bookingNumber,
+                  ),
+                );
+              },
+            ),
+            AppSpacing.verticalSm,
+            AppSecondaryButton(
+              key: const Key('my_tickets_guest_view_details_button'),
+              label: l10n.ticketDetailsViewDetailsButton,
+              leadingIcon: Icons.receipt_long_outlined,
+              onPressed: () {
+                GoRouter.maybeOf(context)?.push(
+                  RoutePath.ticketDetails,
+                  extra: TicketDetailsArgs(
+                    ticketNumber: ticket.ticketNumber,
+                    guestMobile: ticket.holderMobile,
                   ),
                 );
               },

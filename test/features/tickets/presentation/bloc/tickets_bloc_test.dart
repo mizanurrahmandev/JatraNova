@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jatra_nova/core/error/failure.dart';
+import 'package:jatra_nova/core/utils/session_bloc.dart';
+import 'package:jatra_nova/core/utils/session_state.dart';
 import 'package:jatra_nova/features/tickets/domain/entities/guest_ticket_entities.dart';
 import 'package:jatra_nova/features/tickets/domain/usecases/i_lookup_guest_ticket_usecase.dart';
 import 'package:jatra_nova/features/tickets/presentation/bloc/tickets_bloc.dart';
@@ -13,8 +15,21 @@ import 'package:mocktail/mocktail.dart';
 class _MockLookupGuestTicketUsecase extends Mock
     implements ILookupGuestTicketUsecase {}
 
+class _MockSessionBloc extends Mock implements SessionBloc {}
+
 void main() {
   late _MockLookupGuestTicketUsecase usecase;
+  late _MockSessionBloc sessionBloc;
+  late StreamController<SessionState> sessionController;
+  late SessionState currentSession;
+
+  void setSession(SessionState next, {bool emitStream = true}) {
+    currentSession = next;
+    when(() => sessionBloc.state).thenReturn(currentSession);
+    if (emitStream && !sessionController.isClosed) {
+      sessionController.add(next);
+    }
+  }
 
   final sampleTicket = GuestTicketEntity(
     ticketNumber: 'JTN-2026-0001',
@@ -47,11 +62,20 @@ void main() {
 
   setUp(() {
     usecase = _MockLookupGuestTicketUsecase();
+    sessionBloc = _MockSessionBloc();
+    currentSession = const SessionState.guest();
+    sessionController = StreamController<SessionState>.broadcast();
+    when(() => sessionBloc.state).thenAnswer((_) => currentSession);
+    when(() => sessionBloc.stream).thenAnswer((_) => sessionController.stream);
+  });
+
+  tearDown(() async {
+    await sessionController.close();
   });
 
   group('TicketsBloc', () {
     test('initial state is TicketsState.initial()', () {
-      final bloc = TicketsBloc(usecase);
+      final bloc = TicketsBloc(usecase, sessionBloc);
       addTearDown(bloc.close);
       expect(bloc.state, const TicketsState.initial());
     });
@@ -71,7 +95,7 @@ void main() {
           ),
         );
 
-        final bloc = TicketsBloc(usecase);
+        final bloc = TicketsBloc(usecase, sessionBloc);
         addTearDown(bloc.close);
 
         bloc.add(
@@ -113,7 +137,7 @@ void main() {
         ),
       );
 
-      final bloc = TicketsBloc(usecase);
+      final bloc = TicketsBloc(usecase, sessionBloc);
       addTearDown(bloc.close);
 
       bloc.add(
@@ -148,7 +172,7 @@ void main() {
           ),
         );
 
-        final bloc = TicketsBloc(usecase);
+        final bloc = TicketsBloc(usecase, sessionBloc);
         addTearDown(bloc.close);
 
         bloc.add(
@@ -193,7 +217,7 @@ void main() {
         ),
       );
 
-      final bloc = TicketsBloc(usecase);
+      final bloc = TicketsBloc(usecase, sessionBloc);
       addTearDown(bloc.close);
 
       bloc.add(
@@ -246,7 +270,7 @@ void main() {
           ),
         );
 
-        final bloc = TicketsBloc(usecase);
+        final bloc = TicketsBloc(usecase, sessionBloc);
         addTearDown(bloc.close);
 
         bloc.add(
@@ -279,7 +303,7 @@ void main() {
         ),
       ).thenAnswer((_) => completer.future);
 
-      final bloc = TicketsBloc(usecase);
+      final bloc = TicketsBloc(usecase, sessionBloc);
       addTearDown(bloc.close);
 
       bloc.add(
@@ -372,7 +396,7 @@ void main() {
           ),
         );
 
-        final bloc = TicketsBloc(usecase);
+        final bloc = TicketsBloc(usecase, sessionBloc);
         addTearDown(bloc.close);
 
         // No-op when initial (no lookup yet).
@@ -428,6 +452,97 @@ void main() {
             languageCode: 'bn',
           ),
         ).called(1);
+      },
+    );
+
+    test(
+      'clears guest lookup state on auth login/logout and cancels SessionBloc subscription on close',
+      () async {
+        final delayedCompleter =
+            Completer<Either<Failure, GuestTicketLookupResult>>();
+        var calls = 0;
+        when(
+          () => usecase(
+            ticketNumber: 'JTN-2026-0001',
+            mobileNumber: '01711223344',
+            languageCode: 'en',
+          ),
+        ).thenAnswer((_) {
+          calls++;
+          if (calls == 1) {
+            return Future<Either<Failure, GuestTicketLookupResult>>.value(
+              Right<Failure, GuestTicketLookupResult>(
+                GuestTicketLookupResult.found(sampleTicket),
+              ),
+            );
+          }
+          return delayedCompleter.future;
+        });
+
+        final bloc = TicketsBloc(usecase, sessionBloc);
+        expect(sessionController.hasListener, isTrue);
+
+        // 1. Guest completes a lookup while shell IndexedStack is mounted.
+        bloc.add(
+          const GuestTicketLookupSubmitted(
+            ticketNumber: 'JTN-2026-0001',
+            mobileNumber: '01711223344',
+            languageCode: 'en',
+          ),
+        );
+        await expectLater(
+          bloc.stream,
+          emitsInOrder(<TicketsState>[
+            const TicketsState.loading(),
+            TicketsState.found(sampleTicket),
+          ]),
+        );
+
+        // 2. Logging in clears the cached guest ticket immediately.
+        setSession(
+          const SessionState.authenticated(
+            userId: 'user_a',
+            isPersistent: false,
+          ),
+        );
+        await expectLater(bloc.stream, emits(const TicketsState.initial()));
+        expect(bloc.state.ticket, isNull);
+
+        // 3. Logging out resets cleanly to initial and permits fresh guest lookup.
+        setSession(const SessionState.guest());
+        await Future<void>.delayed(Duration.zero);
+        expect(bloc.state, const TicketsState.initial());
+
+        // 4. An in-flight guest lookup cannot emit found if login occurs mid-flight.
+        bloc.add(
+          const GuestTicketLookupSubmitted(
+            ticketNumber: 'JTN-2026-0001',
+            mobileNumber: '01711223344',
+            languageCode: 'en',
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+
+        setSession(
+          const SessionState.authenticated(
+            userId: 'user_b',
+            isPersistent: false,
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(bloc.state, const TicketsState.initial());
+
+        delayedCompleter.complete(
+          Right<Failure, GuestTicketLookupResult>(
+            GuestTicketLookupResult.found(sampleTicket),
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(bloc.state, const TicketsState.initial());
+        expect(bloc.state.ticket, isNull);
+
+        await bloc.close();
+        expect(sessionController.hasListener, isFalse);
       },
     );
   });

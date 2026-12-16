@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 import 'package:jatra_nova/core/error/failure.dart';
+import 'package:jatra_nova/core/utils/session_bloc.dart';
+import 'package:jatra_nova/core/utils/session_state.dart';
 import 'package:jatra_nova/features/tickets/domain/entities/guest_ticket_entities.dart';
 import 'package:jatra_nova/features/tickets/domain/usecases/i_lookup_guest_ticket_usecase.dart';
 import 'package:jatra_nova/features/tickets/presentation/bloc/tickets_event.dart';
@@ -9,30 +13,68 @@ import 'package:jatra_nova/features/tickets/presentation/bloc/tickets_state.dart
 /// Manages Guest Ticket Lookup state using [ILookupGuestTicketUsecase].
 ///
 /// Validation, trimming, and mobile normalization are delegated strictly to the
-/// domain use case.
+/// domain use case. Subscribes to [SessionBloc] so guest lookup state and
+/// in-flight responses are cleared whenever authentication changes while the
+/// shell `IndexedStack` remains mounted.
 @injectable
 class TicketsBloc extends Bloc<TicketsEvent, TicketsState> {
-  TicketsBloc(this._lookupGuestTicketUsecase)
+  TicketsBloc(this._lookupGuestTicketUsecase, this._sessionBloc)
     : super(const TicketsState.initial()) {
     on<GuestTicketLookupSubmitted>(_onLookupSubmitted);
     on<GuestTicketLocaleRefreshed>(_onLocaleRefreshed);
     on<GuestTicketLookupReset>(_onLookupReset);
+    on<GuestTicketSessionReset>(_onSessionReset);
+
+    _lastSessionIsAuth = _sessionBloc.state.isAuthenticated;
+    _lastSessionUserId = _sessionBloc.state.userId?.trim();
+    _sessionSubscription = _sessionBloc.stream.listen((SessionState next) {
+      final nextIsAuth = next.isAuthenticated;
+      final nextUserId = next.userId?.trim();
+      if (nextIsAuth == _lastSessionIsAuth && nextUserId == _lastSessionUserId) {
+        return;
+      }
+      final wasAuth = _lastSessionIsAuth;
+      _lastSessionIsAuth = nextIsAuth;
+      _lastSessionUserId = nextUserId;
+      if ((wasAuth || nextIsAuth) && !isClosed) {
+        add(const GuestTicketSessionReset());
+      }
+    });
   }
 
   final ILookupGuestTicketUsecase _lookupGuestTicketUsecase;
+  final SessionBloc _sessionBloc;
+
+  StreamSubscription<SessionState>? _sessionSubscription;
+  int _lookupGeneration = 0;
+  late bool _lastSessionIsAuth;
+  String? _lastSessionUserId;
 
   String? _lastTicketNumber;
   String? _lastMobileNumber;
   String? _lastLanguageCode;
 
+  void _clearCachedLookup() {
+    _lastTicketNumber = null;
+    _lastMobileNumber = null;
+    _lastLanguageCode = null;
+  }
+
   Future<void> _onLookupSubmitted(
     GuestTicketLookupSubmitted event,
     Emitter<TicketsState> emit,
   ) async {
+    if (_sessionBloc.state.isAuthenticated) {
+      _lookupGeneration++;
+      _clearCachedLookup();
+      emit(const TicketsState.initial());
+      return;
+    }
     if (state.isLoading) {
       return;
     }
 
+    final generation = ++_lookupGeneration;
     emit(const TicketsState.loading());
 
     final result = await _lookupGuestTicketUsecase(
@@ -40,6 +82,12 @@ class TicketsBloc extends Bloc<TicketsEvent, TicketsState> {
       mobileNumber: event.mobileNumber,
       languageCode: event.languageCode,
     );
+
+    if (generation != _lookupGeneration ||
+        isClosed ||
+        _sessionBloc.state.isAuthenticated) {
+      return;
+    }
 
     result.fold(
       (Failure failure) {
@@ -83,14 +131,10 @@ class TicketsBloc extends Bloc<TicketsEvent, TicketsState> {
             _lastLanguageCode = event.languageCode;
             emit(TicketsState.found(ticket));
           case GuestTicketLookupStatus.revokedExchanged:
-            _lastTicketNumber = null;
-            _lastMobileNumber = null;
-            _lastLanguageCode = null;
+            _clearCachedLookup();
             emit(const TicketsState.revokedExchanged());
           case GuestTicketLookupStatus.notFound:
-            _lastTicketNumber = null;
-            _lastMobileNumber = null;
-            _lastLanguageCode = null;
+            _clearCachedLookup();
             emit(const TicketsState.notFound());
         }
       },
@@ -101,6 +145,12 @@ class TicketsBloc extends Bloc<TicketsEvent, TicketsState> {
     GuestTicketLocaleRefreshed event,
     Emitter<TicketsState> emit,
   ) async {
+    if (_sessionBloc.state.isAuthenticated) {
+      _lookupGeneration++;
+      _clearCachedLookup();
+      emit(const TicketsState.initial());
+      return;
+    }
     if (state.isLoading ||
         state.status != TicketsLookupStatus.found ||
         state.ticket == null ||
@@ -110,6 +160,7 @@ class TicketsBloc extends Bloc<TicketsEvent, TicketsState> {
       return;
     }
 
+    final generation = ++_lookupGeneration;
     emit(const TicketsState.loading());
 
     final result = await _lookupGuestTicketUsecase(
@@ -117,6 +168,12 @@ class TicketsBloc extends Bloc<TicketsEvent, TicketsState> {
       mobileNumber: _lastMobileNumber!,
       languageCode: event.languageCode,
     );
+
+    if (generation != _lookupGeneration ||
+        isClosed ||
+        _sessionBloc.state.isAuthenticated) {
+      return;
+    }
 
     result.fold((_) => emit(const TicketsState.failure()), (
       GuestTicketLookupResult lookupResult,
@@ -131,14 +188,10 @@ class TicketsBloc extends Bloc<TicketsEvent, TicketsState> {
           _lastLanguageCode = event.languageCode;
           emit(TicketsState.found(ticket));
         case GuestTicketLookupStatus.revokedExchanged:
-          _lastTicketNumber = null;
-          _lastMobileNumber = null;
-          _lastLanguageCode = null;
+          _clearCachedLookup();
           emit(const TicketsState.revokedExchanged());
         case GuestTicketLookupStatus.notFound:
-          _lastTicketNumber = null;
-          _lastMobileNumber = null;
-          _lastLanguageCode = null;
+          _clearCachedLookup();
           emit(const TicketsState.notFound());
       }
     });
@@ -148,9 +201,25 @@ class TicketsBloc extends Bloc<TicketsEvent, TicketsState> {
     GuestTicketLookupReset event,
     Emitter<TicketsState> emit,
   ) {
-    _lastTicketNumber = null;
-    _lastMobileNumber = null;
-    _lastLanguageCode = null;
+    _lookupGeneration++;
+    _clearCachedLookup();
     emit(const TicketsState.initial());
+  }
+
+  void _onSessionReset(
+    GuestTicketSessionReset event,
+    Emitter<TicketsState> emit,
+  ) {
+    _lookupGeneration++;
+    _clearCachedLookup();
+    emit(const TicketsState.initial());
+  }
+
+  @override
+  Future<void> close() async {
+    _lookupGeneration++;
+    await _sessionSubscription?.cancel();
+    _sessionSubscription = null;
+    return super.close();
   }
 }
