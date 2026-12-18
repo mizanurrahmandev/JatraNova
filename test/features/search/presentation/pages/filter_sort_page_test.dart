@@ -33,6 +33,7 @@ class _MockSearchBusesUsecase extends Mock implements ISearchBusesUsecase {}
 void main() {
   setUpAll(() {
     sqfliteFfiInit();
+    registerFallbackValue(SearchJourneyMode.direct);
     registerFallbackValue(
       SearchCriteria(
         originStop: const StopEntity(
@@ -143,6 +144,7 @@ void main() {
         () => mockUsecase(
           criteria: any(named: 'criteria'),
           languageCode: any(named: 'languageCode'),
+          journeyMode: any(named: 'journeyMode'),
         ),
       ).thenAnswer(
         (_) async => Right<Failure, List<SearchResultItem>>(<SearchResultItem>[
@@ -216,10 +218,11 @@ void main() {
       expect(find.text('Green Line'), findsOneWidget);
       expect(find.text('Shohagh'), findsOneWidget);
 
-      // Open Filter & Sort, select Non-AC and Lowest Fare, then close WITHOUT applying.
+      // Open Filter & Sort (Journey Type hidden when launched from SearchResultsPage), select Non-AC and Lowest Fare, then close WITHOUT applying.
       await tester.tap(find.byKey(const Key('search_results_filter_button')));
       await tester.pumpAndSettle();
       expect(find.byType(FilterSortPage), findsOneWidget);
+      expect(find.byKey(const Key('filter_mode_connecting')), findsNothing);
       expect(find.text('৳ 700 – ৳ 1,200'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('bus_type_non_ac')));
@@ -253,6 +256,7 @@ void main() {
         () => mockUsecase(
           criteria: any(named: 'criteria'),
           languageCode: any(named: 'languageCode'),
+          journeyMode: SearchJourneyMode.direct,
         ),
       ).called(1);
 

@@ -61,6 +61,13 @@ import 'package:jatra_nova/features/payment/data/datasources/demo_payment_local_
 import 'package:jatra_nova/features/payment/domain/repositories/i_demo_payment_repository.dart';
 import 'package:jatra_nova/features/payment/domain/usecases/i_execute_demo_payment_usecase.dart';
 import 'package:jatra_nova/features/payment/presentation/bloc/demo_payment_bloc.dart';
+import 'package:jatra_nova/features/journey_tracking/data/datasources/journey_tracking_local_datasource.dart';
+import 'package:jatra_nova/features/journey_tracking/domain/repositories/i_journey_tracking_repository.dart';
+import 'package:jatra_nova/features/journey_tracking/domain/usecases/i_advance_demo_tracking_stage_usecase.dart';
+import 'package:jatra_nova/features/journey_tracking/domain/usecases/i_check_tracking_eligibility_usecase.dart';
+import 'package:jatra_nova/features/journey_tracking/domain/usecases/i_load_journey_tracking_usecase.dart';
+import 'package:jatra_nova/features/journey_tracking/domain/usecases/i_reset_demo_tracking_usecase.dart';
+import 'package:jatra_nova/features/journey_tracking/domain/usecases/i_simulate_tracking_delay_usecase.dart';
 import 'package:jatra_nova/features/saved_passengers/data/datasources/saved_passenger_local_datasource.dart';
 import 'package:jatra_nova/features/saved_passengers/domain/repositories/i_saved_passenger_repository.dart';
 import 'package:jatra_nova/features/saved_passengers/domain/usecases/i_add_saved_passenger_usecase.dart';
@@ -275,6 +282,13 @@ void main() {
       expect(getIt.isRegistered<ILoadNotificationsUsecase>(), isTrue);
       expect(getIt.isRegistered<IMarkNotificationReadUsecase>(), isTrue);
       expect(getIt.isRegistered<IMarkAllNotificationsReadUsecase>(), isTrue);
+      expect(getIt.isRegistered<IJourneyTrackingLocalDataSource>(), isTrue);
+      expect(getIt.isRegistered<IJourneyTrackingRepository>(), isTrue);
+      expect(getIt.isRegistered<ICheckTrackingEligibilityUsecase>(), isTrue);
+      expect(getIt.isRegistered<ILoadJourneyTrackingUsecase>(), isTrue);
+      expect(getIt.isRegistered<IAdvanceDemoTrackingStageUsecase>(), isTrue);
+      expect(getIt.isRegistered<ISimulateTrackingDelayUsecase>(), isTrue);
+      expect(getIt.isRegistered<IResetDemoTrackingUsecase>(), isTrue);
       expect(getIt.isRegistered<TicketMutationSignal>(), isTrue);
       expect(getIt.isRegistered<TicketFlexSenderBloc>(), isTrue);
       expect(getIt<TicketFlexSenderBloc>(), isA<TicketFlexSenderBloc>());

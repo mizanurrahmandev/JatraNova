@@ -17,6 +17,9 @@ enum PassengerInfoStatus {
   failure,
 }
 
+/// Destination selected when Passenger Details finishes validation.
+enum PassengerInfoNextDestination { payment, review }
+
 /// Read-only passenger classification derived strictly from the preserved
 /// Search [PassengerBreakdown] (`BK-01`).
 enum BookingPassengerType { adult, child }
@@ -150,6 +153,7 @@ class PassengerInfoState extends Equatable {
     this.remainingHoldSeconds = 0,
     this.isSubmitting = false,
     this.validatedPassengers = const <BookingDraftPassengerEntity>[],
+    this.validatedDestination = PassengerInfoNextDestination.payment,
   });
 
   final PassengerInfoStatus status;
@@ -175,6 +179,7 @@ class PassengerInfoState extends Equatable {
   final int remainingHoldSeconds;
   final bool isSubmitting;
   final List<BookingDraftPassengerEntity> validatedPassengers;
+  final PassengerInfoNextDestination validatedDestination;
 
   int get seatCount => passengerBreakdown.seatCount;
   int get infantCount => passengerBreakdown.infants;
@@ -248,6 +253,7 @@ class PassengerInfoState extends Equatable {
     int? remainingHoldSeconds,
     bool? isSubmitting,
     List<BookingDraftPassengerEntity>? validatedPassengers,
+    PassengerInfoNextDestination? validatedDestination,
   }) {
     return PassengerInfoState(
       status: status ?? this.status,
@@ -284,6 +290,7 @@ class PassengerInfoState extends Equatable {
       remainingHoldSeconds: remainingHoldSeconds ?? this.remainingHoldSeconds,
       isSubmitting: isSubmitting ?? this.isSubmitting,
       validatedPassengers: validatedPassengers ?? this.validatedPassengers,
+      validatedDestination: validatedDestination ?? this.validatedDestination,
     );
   }
 
@@ -312,5 +319,6 @@ class PassengerInfoState extends Equatable {
     remainingHoldSeconds,
     isSubmitting,
     validatedPassengers,
+    validatedDestination,
   ];
 }

@@ -12,6 +12,7 @@ import 'package:jatra_nova/core/localization/locale_bloc.dart';
 import 'package:jatra_nova/core/localization/locale_state.dart';
 import 'package:jatra_nova/core/route/route_config.dart';
 import 'package:jatra_nova/core/theme/app_colors.dart';
+import 'package:jatra_nova/core/widgets/app_secondary_button.dart';
 import 'package:jatra_nova/features/booking/domain/entities/booking_route_args.dart';
 import 'package:jatra_nova/features/search/domain/entities/search_criteria.dart';
 import 'package:jatra_nova/features/search/domain/entities/search_filter_options.dart';
@@ -73,6 +74,7 @@ class _SearchResultsView extends StatelessWidget {
       extra: SearchFilterArgs(
         options: state.filterOptions,
         results: state.allResults,
+        showJourneyModeFilter: false,
       ),
     );
     if (updated != null && context.mounted) {
@@ -127,10 +129,6 @@ class _SearchResultsView extends StatelessWidget {
     final mutedColor = isDark
         ? colorScheme.onSurfaceVariant
         : AppColors.homeTextMuted;
-    final formattedDate = DateFormat(
-      'EEE, d MMM',
-      localeCode,
-    ).format(criteria.journeyDate);
 
     return BlocListener<LocaleBloc, LocaleState>(
       listenWhen: (LocaleState prev, LocaleState curr) =>
@@ -157,6 +155,10 @@ class _SearchResultsView extends StatelessWidget {
               child: BlocBuilder<SearchResultsBloc, SearchResultsState>(
                 builder: (BuildContext context, SearchResultsState state) {
                   final activeCriteria = state.criteria ?? criteria;
+                  final formattedDate = DateFormat(
+                    'EEE, d MMM',
+                    localeCode,
+                  ).format(activeCriteria.journeyDate);
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
@@ -202,7 +204,8 @@ class _SearchResultsView extends StatelessWidget {
                                     size: 22.r,
                                   ),
                                 ),
-                                if (state.filterOptions.hasActiveFilters)
+                                if (state.filterOptions
+                                    .hasActiveFiltersExcludingMode())
                                   Positioned(
                                     right: 10.w,
                                     top: 10.h,
@@ -241,18 +244,21 @@ class _SearchResultsView extends StatelessWidget {
                         ),
                       ),
                       AppSpacing.verticalMd,
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 20.w),
-                        child: _ModeSegmentedBar(
-                          selectedMode: state.journeyMode,
-                          onSelected: (SearchJourneyMode mode) {
-                            context.read<SearchResultsBloc>().add(
-                              SearchResultsModeChanged(mode),
-                            );
-                          },
+                      if (state.journeyMode ==
+                          SearchJourneyMode.connecting) ...<Widget>[
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 20.w),
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: _ModeChip(
+                              key: const Key('mode_chip_connecting'),
+                              label: l10n.filterConnecting,
+                              selected: true,
+                            ),
+                          ),
                         ),
-                      ),
-                      AppSpacing.verticalMd,
+                        AppSpacing.verticalMd,
+                      ],
                       Expanded(
                         child: _buildBody(
                           context: context,
@@ -352,9 +358,10 @@ class _SearchResultsView extends StatelessWidget {
         );
       case SearchResultsStatus.loaded:
         if (state.filteredResults.isEmpty) {
+          final showTransitDiscovery = state.canShowTransitDiscovery;
           return Center(
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 24.w),
+            child: SingleChildScrollView(
+              padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 16.h),
               child: Container(
                 key: const Key('search_results_empty'),
                 padding: EdgeInsets.all(24.r),
@@ -384,7 +391,12 @@ class _SearchResultsView extends StatelessWidget {
                     ),
                     AppSpacing.verticalMd,
                     Text(
-                      l10n.noBusesFoundTitle,
+                      showTransitDiscovery
+                          ? l10n.noDirectBusesTitle
+                          : l10n.noBusesFoundTitle,
+                      key: showTransitDiscovery
+                          ? const Key('search_results_no_direct_title')
+                          : null,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.titleMedium?.copyWith(
                         color: headingColor,
@@ -393,20 +405,42 @@ class _SearchResultsView extends StatelessWidget {
                     ),
                     AppSpacing.verticalXs,
                     Text(
-                      l10n.noBusesFoundSubtitle,
+                      showTransitDiscovery
+                          ? l10n.noDirectBusesSubtitle
+                          : l10n.noBusesFoundSubtitle,
+                      key: showTransitDiscovery
+                          ? const Key('search_results_no_direct_subtitle')
+                          : null,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: mutedColor,
                       ),
                     ),
-                    if (state.filterOptions.hasActiveFilters) ...<Widget>[
+                    if (showTransitDiscovery) ...<Widget>[
+                      AppSpacing.verticalLg,
+                      AppSecondaryButton(
+                        key: const Key('search_results_find_transit_button'),
+                        label: l10n.findTransitJourneyCta,
+                        leadingIcon: Icons.alt_route_rounded,
+                        onPressed: () {
+                          context.push(
+                            RoutePath.connectingJourney,
+                            extra: activeCriteria,
+                          );
+                        },
+                      ),
+                    ],
+                    if (state.filterOptions
+                        .hasActiveFiltersExcludingMode()) ...<Widget>[
                       AppSpacing.verticalMd,
                       OutlinedButton(
                         key: const Key('search_results_clear_filters_button'),
                         onPressed: () {
                           context.read<SearchResultsBloc>().add(
-                            const SearchResultsFilterUpdated(
-                              SearchFilterOptions(),
+                            SearchResultsFilterUpdated(
+                              SearchFilterOptions(
+                                journeyMode: state.journeyMode,
+                              ),
                             ),
                           );
                         },
@@ -438,6 +472,24 @@ class _SearchResultsView extends StatelessWidget {
                   _formatDuration(l10n, d, localeCode),
               localeCode: localeCode,
               onTap: () {
+                if (item.legs.isEmpty) {
+                  return;
+                }
+                context.push(
+                  RoutePath.seatSelection,
+                  extra: SeatSelectionArgs(
+                    isConnecting: item.isConnecting,
+                    leg1TripId: item.legs[0].tripId,
+                    leg2TripId: item.isConnecting && item.legs.length >= 2
+                        ? item.legs[1].tripId
+                        : null,
+                    requiredSeatCount: activeCriteria.requiredSeats,
+                    infantCount: activeCriteria.passengers.infants,
+                    passengerBreakdown: activeCriteria.passengers,
+                  ),
+                );
+              },
+              onDetailsTap: () {
                 if (item.isConnecting && item.legs.length >= 2) {
                   context.push(
                     RoutePath.connectionDetails,
@@ -525,62 +577,15 @@ class _SummaryBannerCard extends StatelessWidget {
   }
 }
 
-class _ModeSegmentedBar extends StatelessWidget {
-  const _ModeSegmentedBar({
-    required this.selectedMode,
-    required this.onSelected,
-  });
-
-  final SearchJourneyMode selectedMode;
-  final ValueChanged<SearchJourneyMode> onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return Row(
-      children: <Widget>[
-        Expanded(
-          child: _ModeChip(
-            key: const Key('mode_chip_all'),
-            label: l10n.filterAll,
-            selected: selectedMode == SearchJourneyMode.all,
-            onTap: () => onSelected(SearchJourneyMode.all),
-          ),
-        ),
-        AppSpacing.horizontalSm,
-        Expanded(
-          child: _ModeChip(
-            key: const Key('mode_chip_direct'),
-            label: l10n.filterDirect,
-            selected: selectedMode == SearchJourneyMode.direct,
-            onTap: () => onSelected(SearchJourneyMode.direct),
-          ),
-        ),
-        AppSpacing.horizontalSm,
-        Expanded(
-          child: _ModeChip(
-            key: const Key('mode_chip_connecting'),
-            label: l10n.filterConnecting,
-            selected: selectedMode == SearchJourneyMode.connecting,
-            onTap: () => onSelected(SearchJourneyMode.connecting),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 class _ModeChip extends StatelessWidget {
   const _ModeChip({
     super.key,
     required this.label,
     required this.selected,
-    required this.onTap,
   });
 
   final String label;
   final bool selected;
-  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -599,33 +604,35 @@ class _ModeChip extends StatelessWidget {
       borderRadius: BorderRadius.circular(24.r),
       elevation: (selected || isDark) ? 0 : 1,
       shadowColor: AppColors.primary.withValues(alpha: 0.08),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(24.r),
-        child: Container(
-          height: 38.h,
-          alignment: Alignment.center,
-          padding: EdgeInsets.symmetric(horizontal: 8.w),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24.r),
-            border: selected
-                ? null
-                : Border.all(
-                    color: isDark
-                        ? colorScheme.outline
-                        : AppColors.languageCardUnselectedBorder,
-                  ),
-          ),
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.labelLarge?.copyWith(
-              color: textColor,
-              fontWeight: FontWeight.w600,
-              fontSize: 13.sp,
+      child: Container(
+        height: 36.h,
+        padding: EdgeInsets.symmetric(horizontal: 14.w),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24.r),
+          border: selected
+              ? null
+              : Border.all(
+                  color: isDark
+                      ? colorScheme.outline
+                      : AppColors.languageCardUnselectedBorder,
+                ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Icon(Icons.alt_route_rounded, size: 15.r, color: textColor),
+            AppSpacing.horizontalXs,
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: textColor,
+                fontWeight: FontWeight.w600,
+                fontSize: 13.sp,
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );
@@ -643,6 +650,7 @@ class _SearchResultCard extends StatelessWidget {
     required this.formatDuration,
     required this.localeCode,
     required this.onTap,
+    required this.onDetailsTap,
   });
 
   final SearchResultItem item;
@@ -654,6 +662,7 @@ class _SearchResultCard extends StatelessWidget {
   final String Function(Duration) formatDuration;
   final String localeCode;
   final VoidCallback onTap;
+  final VoidCallback onDetailsTap;
 
   @override
   Widget build(BuildContext context) {
@@ -870,6 +879,67 @@ class _SearchResultCard extends StatelessWidget {
                   ],
                 ),
               ],
+              AppSpacing.verticalSm,
+              Divider(
+                height: 1,
+                color: colorScheme.outlineVariant.withValues(alpha: 0.6),
+              ),
+              AppSpacing.verticalSm,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: <Widget>[
+                  OutlinedButton.icon(
+                    key: Key('search_result_details_${item.id}'),
+                    onPressed: onDetailsTap,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: colorScheme.primary,
+                      side: BorderSide(
+                        color: colorScheme.outlineVariant,
+                      ),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 12.w,
+                        vertical: 6.h,
+                      ),
+                      minimumSize: Size(0, 36.h),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    icon: Icon(Icons.info_outline_rounded, size: 16.r),
+                    label: Text(
+                      l10n.detailsActionButton,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: colorScheme.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  AppSpacing.horizontalSm,
+                  Flexible(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Flexible(
+                          child: Text(
+                            l10n.selectSeatsButton,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: colorScheme.primary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        SizedBox(width: 2.w),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          color: colorScheme.primary,
+                          size: 18.r,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ],
           ),
         ),

@@ -8,6 +8,7 @@ import 'package:jatra_nova/core/di/injection.dart';
 import 'package:jatra_nova/core/error/failure.dart';
 import 'package:jatra_nova/core/route/route_config.dart';
 import 'package:jatra_nova/core/theme/app_colors.dart';
+import 'package:jatra_nova/core/utils/ticket_mutation_signal.dart';
 import 'package:jatra_nova/core/widgets/app_card.dart';
 import 'package:jatra_nova/core/widgets/app_primary_button.dart';
 import 'package:jatra_nova/core/widgets/app_secondary_button.dart';
@@ -182,6 +183,9 @@ class _CancelTicketPageState extends State<CancelTicketPage> {
               state.result != null &&
               !_handledSuccessNavigation) {
             _handledSuccessNavigation = true;
+            if (getIt.isRegistered<TicketMutationSignal>()) {
+              getIt<TicketMutationSignal>().notifyChanged();
+            }
             _showSnackBar(l10n.cancelTicketSuccessNotice);
             final router = GoRouter.maybeOf(context);
             if (router != null && router.canPop()) {

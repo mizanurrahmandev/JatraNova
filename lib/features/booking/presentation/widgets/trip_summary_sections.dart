@@ -312,33 +312,45 @@ class TripFacilitiesCard extends StatelessWidget {
 
 /// Operator cancellation & Ticket Exchange policy card driven strictly by
 /// `bus_operators` SQLite metadata.
-class TripPoliciesCard extends StatelessWidget {
+class TripPoliciesCard extends StatefulWidget {
   const TripPoliciesCard({
     super.key,
     required this.operatorEntity,
     required this.isConnecting,
+    this.hideTicketFlexInfoBehindCheckbox = false,
   });
 
   final TripOperatorEntity operatorEntity;
   final bool isConnecting;
+  final bool hideTicketFlexInfoBehindCheckbox;
+
+  @override
+  State<TripPoliciesCard> createState() => _TripPoliciesCardState();
+}
+
+class _TripPoliciesCardState extends State<TripPoliciesCard> {
+  bool _showTicketFlexInfo = false;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final policy = operatorEntity.cancellationPolicy;
+    final policy = widget.operatorEntity.cancellationPolicy;
 
     final String exchangeText;
-    if (isConnecting) {
+    if (widget.isConnecting) {
       exchangeText = l10n.connectingNonExchangeableNotice;
-    } else if (operatorEntity.allowsExchange) {
+    } else if (widget.operatorEntity.allowsExchange) {
       exchangeText = l10n.exchangeEligibleNotice(
-        operatorEntity.exchangeCutoffMinutes,
+        widget.operatorEntity.exchangeCutoffMinutes,
       );
     } else {
       exchangeText = l10n.exchangeNotSupportedNotice;
     }
+
+    final showTicketFlexSection =
+        !widget.hideTicketFlexInfoBehindCheckbox || _showTicketFlexInfo;
 
     return ProfileMenuCard(
       padding: EdgeInsets.all(AppSpacing.lg.w),
@@ -367,18 +379,46 @@ class TripPoliciesCard extends StatelessWidget {
             ),
             AppSpacing.verticalMd,
             Divider(color: colorScheme.outlineVariant, height: 1),
-            AppSpacing.verticalMd,
-            ProfileSectionHeader(
-              title: l10n.ticketExchangePolicyTitle,
-              leadingIcon: Icons.swap_horiz_rounded,
-            ),
-            AppSpacing.verticalXs,
-            Text(
-              exchangeText,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: colorScheme.onSurfaceVariant,
+            if (widget.hideTicketFlexInfoBehindCheckbox) ...<Widget>[
+              AppSpacing.verticalXs,
+              CheckboxListTile(
+                key: const Key('bus_details_ticket_flex_checkbox'),
+                value: _showTicketFlexInfo,
+                onChanged: (bool? value) {
+                  setState(() {
+                    _showTicketFlexInfo = value ?? false;
+                  });
+                },
+                controlAffinity: ListTileControlAffinity.leading,
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                visualDensity: VisualDensity.compact,
+                activeColor: colorScheme.primary,
+                checkColor: colorScheme.onPrimary,
+                title: Text(
+                  l10n.showTicketFlexInfoLabel,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.onSurface,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
-            ),
+            ],
+            if (showTicketFlexSection) ...<Widget>[
+              AppSpacing.verticalSm,
+              ProfileSectionHeader(
+                title: l10n.ticketExchangePolicyTitle,
+                leadingIcon: Icons.swap_horiz_rounded,
+              ),
+              AppSpacing.verticalXs,
+              Text(
+                exchangeText,
+                key: const Key('bus_details_ticket_flex_info_text'),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
             AppSpacing.verticalSm,
             Text(
               l10n.demoScheduleDisclaimer,

@@ -221,7 +221,7 @@ void main() {
 
   group('Phase 2.4B Booking Flow Integration', () {
     testWidgets(
-      'Direct Search Result -> BusDetailsPage -> SeatSelectionPage acquires hold, preserves countdown on Back nav, and releases hold',
+      'Direct Search Result navigates directly to SeatSelectionPage while Details action opens BusDetailsPage, acquiring hold and preserving countdown on Back nav',
       (WidgetTester tester) async {
         await pumpToHome(tester);
 
@@ -230,13 +230,22 @@ void main() {
         await settleAsync(tester, 250);
         expect(find.byType(SearchResultsPage), findsOneWidget);
 
+        // Optional Details action opens BusDetailsPage (with Ticket Flex info hidden by default)
         await tester.tap(
-          find.byKey(const Key('search_result_card_trip_dac_cgp_d0')),
+          find.byKey(const Key('search_result_details_trip_dac_cgp_d0')),
         );
         await settleAsync(tester, 250);
         expect(find.byType(BusDetailsPage), findsOneWidget);
         expect(find.text('Demo Coastal Non-AC'), findsOneWidget);
         expect(find.text('100% Demo Refund'), findsOneWidget);
+        expect(
+          find.byKey(const Key('bus_details_ticket_flex_checkbox')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('bus_details_ticket_flex_info_text')),
+          findsNothing,
+        );
 
         await tester.tap(
           find.byKey(const Key('bus_details_select_seats_button')),
@@ -355,22 +364,48 @@ void main() {
         await tester.tap(find.byKey(const Key('home_search_button')));
         await settleAsync(tester, 250);
         expect(find.byType(SearchResultsPage), findsOneWidget);
+        expect(
+          find.byKey(const Key('search_results_find_transit_button')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(
+            const Key('search_result_card_trip_dac_rnp_d0_trip_rnp_bgr_d0'),
+          ),
+          findsNothing,
+        );
+
+        await tester.ensureVisible(
+          find.byKey(const Key('search_results_find_transit_button')),
+        );
+        await tester.tap(
+          find.byKey(const Key('search_results_find_transit_button')),
+        );
+        await settleAsync(tester, 300);
+
+        await tester.ensureVisible(
+          find.byKey(const Key('transit_search_button')),
+        );
+        await tester.tap(find.byKey(const Key('transit_search_button')));
+        await settleAsync(tester, 300);
+        expect(find.byType(SearchResultsPage), findsOneWidget);
 
         await tester.tap(
           find.byKey(
-            const Key('search_result_card_trip_dac_rnp_d0_trip_rnp_bgr_d0'),
+            const Key('search_result_details_trip_dac_rnp_d0_trip_rnp_bgr_d0'),
           ),
         );
         await settleAsync(tester, 250);
         expect(find.byType(ConnectionDetailsPage), findsOneWidget);
+        expect(find.text('Transit Details'), findsOneWidget);
         expect(find.text('2 Seats • 1 Infant'), findsOneWidget);
-        expect(find.text('Transfer Hub: Rangpur'), findsOneWidget);
+        expect(find.text('Transfer Point: Rangpur'), findsOneWidget);
 
-        // Verify Transfer Hub heading uses high-contrast onSurface in Dark Mode.
+        // Verify Transfer Point heading uses high-contrast onSurface in Dark Mode.
         getIt<ThemeBloc>().add(const ThemeChanged(ThemeMode.dark));
         await settleAsync(tester, 200);
         final darkHubText = tester.widget<Text>(
-          find.text('Transfer Hub: Rangpur'),
+          find.text('Transfer Point: Rangpur'),
         );
         expect(darkHubText.style?.color, AppTheme.dark.colorScheme.onSurface);
         getIt<ThemeBloc>().add(const ThemeChanged(ThemeMode.light));
@@ -387,7 +422,7 @@ void main() {
           findsOneWidget,
         );
 
-        // Leg 1: pick B1 & C1
+        // Leg 1: pick B1 & C1 -> conditional Next: Leg 2 helper button appears
         await tester.tap(
           find.byKey(const Key('seat_tile_trip_dac_rnp_d0_seat_B1')),
         );
@@ -396,9 +431,20 @@ void main() {
         );
         await tester.pump();
 
-        // Switch to Leg 2: pick D1 & A2
-        await tester.tap(find.byKey(const Key('seat_selection_leg2_tab')));
+        expect(
+          find.byKey(const Key('seat_selection_next_leg2_button')),
+          findsOneWidget,
+        );
+
+        // Tap Next: Leg 2 helper button -> switches to Leg 2 without altering hold/selection
+        await tester.tap(
+          find.byKey(const Key('seat_selection_next_leg2_button')),
+        );
         await settleAsync(tester, 100);
+        expect(
+          find.byKey(const Key('seat_selection_next_leg2_button')),
+          findsNothing,
+        );
         await tester.tap(
           find.byKey(const Key('seat_tile_trip_rnp_bgr_d0_seat_D1')),
         );
@@ -574,13 +620,6 @@ void main() {
         await tester.tap(
           find.byKey(const Key('search_result_card_trip_dac_zyl_d0')),
         );
-        await settleAsync(tester, 250);
-        expect(find.byType(BusDetailsPage), findsOneWidget);
-        expect(tester.takeException(), isNull);
-
-        await tester.tap(
-          find.byKey(const Key('bus_details_select_seats_button')),
-        );
         await waitUntilSeatSelectionLoaded(tester);
         expect(find.byType(SeatSelectionPage), findsOneWidget);
         expect(
@@ -659,13 +698,6 @@ void main() {
 
         await tester.tap(
           find.byKey(const Key('search_result_card_trip_dac_rjh_d0')),
-        );
-        await settleAsync(tester, 250);
-        expect(find.byType(BusDetailsPage), findsOneWidget);
-        expect(find.text('Demo Express AC'), findsOneWidget);
-
-        await tester.tap(
-          find.byKey(const Key('bus_details_select_seats_button')),
         );
         await waitUntilSeatSelectionLoaded(tester);
         expect(find.byType(SeatSelectionPage), findsOneWidget);
@@ -799,12 +831,6 @@ void main() {
         await tester.tap(
           find.byKey(const Key('search_result_card_trip_dac_cgp_d0')),
         );
-        await settleAsync(tester, 250);
-        expect(find.byType(BusDetailsPage), findsOneWidget);
-
-        await tester.tap(
-          find.byKey(const Key('bus_details_select_seats_button')),
-        );
         await waitUntilSeatSelectionLoaded(tester);
         expect(find.byType(SeatSelectionPage), findsOneWidget);
 
@@ -891,10 +917,6 @@ void main() {
         await tester.tap(
           find.byKey(const Key('search_result_card_trip_dac_cgp_d0')),
         );
-        await settleAsync(tester, 250);
-        await tester.tap(
-          find.byKey(const Key('bus_details_select_seats_button')),
-        );
         await waitUntilSeatSelectionLoaded(tester);
 
         await tester.tap(
@@ -918,7 +940,7 @@ void main() {
         await settleAsync(tester, 150);
 
         await tester.tap(
-          find.byKey(const Key('passenger_info_continue_button')),
+          find.byKey(const Key('passenger_info_review_booking_button')),
         );
         await waitUntilBookingReviewLoaded(tester);
 
@@ -951,7 +973,7 @@ void main() {
         // Advance clock by 60s and return to BookingReviewPage -> hold_expiry preserved
         clock.nowUtcMsValue += 60000;
         await tester.tap(
-          find.byKey(const Key('passenger_info_continue_button')),
+          find.byKey(const Key('passenger_info_review_booking_button')),
         );
         await waitUntilBookingReviewLoaded(tester);
 
@@ -1002,13 +1024,6 @@ void main() {
         await tester.tap(
           find.byKey(const Key('search_result_card_trip_dac_cgp_d0')),
         );
-        await settleAsync(tester, 250);
-        await tester.ensureVisible(
-          find.byKey(const Key('bus_details_select_seats_button')),
-        );
-        await tester.tap(
-          find.byKey(const Key('bus_details_select_seats_button')),
-        );
         await waitUntilSeatSelectionLoaded(tester);
 
         await tester.ensureVisible(
@@ -1035,7 +1050,7 @@ void main() {
         await settleAsync(tester, 150);
 
         await tester.tap(
-          find.byKey(const Key('passenger_info_continue_button')),
+          find.byKey(const Key('passenger_info_review_booking_button')),
         );
         await waitUntilBookingReviewLoaded(tester);
 
@@ -1208,6 +1223,131 @@ void main() {
         expect(qrRowsAfterReopen?.length, 1);
         expect(qrRowsAfterReopen?.single[TicketQrTokensCols.tokenHash], initialTokenHash);
         expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'Streamlined flow: SearchResults -> SeatSelection -> PassengerInfo -> DemoPayment refreshes summary after back-nav seat & passenger updates',
+      (WidgetTester tester) async {
+        await pumpToHome(tester);
+
+        await tester.tap(find.byKey(const Key('home_search_button')));
+        await settleAsync(tester, 250);
+
+        // Default card tap skips BusDetailsPage and lands directly on SeatSelectionPage.
+        await tester.tap(
+          find.byKey(const Key('search_result_card_trip_dac_cgp_d0')),
+        );
+        await waitUntilSeatSelectionLoaded(tester);
+        expect(find.byType(BusDetailsPage), findsNothing);
+        expect(find.byType(SeatSelectionPage), findsOneWidget);
+
+        await tester.tap(
+          find.byKey(const Key('seat_tile_trip_dac_cgp_d0_seat_A2')),
+        );
+        await tester.pump();
+        await tester.tap(
+          find.byKey(const Key('seat_selection_confirm_hold_button')),
+        );
+        await waitUntilPassengerInfoLoaded(tester);
+
+        // Fill passenger details and proceed directly to DemoPayment (skipping BookingReview).
+        await tester.enterText(
+          find.byKey(const Key('passenger_slot_1_name_field')),
+          'Tariq Mahmud',
+        );
+        await tester.enterText(
+          find.byKey(const Key('passenger_slot_1_mobile_field')),
+          '01755555555',
+        );
+        await settleAsync(tester, 150);
+
+        Future<void> waitUntilVisibleAndSettled(
+          Finder targetFinder,
+          String label,
+        ) async {
+          for (var i = 0; i < 60; i++) {
+            await tester.pump();
+            await tester.runAsync(
+              () => Future<void>.delayed(const Duration(milliseconds: 50)),
+            );
+            await tester.pump();
+            if (targetFinder.evaluate().isNotEmpty &&
+                find.byType(CircularProgressIndicator).evaluate().isEmpty) {
+              break;
+            }
+          }
+          if (targetFinder.evaluate().isEmpty ||
+              find.byType(CircularProgressIndicator).evaluate().isNotEmpty) {
+            fail(
+              '$label did not settle within 3s: '
+              'target=${targetFinder.evaluate().length}, '
+              'spinners=${find.byType(CircularProgressIndicator).evaluate().length}',
+            );
+          }
+          await tester.pumpAndSettle();
+        }
+
+        await tester.tap(
+          find.byKey(const Key('passenger_info_continue_button')),
+        );
+        await waitUntilVisibleAndSettled(
+          find.byKey(const Key('demo_payment_notice_banner')),
+          'InitialDemoPayment',
+        );
+        expect(find.byType(BookingReviewPage), findsNothing);
+        expect(find.byType(DemoPaymentPage), findsOneWidget);
+        expect(find.byKey(const Key('demo_payment_summary_card')), findsOneWidget);
+        expect(find.textContaining('A2'), findsWidgets);
+        expect(find.textContaining('Tariq Mahmud'), findsWidgets);
+        expect(find.text('৳750'), findsOneWidget);
+
+        // Navigate back to PassengerDetails -> SeatSelection, switch seat to B1, update passenger name.
+        await tester.tap(find.byKey(const Key('demo_payment_back_button')));
+        await waitUntilPassengerInfoLoaded(tester);
+        expect(find.byType(PassengerInformationPage), findsOneWidget);
+
+        await tester.tap(find.byKey(const Key('passenger_info_back_button')));
+        await waitUntilSeatSelectionLoaded(tester);
+        expect(find.byType(SeatSelectionPage), findsOneWidget);
+
+        await tester.ensureVisible(
+          find.byKey(const Key('seat_tile_trip_dac_cgp_d0_seat_A2')),
+        );
+        await tester.tap(
+          find.byKey(const Key('seat_tile_trip_dac_cgp_d0_seat_A2')),
+        );
+        await tester.ensureVisible(
+          find.byKey(const Key('seat_tile_trip_dac_cgp_d0_seat_B1')),
+        );
+        await tester.tap(
+          find.byKey(const Key('seat_tile_trip_dac_cgp_d0_seat_B1')),
+        );
+        await tester.pump();
+        await tester.tap(
+          find.byKey(const Key('seat_selection_confirm_hold_button')),
+        );
+        await waitUntilPassengerInfoLoaded(tester);
+
+        await tester.enterText(
+          find.byKey(const Key('passenger_slot_1_name_field')),
+          'Arif Hasan',
+        );
+        await settleAsync(tester, 150);
+
+        await tester.tap(
+          find.byKey(const Key('passenger_info_continue_button')),
+        );
+        await waitUntilVisibleAndSettled(
+          find.byKey(const Key('demo_payment_notice_banner')),
+          'UpdatedDemoPayment',
+        );
+
+        expect(find.byType(DemoPaymentPage), findsOneWidget);
+        expect(find.textContaining('B1'), findsWidgets);
+        expect(find.textContaining('Arif Hasan'), findsWidgets);
+        expect(find.textContaining('Tariq Mahmud'), findsNothing);
+        expect(find.text('৳750'), findsOneWidget);
       },
     );
   });

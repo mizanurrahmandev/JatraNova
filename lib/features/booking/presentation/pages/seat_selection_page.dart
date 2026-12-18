@@ -772,6 +772,22 @@ class _SeatSelectionBottomBar extends StatelessWidget {
                     ? null
                     : () => _openPassengerInformation(context, state),
               )
+            else if (state.isConnecting &&
+                !state.hasActiveHold &&
+                state.activeLegIndex == 0 &&
+                state.selectedLeg1SeatIds.length == state.requiredSeatCount &&
+                state.selectedLeg2SeatIds.length < state.requiredSeatCount)
+              AppPrimaryButton(
+                key: const Key('seat_selection_next_leg2_button'),
+                label: l10n.nextLegSelectionButton,
+                leadingIcon: Icons.arrow_forward_rounded,
+                isLoading: state.isSubmitting,
+                onPressed: state.isSubmitting
+                    ? null
+                    : () => context.read<SeatSelectionBloc>().add(
+                        const SeatSelectionLegSwitched(1),
+                      ),
+              )
             else
               AppPrimaryButton(
                 key: const Key('seat_selection_confirm_hold_button'),

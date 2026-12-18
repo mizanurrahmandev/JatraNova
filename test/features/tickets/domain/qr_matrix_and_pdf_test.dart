@@ -196,9 +196,10 @@ void main() {
       expect(pdfText, endsWith('%%EOF\n'));
       expect(pdfText, contains('TKT-20261216-12345'));
       expect(pdfText, contains('JN-20261216-ABCDE'));
+      expect(pdfText, contains('Journey Type: Same-Operator Transit'));
       expect(pdfText, contains('LEG 1:'));
       expect(pdfText, contains('LEG 2:'));
-      expect(pdfText, contains('Transfer Hub: Rangpur'));
+      expect(pdfText, contains('Transfer Point: Rangpur'));
       expect(pdfText, contains('re f'));
       expect(pdfText, isNot(contains(sampleRawToken)));
     });

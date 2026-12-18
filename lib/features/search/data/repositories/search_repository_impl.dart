@@ -7,6 +7,7 @@ import 'package:jatra_nova/core/error/failure.dart';
 import 'package:jatra_nova/features/home/domain/entities/home_entities.dart';
 import 'package:jatra_nova/features/search/data/datasources/search_local_datasource.dart';
 import 'package:jatra_nova/features/search/domain/entities/search_criteria.dart';
+import 'package:jatra_nova/features/search/domain/entities/search_filter_options.dart';
 import 'package:jatra_nova/features/search/domain/entities/search_result_item.dart';
 import 'package:jatra_nova/features/search/domain/repositories/i_search_repository.dart';
 
@@ -64,6 +65,7 @@ class SearchRepositoryImpl implements ISearchRepository {
   Future<Either<Failure, List<SearchResultItem>>> searchTrips({
     required SearchCriteria criteria,
     required String languageCode,
+    SearchJourneyMode journeyMode = SearchJourneyMode.all,
   }) async {
     if (!criteria.passengers.isValid ||
         criteria.originStop.id == criteria.destinationStop.id) {
@@ -81,21 +83,25 @@ class SearchRepositoryImpl implements ISearchRepository {
       final dayEndUtcMs = localDayEnd.toUtc().millisecondsSinceEpoch;
       final requiredSeats = criteria.requiredSeats;
 
-      final directRows = await _localDataSource.searchDirectTrips(
-        originStopId: criteria.originStop.id,
-        destinationStopId: criteria.destinationStop.id,
-        dayStartUtcMs: dayStartUtcMs,
-        dayEndUtcMs: dayEndUtcMs,
-        requiredSeats: requiredSeats,
-      );
+      final directRows = journeyMode == SearchJourneyMode.connecting
+          ? const <Map<String, Object?>>[]
+          : await _localDataSource.searchDirectTrips(
+              originStopId: criteria.originStop.id,
+              destinationStopId: criteria.destinationStop.id,
+              dayStartUtcMs: dayStartUtcMs,
+              dayEndUtcMs: dayEndUtcMs,
+              requiredSeats: requiredSeats,
+            );
 
-      final connectingRows = await _localDataSource.searchConnectingTrips(
-        originStopId: criteria.originStop.id,
-        destinationStopId: criteria.destinationStop.id,
-        dayStartUtcMs: dayStartUtcMs,
-        dayEndUtcMs: dayEndUtcMs,
-        requiredSeats: requiredSeats,
-      );
+      final connectingRows = journeyMode == SearchJourneyMode.direct
+          ? const <Map<String, Object?>>[]
+          : await _localDataSource.searchConnectingTrips(
+              originStopId: criteria.originStop.id,
+              destinationStopId: criteria.destinationStop.id,
+              dayStartUtcMs: dayStartUtcMs,
+              dayEndUtcMs: dayEndUtcMs,
+              requiredSeats: requiredSeats,
+            );
 
       final results = <SearchResultItem>[];
 

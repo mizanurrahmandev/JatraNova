@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:jatra_nova/core/constants/app_spacing.dart';
 import 'package:jatra_nova/core/theme/app_colors.dart';
 import 'package:jatra_nova/core/widgets/app_card.dart';
@@ -63,6 +64,16 @@ class DemoPaymentSelectionView extends StatelessWidget {
                   children: <Widget>[
                     _DemoPaymentHeroBanner(l10n: l10n),
                     AppSpacing.verticalLg,
+                    _PaymentSummaryCard(
+                      state: state,
+                      totalAmountText: BookingL10nMapper.formatBdt(
+                        fareSummary.totalPayableMinor,
+                        localeCode,
+                      ),
+                      localeCode: localeCode,
+                      l10n: l10n,
+                    ),
+                    AppSpacing.verticalLg,
                     Text(
                       l10n.paymentMethodTitle,
                       style: theme.textTheme.titleMedium?.copyWith(
@@ -107,14 +118,6 @@ class DemoPaymentSelectionView extends StatelessWidget {
                       selectedOutcome: state.selectedOutcome,
                       l10n: l10n,
                       onOutcomeSelected: onOutcomeSelected,
-                    ),
-                    AppSpacing.verticalLg,
-                    _PaymentSummaryCard(
-                      totalAmountText: BookingL10nMapper.formatBdt(
-                        fareSummary.totalPayableMinor,
-                        localeCode,
-                      ),
-                      l10n: l10n,
                     ),
                     AppSpacing.verticalLg,
                   ],
@@ -523,29 +526,179 @@ class _OutcomeChip extends StatelessWidget {
 
 class _PaymentSummaryCard extends StatelessWidget {
   const _PaymentSummaryCard({
+    required this.state,
     required this.totalAmountText,
+    required this.localeCode,
     required this.l10n,
   });
 
+  final DemoPaymentState state;
   final String totalAmountText;
+  final String localeCode;
   final AppLocalizations l10n;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final leg1 = state.leg1Trip;
+    final leg2 = state.leg2Trip;
+    final conn = state.connectionDetails;
+    final isConnecting = state.isConnecting && leg1 != null && leg2 != null;
+    final breakdown = state.passengerBreakdown ?? state.args?.passengerBreakdown;
+    final seatCount = breakdown?.seatCount ?? state.args?.passengers.length ?? 0;
+    final infants = breakdown?.infants ?? 0;
+    final passengers = state.args?.passengers ?? const [];
+
+    final dateFmt = DateFormat('EEE, d MMM y', localeCode);
+    final timeFmt = DateFormat.jm(localeCode);
+
+    final journeyTypeLabel = state.isConnecting
+        ? l10n.connectingJourneyBadge
+        : l10n.directJourneyBadge;
+    final String? routeText = leg1 == null
+        ? null
+        : isConnecting
+        ? '${leg1.origin.cityName} → ${leg2.destination.cityName}'
+        : '${leg1.origin.cityName} → ${leg1.destination.cityName}';
+    final String? departureText = leg1 == null
+        ? null
+        : '${dateFmt.format(leg1.departureAt)} • ${timeFmt.format(leg1.departureAt)}';
+    final String? operatorBusText = leg1 == null
+        ? null
+        : isConnecting
+        ? leg1.operator.name
+        : '${leg1.operator.name} • ${leg1.busName} (${BookingL10nMapper.resolveBusType(l10n, leg1.busType)})';
+
+    final String seatsText;
+    if (state.leg1SeatNumbers.isNotEmpty) {
+      if (state.isConnecting && state.leg2SeatNumbers.isNotEmpty) {
+        seatsText = l10n.connectingLegSeatsLabel(
+          state.leg1SeatNumbers.join(', '),
+          state.leg2SeatNumbers.join(', '),
+        );
+      } else {
+        seatsText = state.leg1SeatNumbers.join(', ');
+      }
+    } else {
+      seatsText = l10n.seatsCountBadge(seatCount);
+    }
+
+    final String passengerCountSummary = infants > 0
+        ? l10n.seatsWithInfantsSummary(
+            l10n.seatsCountBadge(seatCount),
+            l10n.infantsCount(infants),
+          )
+        : (seatCount == 1
+              ? l10n.passengerSingular(1)
+              : l10n.passengerPlural(seatCount));
+    final passengerNames = passengers
+        .map((p) => p.fullName.trim())
+        .where((name) => name.isNotEmpty)
+        .join(', ');
+    final passengerSummaryText = passengerNames.isEmpty
+        ? passengerCountSummary
+        : '$passengerCountSummary ($passengerNames)';
+
     return AppCard(
       key: const Key('demo_payment_summary_card'),
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text(
-            l10n.paymentSummaryTitle,
-            style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  l10n.bookingSummaryTitle,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              AppSpacing.horizontalSm,
+              Container(
+                key: const Key('demo_payment_journey_type_badge'),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.sm,
+                  vertical: 4.0,
+                ),
+                decoration: BoxDecoration(
+                  color: state.isConnecting
+                      ? AppColors.connectingAccent
+                      : colorScheme.primary,
+                  borderRadius: BorderRadius.circular(12.0),
+                ),
+                child: Text(
+                  journeyTypeLabel,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: AppColors.white,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
           ),
+          if (routeText != null) ...<Widget>[
+            AppSpacing.verticalMd,
+            _SummaryRow(
+              rowKey: const Key('demo_payment_summary_route'),
+              label: l10n.routeLabel,
+              value: routeText,
+            ),
+            if (departureText != null) ...<Widget>[
+              AppSpacing.verticalXs,
+              _SummaryRow(
+                rowKey: const Key('demo_payment_summary_departure'),
+                label: l10n.departureLabel,
+                value: departureText,
+              ),
+            ],
+            if (operatorBusText != null) ...<Widget>[
+              AppSpacing.verticalXs,
+              _SummaryRow(
+                rowKey: const Key('demo_payment_summary_operator'),
+                label: l10n.operatorBusLabel,
+                value: operatorBusText,
+              ),
+            ],
+            if (isConnecting) ...<Widget>[
+              if (conn != null) ...<Widget>[
+                AppSpacing.verticalXs,
+                _SummaryRow(
+                  rowKey: const Key('demo_payment_summary_transfer_hub'),
+                  label: l10n.transferPointLabel,
+                  value: conn.hubStopName,
+                ),
+              ],
+              AppSpacing.verticalXs,
+              _SummaryRow(
+                rowKey: const Key('demo_payment_summary_leg1'),
+                label: l10n.journeyLegLabel(1),
+                value:
+                    '${leg1.origin.cityName} → ${leg1.destination.cityName} • ${leg1.busName} (${BookingL10nMapper.resolveBusType(l10n, leg1.busType)}) • ${timeFmt.format(leg1.departureAt)}',
+              ),
+              AppSpacing.verticalXs,
+              _SummaryRow(
+                rowKey: const Key('demo_payment_summary_leg2'),
+                label: l10n.journeyLegLabel(2),
+                value:
+                    '${leg2.origin.cityName} → ${leg2.destination.cityName} • ${leg2.busName} (${BookingL10nMapper.resolveBusType(l10n, leg2.busType)}) • ${dateFmt.format(leg2.departureAt)}, ${timeFmt.format(leg2.departureAt)}',
+              ),
+            ],
+            AppSpacing.verticalXs,
+            _SummaryRow(
+              rowKey: const Key('demo_payment_summary_seats'),
+              label: l10n.selectedSeatsLabel,
+              value: seatsText,
+            ),
+            AppSpacing.verticalXs,
+            _SummaryRow(
+              rowKey: const Key('demo_payment_summary_passengers'),
+              label: l10n.passengersLabel,
+              value: passengerSummaryText,
+            ),
+          ],
           AppSpacing.verticalMd,
           Divider(height: 1.0, color: colorScheme.outlineVariant),
           AppSpacing.verticalMd,
@@ -576,6 +729,50 @@ class _PaymentSummaryCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _SummaryRow extends StatelessWidget {
+  const _SummaryRow({
+    this.rowKey,
+    required this.label,
+    required this.value,
+  });
+
+  final Key? rowKey;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    return Row(
+      key: rowKey,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        SizedBox(
+          width: 112.0,
+          child: Text(
+            label,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+        AppSpacing.horizontalSm,
+        Expanded(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: colorScheme.onSurface,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -9,25 +9,15 @@ import 'package:jatra_nova/core/localization/locale_bloc.dart';
 import 'package:jatra_nova/core/localization/locale_state.dart';
 import 'package:jatra_nova/core/theme/app_colors.dart';
 import 'package:jatra_nova/features/home/domain/entities/home_entities.dart';
+import 'package:jatra_nova/features/search/domain/entities/search_criteria.dart'
+    show SelectLocationArgs;
 import 'package:jatra_nova/features/search/presentation/bloc/select_location_bloc.dart';
 import 'package:jatra_nova/features/search/presentation/bloc/select_location_event.dart';
 import 'package:jatra_nova/features/search/presentation/bloc/select_location_state.dart';
 import 'package:jatra_nova/l10n/app_localizations.dart';
 
-enum SelectLocationField { from, to }
-
-/// Arguments passed when opening [SelectLocationPage] from Search Buses.
-class SelectLocationArgs {
-  const SelectLocationArgs({
-    required this.field,
-    this.selectedStop,
-    this.oppositeStop,
-  });
-
-  final SelectLocationField field;
-  final StopEntity? selectedStop;
-  final StopEntity? oppositeStop;
-}
+export 'package:jatra_nova/features/search/domain/entities/search_criteria.dart'
+    show SelectLocationArgs, SelectLocationField;
 
 /// Dedicated city selection screen recreated from
 /// `references/search/select_location.jpg`.

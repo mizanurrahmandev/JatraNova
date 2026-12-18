@@ -80,6 +80,7 @@ class FilterSortBloc extends Bloc<FilterSortEvent, FilterSortState> {
         availableOperators: List<FilterOperatorOption>.unmodifiable(operators),
         minFareBoundMinor: boundMin,
         maxFareBoundMinor: boundMax,
+        showJourneyModeFilter: event.showJourneyModeFilter,
       ),
     );
   }
@@ -168,6 +169,12 @@ class FilterSortBloc extends Bloc<FilterSortEvent, FilterSortState> {
     FilterSortResetRequested event,
     Emitter<FilterSortState> emit,
   ) {
-    emit(state.copyWith(options: const SearchFilterOptions()));
+    emit(
+      state.copyWith(
+        options: state.showJourneyModeFilter
+            ? const SearchFilterOptions()
+            : SearchFilterOptions(journeyMode: state.options.journeyMode),
+      ),
+    );
   }
 }

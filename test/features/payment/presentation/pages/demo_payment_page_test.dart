@@ -132,6 +132,7 @@ void main() {
 
   Widget buildApp(
     DemoPaymentState initialState, {
+    Key? pageKey,
     ThemeMode themeMode = ThemeMode.light,
     Locale locale = const Locale('en'),
     void Function(ConfirmedTicketSummary ticket)? onViewETicket,
@@ -158,7 +159,8 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: DemoPaymentPage(
-            args: directArgs,
+            key: pageKey,
+            args: initialState.args ?? directArgs,
             onNavigateToETicket: onViewETicket,
             onNavigateToMyTickets: onMyTickets,
             onNavigateToHome: onHome,
@@ -322,5 +324,162 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('demo_payment_hold_expired_view')), findsOneWidget);
+  });
+
+  testWidgets('renders complete Direct booking summary and reflects updated seats/passengers',
+      (WidgetTester tester) async {
+    final initial = readyState().copyWith(
+      leg1SeatNumbers: const <String>['A1'],
+    );
+    await tester.pumpWidget(buildApp(initial));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('demo_payment_summary_card')), findsOneWidget);
+    expect(find.byKey(const Key('demo_payment_journey_type_badge')), findsOneWidget);
+    expect(find.text('Direct Journey'), findsOneWidget);
+    expect(find.text('Dhaka → Chattogram'), findsOneWidget);
+    expect(find.textContaining('Demo Green Line'), findsWidgets);
+    expect(find.textContaining('Coastal Express'), findsWidgets);
+    expect(find.text('A1'), findsOneWidget);
+    expect(find.textContaining('Guest User'), findsWidgets);
+    expect(find.text('৳650'), findsOneWidget);
+
+    // Simulate returning after editing seats & passenger details
+    final updatedArgs = DemoPaymentArgs(
+      isConnecting: false,
+      leg1TripId: 'trip_1',
+      passengerBreakdown: const PassengerBreakdown(adults: 2),
+      leg1SelectedSeatIds: const <String>['s2', 's3'],
+      passengers: const <BookingDraftPassengerEntity>[
+        BookingDraftPassengerEntity(
+          passengerGroupIndex: 1,
+          fullName: 'Arif Hasan',
+          mobile: '+8801711111111',
+        ),
+        BookingDraftPassengerEntity(
+          passengerGroupIndex: 2,
+          fullName: 'Mina Begum',
+          mobile: '+8801811111111',
+        ),
+      ],
+      expectedTotalAmountMinor: 130000,
+    );
+    final updatedState = readyState().copyWith(
+      args: () => updatedArgs,
+      passengerBreakdown: () => updatedArgs.passengerBreakdown,
+      leg1SeatNumbers: const <String>['B1', 'B2'],
+      fareSummary: () => BookingFareSummary.forDirect(
+        trip: leg1Trip,
+        passengerBreakdown: updatedArgs.passengerBreakdown,
+      ),
+    );
+    await tester.pumpWidget(
+      buildApp(updatedState, pageKey: const ValueKey<String>('updated')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('B1, B2'), findsOneWidget);
+    expect(find.textContaining('Arif Hasan, Mina Begum'), findsOneWidget);
+    expect(find.text('৳1,300'), findsOneWidget);
+  });
+
+  testWidgets('renders Transit booking summary with hub, legs, seats, infants, and total',
+      (WidgetTester tester) async {
+    final leg2Trip = TripDetailsEntity(
+      tripId: 'trip_2',
+      routeId: 'rt_2',
+      operator: op,
+      busName: 'North Express',
+      busType: 'ac',
+      origin: const TripStopPointEntity(
+        stopId: 'stop_rnp',
+        cityCode: 'RNP',
+        cityName: 'Rangpur',
+        terminalPoint: 'Terminal',
+      ),
+      destination: const TripStopPointEntity(
+        stopId: 'stop_bgr',
+        cityCode: 'BGR',
+        cityName: 'Bogura',
+        terminalPoint: 'Satmatha',
+      ),
+      departureAt: DateTime.utc(2026, 12, 20, 14, 0),
+      arrivalAt: DateTime.utc(2026, 12, 20, 16, 30),
+      facilities: const <String>['ac'],
+      fareMinor: 45000,
+      totalSeats: 16,
+      availableSeats: 10,
+    );
+    final leg1TransitTrip = TripDetailsEntity(
+      tripId: 'trip_1',
+      routeId: 'rt_1',
+      operator: op,
+      busName: 'Rangpur Express',
+      busType: 'ac',
+      origin: leg1Trip.origin,
+      destination: leg2Trip.origin,
+      departureAt: DateTime.utc(2026, 12, 20, 7, 0),
+      arrivalAt: DateTime.utc(2026, 12, 20, 12, 30),
+      facilities: const <String>['ac'],
+      fareMinor: 90000,
+      totalSeats: 16,
+      availableSeats: 10,
+    );
+    final conn = ConnectionDetailsEntity(
+      operator: op,
+      leg1: leg1TransitTrip,
+      leg2: leg2Trip,
+      hubStopId: 'stop_rnp',
+      hubStopName: 'Rangpur',
+      transferInstructions: 'Wait at Rangpur hub.',
+      minBufferMinutes: 30,
+      maxBufferMinutes: 240,
+      bufferMinutes: 90,
+      totalFareMinor: 135000,
+      minAvailableSeats: 10,
+    );
+    final transitArgs = DemoPaymentArgs(
+      isConnecting: true,
+      leg1TripId: 'trip_1',
+      leg2TripId: 'trip_2',
+      passengerBreakdown: const PassengerBreakdown(adults: 1, infants: 1),
+      leg1SelectedSeatIds: const <String>['s1'],
+      leg2SelectedSeatIds: const <String>['s2'],
+      passengers: const <BookingDraftPassengerEntity>[
+        BookingDraftPassengerEntity(
+          passengerGroupIndex: 1,
+          fullName: 'Nadia Sultana',
+          mobile: '+8801766666666',
+        ),
+      ],
+      expectedTotalAmountMinor: 135000,
+    );
+    final transitState = readyState().copyWith(
+      args: () => transitArgs,
+      isConnecting: true,
+      passengerBreakdown: () => transitArgs.passengerBreakdown,
+      leg1Trip: () => leg1TransitTrip,
+      leg2Trip: () => leg2Trip,
+      connectionDetails: () => conn,
+      leg1SeatNumbers: const <String>['B1'],
+      leg2SeatNumbers: const <String>['D1'],
+      fareSummary: () => BookingFareSummary.forConnecting(
+        connection: conn,
+        passengerBreakdown: transitArgs.passengerBreakdown,
+      ),
+    );
+
+    await tester.pumpWidget(buildApp(transitState));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Transit'), findsOneWidget);
+    expect(find.text('Dhaka → Bogura'), findsOneWidget);
+    expect(find.byKey(const Key('demo_payment_summary_transfer_hub')), findsOneWidget);
+    expect(find.byKey(const Key('demo_payment_summary_leg1')), findsOneWidget);
+    expect(find.byKey(const Key('demo_payment_summary_leg2')), findsOneWidget);
+    expect(find.text('Leg 1: B1 • Leg 2: D1'), findsOneWidget);
+    expect(find.textContaining('1 Infant'), findsWidgets);
+    expect(find.textContaining('Nadia Sultana'), findsWidgets);
+    expect(find.text('৳1,350'), findsOneWidget);
   });
 }

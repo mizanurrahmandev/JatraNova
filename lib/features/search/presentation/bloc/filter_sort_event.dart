@@ -13,13 +13,19 @@ class FilterSortStarted extends FilterSortEvent {
   const FilterSortStarted({
     required this.initialOptions,
     required this.results,
+    this.showJourneyModeFilter = true,
   });
 
   final SearchFilterOptions initialOptions;
   final List<SearchResultItem> results;
+  final bool showJourneyModeFilter;
 
   @override
-  List<Object?> get props => <Object?>[initialOptions, results];
+  List<Object?> get props => <Object?>[
+    initialOptions,
+    results,
+    showJourneyModeFilter,
+  ];
 }
 
 class FilterSortJourneyModeChanged extends FilterSortEvent {

@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:jatra_nova/core/utils/session_state.dart';
 import 'package:jatra_nova/features/booking/domain/entities/booking_route_args.dart';
+import 'package:jatra_nova/features/booking/presentation/bloc/passenger_info_state.dart';
 
 abstract class PassengerInfoEvent extends Equatable {
   const PassengerInfoEvent();
@@ -88,9 +89,17 @@ class PassengerInfoSlotCleared extends PassengerInfoEvent {
 }
 
 /// Validates all passenger slots against [PassengerInfoValidator] and verifies
-/// authoritative SQLite seat holds before advancing to Booking Review.
+/// authoritative SQLite seat holds before advancing to Demo Payment or optional
+/// Booking Review.
 class PassengerInfoContinueRequested extends PassengerInfoEvent {
-  const PassengerInfoContinueRequested();
+  const PassengerInfoContinueRequested({
+    this.destination = PassengerInfoNextDestination.payment,
+  });
+
+  final PassengerInfoNextDestination destination;
+
+  @override
+  List<Object?> get props => <Object?>[destination];
 }
 
 /// Handles app-wide [SessionBloc] authentication state transitions during

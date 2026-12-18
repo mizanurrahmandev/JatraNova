@@ -7,10 +7,12 @@ import 'package:jatra_nova/core/utils/session_bloc.dart';
 import 'package:jatra_nova/core/utils/session_state.dart';
 import 'package:jatra_nova/features/booking/domain/entities/booking_draft_entity.dart';
 import 'package:jatra_nova/features/booking/domain/entities/trip_details_entity.dart';
+import 'package:jatra_nova/features/booking/domain/entities/trip_seat_entity.dart';
 import 'package:jatra_nova/features/booking/domain/repositories/i_booking_draft_repository.dart';
 import 'package:jatra_nova/features/booking/domain/services/i_booking_clock.dart';
 import 'package:jatra_nova/features/booking/domain/usecases/i_get_connection_details_usecase.dart';
 import 'package:jatra_nova/features/booking/domain/usecases/i_get_trip_details_usecase.dart';
+import 'package:jatra_nova/features/booking/domain/usecases/i_get_trip_seat_map_usecase.dart';
 import 'package:jatra_nova/features/booking/domain/usecases/i_handle_booking_auth_to_guest_transition_usecase.dart';
 import 'package:jatra_nova/features/booking/domain/usecases/i_save_booking_draft_usecase.dart';
 import 'package:jatra_nova/features/booking/domain/usecases/i_verify_seat_holds_usecase.dart';
@@ -32,6 +34,9 @@ class _MockGetTripDetailsUsecase extends Mock implements IGetTripDetailsUsecase 
 
 class _MockGetConnectionDetailsUsecase extends Mock
     implements IGetConnectionDetailsUsecase {}
+
+class _MockGetTripSeatMapUsecase extends Mock
+    implements IGetTripSeatMapUsecase {}
 
 class _MockVerifySeatHoldsUsecase extends Mock
     implements IVerifySeatHoldsUsecase {}
@@ -70,6 +75,7 @@ void main() {
   late _MockExecuteDemoPaymentUsecase executeUsecase;
   late _MockGetTripDetailsUsecase getTripDetailsUsecase;
   late _MockGetConnectionDetailsUsecase getConnectionDetailsUsecase;
+  late _MockGetTripSeatMapUsecase getTripSeatMapUsecase;
   late _MockVerifySeatHoldsUsecase verifySeatHoldsUsecase;
   late _MockBookingDraftRepository draftRepository;
   late _MockSaveBookingDraftUsecase saveDraftUsecase;
@@ -135,6 +141,7 @@ void main() {
     executeUsecase,
     getTripDetailsUsecase,
     getConnectionDetailsUsecase,
+    getTripSeatMapUsecase,
     verifySeatHoldsUsecase,
     draftRepository,
     saveDraftUsecase,
@@ -154,6 +161,7 @@ void main() {
     executeUsecase = _MockExecuteDemoPaymentUsecase();
     getTripDetailsUsecase = _MockGetTripDetailsUsecase();
     getConnectionDetailsUsecase = _MockGetConnectionDetailsUsecase();
+    getTripSeatMapUsecase = _MockGetTripSeatMapUsecase();
     verifySeatHoldsUsecase = _MockVerifySeatHoldsUsecase();
     draftRepository = _MockBookingDraftRepository();
     saveDraftUsecase = _MockSaveBookingDraftUsecase();
@@ -171,6 +179,23 @@ void main() {
         languageCode: any(named: 'languageCode'),
       ),
     ).thenAnswer((_) async => Right<Failure, TripDetailsEntity>(trip));
+    when(
+      () => getTripSeatMapUsecase(tripId: any(named: 'tripId')),
+    ).thenAnswer(
+      (_) async => const Right<Failure, TripSeatMapEntity>(
+        TripSeatMapEntity(
+          tripId: 'trip_1',
+          seats: <TripSeatEntity>[
+            TripSeatEntity(
+              id: 's1',
+              tripId: 'trip_1',
+              seatNumber: 'A1',
+              status: SeatAvailabilityStatus.heldBySelf,
+            ),
+          ],
+        ),
+      ),
+    );
     when(() => draftRepository.getDraft()).thenAnswer(
       (_) async => const Right<Failure, BookingDraftEntity?>(null),
     );
@@ -309,4 +334,16 @@ void main() {
       expect(bloc.state.remainingHoldSeconds, 0);
     },
   );
+
+  test('resolves authoritative seat numbers for direct booking summary', () async {
+    final bloc = createBloc();
+    addTearDown(bloc.close);
+
+    bloc.add(DemoPaymentStarted(directArgs));
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+
+    expect(bloc.state.status, DemoPaymentViewStatus.ready);
+    expect(bloc.state.leg1SeatNumbers, const <String>['A1']);
+    expect(bloc.state.leg2SeatNumbers, isEmpty);
+  });
 }

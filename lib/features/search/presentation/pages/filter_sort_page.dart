@@ -30,6 +30,7 @@ class FilterSortPage extends StatelessWidget {
           FilterSortStarted(
             initialOptions: args.options,
             results: args.results,
+            showJourneyModeFilter: args.showJourneyModeFilter,
           ),
         ),
       child: const _FilterSortView(),
@@ -197,60 +198,64 @@ class _FilterSortView extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: <Widget>[
-                              _SectionTitle(
-                                title: l10n.journeyTypeSection,
-                                color: headingColor,
-                              ),
-                              AppSpacing.verticalSm,
-                              Row(
-                                children: <Widget>[
-                                  Expanded(
-                                    child: _JourneyChip(
-                                      key: const Key('filter_mode_all'),
-                                      label: l10n.filterAll,
-                                      selected:
-                                          state.options.journeyMode ==
-                                          SearchJourneyMode.all,
-                                      onTap: () => bloc.add(
-                                        const FilterSortJourneyModeChanged(
-                                          SearchJourneyMode.all,
+                              if (state.showJourneyModeFilter) ...<Widget>[
+                                _SectionTitle(
+                                  title: l10n.journeyTypeSection,
+                                  color: headingColor,
+                                ),
+                                AppSpacing.verticalSm,
+                                Row(
+                                  children: <Widget>[
+                                    Expanded(
+                                      child: _JourneyChip(
+                                        key: const Key('filter_mode_all'),
+                                        label: l10n.filterAll,
+                                        selected:
+                                            state.options.journeyMode ==
+                                            SearchJourneyMode.all,
+                                        onTap: () => bloc.add(
+                                          const FilterSortJourneyModeChanged(
+                                            SearchJourneyMode.all,
+                                          ),
                                         ),
                                       ),
                                     ),
-                                  ),
-                                  AppSpacing.horizontalSm,
-                                  Expanded(
-                                    child: _JourneyChip(
-                                      key: const Key('filter_mode_direct'),
-                                      label: l10n.filterDirect,
-                                      selected:
-                                          state.options.journeyMode ==
-                                          SearchJourneyMode.direct,
-                                      onTap: () => bloc.add(
-                                        const FilterSortJourneyModeChanged(
-                                          SearchJourneyMode.direct,
+                                    AppSpacing.horizontalSm,
+                                    Expanded(
+                                      child: _JourneyChip(
+                                        key: const Key('filter_mode_direct'),
+                                        label: l10n.filterDirect,
+                                        selected:
+                                            state.options.journeyMode ==
+                                            SearchJourneyMode.direct,
+                                        onTap: () => bloc.add(
+                                          const FilterSortJourneyModeChanged(
+                                            SearchJourneyMode.direct,
+                                          ),
                                         ),
                                       ),
                                     ),
-                                  ),
-                                  AppSpacing.horizontalSm,
-                                  Expanded(
-                                    child: _JourneyChip(
-                                      key: const Key('filter_mode_connecting'),
-                                      label: l10n.filterConnecting,
-                                      selected:
-                                          state.options.journeyMode ==
-                                          SearchJourneyMode.connecting,
-                                      onTap: () => bloc.add(
-                                        const FilterSortJourneyModeChanged(
-                                          SearchJourneyMode.connecting,
+                                    AppSpacing.horizontalSm,
+                                    Expanded(
+                                      child: _JourneyChip(
+                                        key: const Key(
+                                          'filter_mode_connecting',
+                                        ),
+                                        label: l10n.filterConnecting,
+                                        selected:
+                                            state.options.journeyMode ==
+                                            SearchJourneyMode.connecting,
+                                        onTap: () => bloc.add(
+                                          const FilterSortJourneyModeChanged(
+                                            SearchJourneyMode.connecting,
+                                          ),
                                         ),
                                       ),
                                     ),
-                                  ),
-                                ],
-                              ),
-                              Divider(height: 24.h, color: borderColor),
+                                  ],
+                                ),
+                                Divider(height: 24.h, color: borderColor),
+                              ],
                               _SectionTitle(
                                 title: l10n.sortBySection,
                                 color: headingColor,

@@ -629,13 +629,13 @@ abstract class AppLocalizations {
   /// No description provided for @connectingJourney.
   ///
   /// In en, this message translates to:
-  /// **'Connecting\nJourney'**
+  /// **'Transit\nJourney'**
   String get connectingJourney;
 
   /// No description provided for @connectingJourneyDesc.
   ///
   /// In en, this message translates to:
-  /// **'Same-operator hub transfer'**
+  /// **'Same-operator transfer point'**
   String get connectingJourneyDesc;
 
   /// No description provided for @ticketHandover.
@@ -743,7 +743,7 @@ abstract class AppLocalizations {
   /// No description provided for @connectingJourneyPlaceholderTitle.
   ///
   /// In en, this message translates to:
-  /// **'Connecting Journey'**
+  /// **'Transit Journey'**
   String get connectingJourneyPlaceholderTitle;
 
   /// No description provided for @handoverPlaceholderTitle.
@@ -917,7 +917,7 @@ abstract class AppLocalizations {
   /// No description provided for @filterConnecting.
   ///
   /// In en, this message translates to:
-  /// **'Connecting'**
+  /// **'Transit'**
   String get filterConnecting;
 
   /// No description provided for @seatsCountBadge.
@@ -950,6 +950,24 @@ abstract class AppLocalizations {
   /// **'Try changing your route, travel date, or filters.'**
   String get noBusesFoundSubtitle;
 
+  /// No description provided for @noDirectBusesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Direct Buses Available'**
+  String get noDirectBusesTitle;
+
+  /// No description provided for @noDirectBusesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no direct buses available for this route. You can check whether a Transit Journey is available instead.'**
+  String get noDirectBusesSubtitle;
+
+  /// No description provided for @findTransitJourneyCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Find Transit Journey'**
+  String get findTransitJourneyCta;
+
   /// No description provided for @clearFilters.
   ///
   /// In en, this message translates to:
@@ -977,7 +995,7 @@ abstract class AppLocalizations {
   /// No description provided for @connectingJourneyBadge.
   ///
   /// In en, this message translates to:
-  /// **'Connecting'**
+  /// **'Transit'**
   String get connectingJourneyBadge;
 
   /// No description provided for @busDetailsPendingNotice.
@@ -1421,7 +1439,7 @@ abstract class AppLocalizations {
   /// No description provided for @transferPointLabel.
   ///
   /// In en, this message translates to:
-  /// **'Transfer Hub'**
+  /// **'Transfer Point'**
   String get transferPointLabel;
 
   /// No description provided for @ticketStatusIssued.
@@ -2015,7 +2033,7 @@ abstract class AppLocalizations {
   /// No description provided for @connectionDetailsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Connection Details'**
+  /// **'Transit Details'**
   String get connectionDetailsTitle;
 
   /// No description provided for @selectSeatsButton.
@@ -2141,7 +2159,7 @@ abstract class AppLocalizations {
   /// No description provided for @connectingNonExchangeableNotice.
   ///
   /// In en, this message translates to:
-  /// **'Connecting Journey tickets cannot use Ticket Flex in this demo.'**
+  /// **'Transit Journey tickets cannot use Ticket Flex in this demo.'**
   String get connectingNonExchangeableNotice;
 
   /// No description provided for @legLabel.
@@ -2153,19 +2171,19 @@ abstract class AppLocalizations {
   /// No description provided for @transferPointTitle.
   ///
   /// In en, this message translates to:
-  /// **'Transfer Hub & Rules'**
+  /// **'Transfer Point & Rules'**
   String get transferPointTitle;
 
   /// No description provided for @transferHubLabel.
   ///
   /// In en, this message translates to:
-  /// **'Transfer Hub: {hub}'**
+  /// **'Transfer Point: {hub}'**
   String transferHubLabel(String hub);
 
   /// No description provided for @layoverWaitLabel.
   ///
   /// In en, this message translates to:
-  /// **'Waiting time: {duration} (allowed {min}–{max} min)'**
+  /// **'Transit waiting time: {duration} (allowed {min}–{max} min)'**
   String layoverWaitLabel(String duration, int min, int max);
 
   /// No description provided for @sameOperatorNotice.
@@ -2597,7 +2615,7 @@ abstract class AppLocalizations {
   /// No description provided for @bookingReviewConnectingNotice.
   ///
   /// In en, this message translates to:
-  /// **'One Master Booking covers both legs under the same operator with separate seats per leg.'**
+  /// **'One Master Booking covers both Transit legs under the same operator with separate seats per leg.'**
   String get bookingReviewConnectingNotice;
 
   /// No description provided for @bookingReviewPaymentPendingNotice.
@@ -3443,7 +3461,7 @@ abstract class AppLocalizations {
   /// No description provided for @ticketDetailsTransferSummary.
   ///
   /// In en, this message translates to:
-  /// **'Transfer Hub: {hub}'**
+  /// **'Transfer Point: {hub}'**
   String ticketDetailsTransferSummary(String hub);
 
   /// No description provided for @ticketDetailsViewDetailsButton.
@@ -3647,7 +3665,7 @@ abstract class AppLocalizations {
   /// No description provided for @cancelTicketConnectingNotice.
   ///
   /// In en, this message translates to:
-  /// **'This is a connecting journey ticket. Cancelling will cancel both legs of this passenger\'s Master E-Ticket together while other passengers remain unaffected.'**
+  /// **'This is a Transit Journey ticket. Cancelling will cancel both legs of this passenger\'s Master E-Ticket together while other passengers remain unaffected.'**
   String get cancelTicketConnectingNotice;
 
   /// No description provided for @cancelTicketCutoffLabel.
@@ -4376,7 +4394,7 @@ abstract class AppLocalizations {
   /// No description provided for @ticketFlexIneligibleConnecting.
   ///
   /// In en, this message translates to:
-  /// **'Connecting journey tickets cannot use Ticket Flex in this demo.'**
+  /// **'Transit journeys are not eligible for Ticket Flex in this demo.'**
   String get ticketFlexIneligibleConnecting;
 
   /// No description provided for @ticketFlexIneligibleNotIssued.
@@ -4666,6 +4684,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Refresh'**
   String get refreshActionLabel;
+
+  /// No description provided for @transitOverviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Transit'**
+  String get transitOverviewTitle;
+
+  /// No description provided for @transitGuideBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Same-Operator Transit'**
+  String get transitGuideBadge;
+
+  /// No description provided for @transitGuideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How Transit Journeys Work'**
+  String get transitGuideTitle;
+
+  /// No description provided for @transitNodeBus1.
+  ///
+  /// In en, this message translates to:
+  /// **'Bus 1'**
+  String get transitNodeBus1;
+
+  /// No description provided for @transitNodeHub.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer Point'**
+  String get transitNodeHub;
+
+  /// No description provided for @transitNodeBus2.
+  ///
+  /// In en, this message translates to:
+  /// **'Bus 2'**
+  String get transitNodeBus2;
+
+  /// No description provided for @transitChipTwoBuses.
+  ///
+  /// In en, this message translates to:
+  /// **'2 Buses'**
+  String get transitChipTwoBuses;
+
+  /// No description provided for @transitChipOneBooking.
+  ///
+  /// In en, this message translates to:
+  /// **'1 Booking'**
+  String get transitChipOneBooking;
+
+  /// No description provided for @transitChipOneCheckout.
+  ///
+  /// In en, this message translates to:
+  /// **'1 Checkout'**
+  String get transitChipOneCheckout;
+
+  /// No description provided for @transitChipMasterTicketPerPassenger.
+  ///
+  /// In en, this message translates to:
+  /// **'1 Master E-Ticket per passenger'**
+  String get transitChipMasterTicketPerPassenger;
+
+  /// No description provided for @transitRuleSameOperator.
+  ///
+  /// In en, this message translates to:
+  /// **'Both legs operate under the same bus operator through a compatible transfer point.'**
+  String get transitRuleSameOperator;
+
+  /// No description provided for @transitRuleBufferWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Transit waiting time must satisfy the active transfer rule of 30–240 minutes.'**
+  String get transitRuleBufferWindow;
+
+  /// No description provided for @transitRuleMasterTicket.
+  ///
+  /// In en, this message translates to:
+  /// **'One checkout covers both legs and issues one Master E-Ticket per seat-occupying passenger.'**
+  String get transitRuleMasterTicket;
+
+  /// No description provided for @transitQuickSearchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore Transit Routes'**
+  String get transitQuickSearchTitle;
+
+  /// No description provided for @transitQuickSearchSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a corridor or try Dhaka → Bogura to view live demo Transit schedules.'**
+  String get transitQuickSearchSubtitle;
+
+  /// No description provided for @transitFindBusesButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Transit Journeys'**
+  String get transitFindBusesButton;
+
+  /// No description provided for @transitAvailablePreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Available Demo Transit Options'**
+  String get transitAvailablePreviewTitle;
+
+  /// No description provided for @transitPreviewEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Transit Schedules for This Selection'**
+  String get transitPreviewEmptyTitle;
+
+  /// No description provided for @transitPreviewEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another date or route such as Dhaka → Bogura to explore seeded Transit journeys.'**
+  String get transitPreviewEmptySubtitle;
+
+  /// No description provided for @transitTapToViewDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap card for details'**
+  String get transitTapToViewDetails;
+
+  /// No description provided for @nextLegSelectionButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: Leg 2'**
+  String get nextLegSelectionButton;
+
+  /// No description provided for @detailsActionButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get detailsActionButton;
+
+  /// No description provided for @showTicketFlexInfoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Ticket Flex information'**
+  String get showTicketFlexInfoLabel;
+
+  /// No description provided for @reviewBookingButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Review Booking'**
+  String get reviewBookingButton;
+
+  /// No description provided for @bookingSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking Summary'**
+  String get bookingSummaryTitle;
+
+  /// No description provided for @routeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Route'**
+  String get routeLabel;
+
+  /// No description provided for @operatorBusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Operator & Bus'**
+  String get operatorBusLabel;
 }
 
 class _AppLocalizationsDelegate

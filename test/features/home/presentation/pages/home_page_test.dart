@@ -82,7 +82,7 @@ void main() {
   }
 
   testWidgets(
-    'HomePage renders guest greeting, search card, popular routes, popular buses with seats, and feature cards under MainShellPage in English',
+    'HomePage renders guest greeting, search card, popular routes, and popular buses without Transit or Ticket Flex shortcuts under MainShellPage in English',
     (WidgetTester tester) async {
       await pumpToHomePage(tester);
 
@@ -117,12 +117,28 @@ void main() {
 
       expect(
         find.byKey(const Key('home_connecting_journey_card')),
-        findsOneWidget,
+        findsNothing,
       );
       expect(
         find.byKey(const Key('home_ticket_exchange_card')),
-        findsOneWidget,
+        findsNothing,
       );
+      expect(find.textContaining('Ticket Flex'), findsNothing);
+      expect(find.textContaining('Transit'), findsNothing);
+
+      final popularRoutesTitleBottom = tester
+          .getBottomLeft(find.text('Popular Routes'))
+          .dy;
+      final popularBusesTitleTop = tester
+          .getTopLeft(find.text('Popular Buses'))
+          .dy;
+      expect(popularBusesTitleTop, greaterThan(popularRoutesTitleBottom));
+
+      // Verify no unexpected leftover shortcut gap between Popular Routes cards and Popular Buses header.
+      final firstRouteCardBottom = tester
+          .getBottomLeft(find.textContaining('Dhaka →').first)
+          .dy;
+      expect(popularBusesTitleTop - firstRouteCardBottom, lessThan(80.0));
 
       expect(find.byKey(const Key('home_profile_avatar_button')), findsNothing);
       expect(find.byType(MainShellPage), findsOneWidget);
@@ -353,20 +369,6 @@ void main() {
       ElevatedButton searchCtaButton() => tester.widget<ElevatedButton>(
         find.byKey(const Key('home_search_button')),
       );
-      Material shortcutMaterial(Key cardKey) => tester.widget<Material>(
-        find
-            .ancestor(of: find.byKey(cardKey), matching: find.byType(Material))
-            .first,
-      );
-      Container shortcutBorderContainer(Key cardKey) =>
-          tester.widget<Container>(
-            find
-                .descendant(
-                  of: find.byKey(cardKey),
-                  matching: find.byType(Container),
-                )
-                .first,
-          );
 
       expect(homeScaffold().backgroundColor, AppColors.lightScaffold);
 
@@ -398,21 +400,6 @@ void main() {
         }),
         AppColors.lightTextMuted,
       );
-
-      expect(
-        shortcutMaterial(const Key('home_connecting_journey_card')).color,
-        AppColors.lightSurface,
-      );
-      final lightShortcutDeco =
-          shortcutBorderContainer(
-                const Key('home_connecting_journey_card'),
-              ).decoration!
-              as BoxDecoration;
-      expect(
-        (lightShortcutDeco.border! as Border).top.color,
-        AppColors.lightCardBorder,
-      );
-      expect(lightShortcutDeco.boxShadow, isNull);
 
       // Switch dynamically to Dark Theme via ThemeBloc (no restart)
       getIt<ThemeBloc>().add(const ThemeChanged(ThemeMode.dark));
@@ -454,35 +441,6 @@ void main() {
         }),
         AppColors.darkTextMuted,
       );
-
-      expect(
-        shortcutMaterial(const Key('home_connecting_journey_card')).color,
-        AppColors.darkSurface,
-      );
-      expect(
-        shortcutMaterial(const Key('home_ticket_exchange_card')).color,
-        AppColors.darkSurface,
-      );
-      final darkShortcutDeco =
-          shortcutBorderContainer(
-                const Key('home_ticket_exchange_card'),
-              ).decoration!
-              as BoxDecoration;
-      expect(
-        (darkShortcutDeco.border! as Border).top.color,
-        AppColors.darkCardBorder,
-      );
-      expect(darkShortcutDeco.boxShadow, isNull);
-
-      final connectingTitle = tester.widget<Text>(
-        find
-            .descendant(
-              of: find.byKey(const Key('home_connecting_journey_card')),
-              matching: find.byType(Text),
-            )
-            .first,
-      );
-      expect(connectingTitle.style?.color, AppColors.darkTextPrimary);
 
       // Switch back to Light Theme dynamically
       getIt<ThemeBloc>().add(const ThemeChanged(ThemeMode.light));

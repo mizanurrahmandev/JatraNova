@@ -8,10 +8,12 @@ import 'package:jatra_nova/core/utils/session_state.dart';
 import 'package:jatra_nova/features/booking/domain/entities/booking_draft_entity.dart';
 import 'package:jatra_nova/features/booking/domain/entities/booking_fare_summary.dart';
 import 'package:jatra_nova/features/booking/domain/entities/trip_details_entity.dart';
+import 'package:jatra_nova/features/booking/domain/entities/trip_seat_entity.dart';
 import 'package:jatra_nova/features/booking/domain/repositories/i_booking_draft_repository.dart';
 import 'package:jatra_nova/features/booking/domain/services/i_booking_clock.dart';
 import 'package:jatra_nova/features/booking/domain/usecases/i_get_connection_details_usecase.dart';
 import 'package:jatra_nova/features/booking/domain/usecases/i_get_trip_details_usecase.dart';
+import 'package:jatra_nova/features/booking/domain/usecases/i_get_trip_seat_map_usecase.dart';
 import 'package:jatra_nova/features/booking/domain/usecases/i_handle_booking_auth_to_guest_transition_usecase.dart';
 import 'package:jatra_nova/features/booking/domain/usecases/i_save_booking_draft_usecase.dart';
 import 'package:jatra_nova/features/booking/domain/usecases/i_verify_seat_holds_usecase.dart';
@@ -31,6 +33,7 @@ class DemoPaymentBloc extends Bloc<DemoPaymentEvent, DemoPaymentState> {
     this._executeDemoPaymentUsecase,
     this._getTripDetailsUsecase,
     this._getConnectionDetailsUsecase,
+    this._getTripSeatMapUsecase,
     this._verifySeatHoldsUsecase,
     this._bookingDraftRepository,
     this._saveBookingDraftUsecase,
@@ -69,6 +72,7 @@ class DemoPaymentBloc extends Bloc<DemoPaymentEvent, DemoPaymentState> {
   final IExecuteDemoPaymentUsecase _executeDemoPaymentUsecase;
   final IGetTripDetailsUsecase _getTripDetailsUsecase;
   final IGetConnectionDetailsUsecase _getConnectionDetailsUsecase;
+  final IGetTripSeatMapUsecase _getTripSeatMapUsecase;
   final IVerifySeatHoldsUsecase _verifySeatHoldsUsecase;
   final IBookingDraftRepository _bookingDraftRepository;
   final ISaveBookingDraftUsecase _saveBookingDraftUsecase;
@@ -264,6 +268,98 @@ class DemoPaymentBloc extends Bloc<DemoPaymentEvent, DemoPaymentState> {
       return;
     }
 
+    final leg1MapRes = await _getTripSeatMapUsecase(
+      tripId: event.args.leg1TripId.trim(),
+    );
+    if (generation != _loadGeneration || isClosed) return;
+    final Failure? leg1MapFailure = leg1MapRes.fold((f) => f, (_) => null);
+    if (leg1MapFailure != null) {
+      emit(
+        state.copyWith(
+          status: DemoPaymentViewStatus.failure,
+          leg1Trip: () => leg1Trip,
+          leg2Trip: () => leg2Trip,
+          connectionDetails: () => connectionDetails,
+          fareSummary: () => fareSummary,
+          activeHoldExpiry: () => authoritativeExpiry,
+          remainingHoldSeconds: initialRemaining,
+          fatalFailure: () => leg1MapFailure,
+        ),
+      );
+      return;
+    }
+    final leg1Map = leg1MapRes.fold((_) => null, (m) => m)!;
+    final leg1SeatNumbers = _resolveSeatNumbers(
+      leg1Map,
+      event.args.leg1SelectedSeatIds,
+    );
+    if (leg1SeatNumbers == null) {
+      emit(
+        state.copyWith(
+          status: DemoPaymentViewStatus.failure,
+          leg1Trip: () => leg1Trip,
+          leg2Trip: () => leg2Trip,
+          connectionDetails: () => connectionDetails,
+          fareSummary: () => fareSummary,
+          activeHoldExpiry: () => authoritativeExpiry,
+          remainingHoldSeconds: initialRemaining,
+          fatalFailure: () => const Failure(
+            type: FailureType.notFound,
+            code: 'payment_missing_seat_data',
+          ),
+        ),
+      );
+      return;
+    }
+
+    List<String> leg2SeatNumbers = const <String>[];
+    if (event.args.isConnecting) {
+      final leg2MapRes = await _getTripSeatMapUsecase(
+        tripId: event.args.leg2TripId!.trim(),
+      );
+      if (generation != _loadGeneration || isClosed) return;
+      final Failure? leg2MapFailure = leg2MapRes.fold((f) => f, (_) => null);
+      if (leg2MapFailure != null) {
+        emit(
+          state.copyWith(
+            status: DemoPaymentViewStatus.failure,
+            leg1Trip: () => leg1Trip,
+            leg2Trip: () => leg2Trip,
+            connectionDetails: () => connectionDetails,
+            fareSummary: () => fareSummary,
+            activeHoldExpiry: () => authoritativeExpiry,
+            remainingHoldSeconds: initialRemaining,
+            fatalFailure: () => leg2MapFailure,
+          ),
+        );
+        return;
+      }
+      final leg2Map = leg2MapRes.fold((_) => null, (m) => m)!;
+      final resolved2 = _resolveSeatNumbers(
+        leg2Map,
+        event.args.leg2SelectedSeatIds,
+      );
+      if (resolved2 == null) {
+        emit(
+          state.copyWith(
+            status: DemoPaymentViewStatus.failure,
+            leg1Trip: () => leg1Trip,
+            leg2Trip: () => leg2Trip,
+            connectionDetails: () => connectionDetails,
+            fareSummary: () => fareSummary,
+            activeHoldExpiry: () => authoritativeExpiry,
+            remainingHoldSeconds: initialRemaining,
+            fatalFailure: () => const Failure(
+              type: FailureType.notFound,
+              code: 'payment_missing_seat_data',
+            ),
+          ),
+        );
+        return;
+      }
+      leg2SeatNumbers = resolved2;
+    }
+
     _startCountdown();
     emit(
       state.copyWith(
@@ -271,6 +367,8 @@ class DemoPaymentBloc extends Bloc<DemoPaymentEvent, DemoPaymentState> {
         leg1Trip: () => leg1Trip,
         leg2Trip: () => leg2Trip,
         connectionDetails: () => connectionDetails,
+        leg1SeatNumbers: List<String>.unmodifiable(leg1SeatNumbers),
+        leg2SeatNumbers: List<String>.unmodifiable(leg2SeatNumbers),
         fareSummary: () => fareSummary,
         activeHoldExpiry: () => authoritativeExpiry,
         remainingHoldSeconds: initialRemaining,
@@ -707,6 +805,24 @@ class DemoPaymentBloc extends Bloc<DemoPaymentEvent, DemoPaymentState> {
       if (args.isConnecting && leg2Id != null && leg2Id.isNotEmpty)
         leg2Id: List<String>.unmodifiable(args.leg2SelectedSeatIds),
     };
+  }
+
+  List<String>? _resolveSeatNumbers(
+    TripSeatMapEntity seatMap,
+    List<String> requestedSeatIds,
+  ) {
+    final byId = <String, String>{
+      for (final seat in seatMap.seats) seat.id: seat.seatNumber,
+    };
+    final result = <String>[];
+    for (final id in requestedSeatIds) {
+      final seatNumber = byId[id];
+      if (seatNumber == null || seatNumber.trim().isEmpty) {
+        return null;
+      }
+      result.add(seatNumber);
+    }
+    return result;
   }
 
   bool _isSessionAuthenticated(SessionState session) {

@@ -54,6 +54,14 @@ class SearchFilterOptions extends Equatable {
       maxFareMinor != null ||
       operatorIds.isNotEmpty;
 
+  bool hasActiveFiltersExcludingMode() =>
+      sortBy != SearchSortBy.departureTime ||
+      busTypes.isNotEmpty ||
+      timeSlots.isNotEmpty ||
+      minFareMinor != null ||
+      maxFareMinor != null ||
+      operatorIds.isNotEmpty;
+
   SearchFilterOptions copyWith({
     SearchJourneyMode? journeyMode,
     SearchSortBy? sortBy,
@@ -91,13 +99,15 @@ class SearchFilterArgs extends Equatable {
   const SearchFilterArgs({
     required this.options,
     this.results = const <SearchResultItem>[],
+    this.showJourneyModeFilter = true,
   });
 
   final SearchFilterOptions options;
   final List<SearchResultItem> results;
+  final bool showJourneyModeFilter;
 
   @override
-  List<Object?> get props => <Object?>[options, results];
+  List<Object?> get props => <Object?>[options, results, showJourneyModeFilter];
 }
 
 /// Applies journey mode, [SearchFilterOptions], and sorting deterministically.

@@ -36,6 +36,8 @@ class DemoPaymentState extends Equatable {
     this.leg1Trip,
     this.leg2Trip,
     this.connectionDetails,
+    this.leg1SeatNumbers = const <String>[],
+    this.leg2SeatNumbers = const <String>[],
     this.fareSummary,
     this.activeHoldExpiry,
     this.remainingHoldSeconds = 0,
@@ -58,6 +60,8 @@ class DemoPaymentState extends Equatable {
   final TripDetailsEntity? leg1Trip;
   final TripDetailsEntity? leg2Trip;
   final ConnectionDetailsEntity? connectionDetails;
+  final List<String> leg1SeatNumbers;
+  final List<String> leg2SeatNumbers;
   final BookingFareSummary? fareSummary;
   final DateTime? activeHoldExpiry;
   final int remainingHoldSeconds;
@@ -90,6 +94,8 @@ class DemoPaymentState extends Equatable {
     TripDetailsEntity? Function()? leg1Trip,
     TripDetailsEntity? Function()? leg2Trip,
     ConnectionDetailsEntity? Function()? connectionDetails,
+    List<String>? leg1SeatNumbers,
+    List<String>? leg2SeatNumbers,
     BookingFareSummary? Function()? fareSummary,
     DateTime? Function()? activeHoldExpiry,
     int? remainingHoldSeconds,
@@ -120,6 +126,8 @@ class DemoPaymentState extends Equatable {
       connectionDetails: connectionDetails != null
           ? connectionDetails()
           : this.connectionDetails,
+      leg1SeatNumbers: leg1SeatNumbers ?? this.leg1SeatNumbers,
+      leg2SeatNumbers: leg2SeatNumbers ?? this.leg2SeatNumbers,
       fareSummary: fareSummary != null ? fareSummary() : this.fareSummary,
       activeHoldExpiry: activeHoldExpiry != null
           ? activeHoldExpiry()
@@ -149,6 +157,8 @@ class DemoPaymentState extends Equatable {
     leg1Trip,
     leg2Trip,
     connectionDetails,
+    leg1SeatNumbers,
+    leg2SeatNumbers,
     fareSummary,
     activeHoldExpiry,
     remainingHoldSeconds,

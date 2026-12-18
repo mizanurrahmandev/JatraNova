@@ -15,7 +15,6 @@ import 'package:jatra_nova/features/search/domain/entities/search_criteria.dart'
 import 'package:jatra_nova/features/search/presentation/bloc/search_bloc.dart';
 import 'package:jatra_nova/features/search/presentation/bloc/search_event.dart';
 import 'package:jatra_nova/features/search/presentation/bloc/search_state.dart';
-import 'package:jatra_nova/features/search/presentation/pages/select_location_page.dart';
 import 'package:jatra_nova/l10n/app_localizations.dart';
 
 /// Dedicated Search Buses screen recreated from

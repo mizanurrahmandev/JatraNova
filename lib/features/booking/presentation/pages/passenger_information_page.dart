@@ -11,9 +11,12 @@ import 'package:jatra_nova/core/localization/locale_state.dart';
 import 'package:jatra_nova/core/route/route_config.dart';
 import 'package:jatra_nova/core/theme/app_colors.dart';
 import 'package:jatra_nova/core/widgets/app_primary_button.dart';
+import 'package:jatra_nova/core/widgets/app_secondary_button.dart';
 import 'package:jatra_nova/core/widgets/error_view.dart';
 import 'package:jatra_nova/core/widgets/loading_view.dart';
+import 'package:jatra_nova/features/booking/domain/entities/booking_fare_summary.dart';
 import 'package:jatra_nova/features/booking/domain/entities/booking_route_args.dart';
+import 'package:jatra_nova/features/payment/domain/entities/demo_payment_args.dart';
 import 'package:jatra_nova/features/booking/presentation/bloc/passenger_info_bloc.dart';
 import 'package:jatra_nova/features/booking/presentation/bloc/passenger_info_event.dart';
 import 'package:jatra_nova/features/booking/presentation/bloc/passenger_info_state.dart';
@@ -160,6 +163,56 @@ class _PassengerInformationViewState extends State<_PassengerInformationView>
     );
   }
 
+  Future<void> _openDemoPayment(
+    BuildContext context,
+    GoRouter router,
+    DemoPaymentArgs paymentArgs,
+  ) async {
+    final result = await router.push(RoutePath.demoPayment, extra: paymentArgs);
+    if (!context.mounted) {
+      return;
+    }
+    if (result == true) {
+      _returnToSeatSelection(context);
+      return;
+    }
+    context.read<PassengerInfoBloc>().add(
+      const PassengerInfoHoldRefreshRequested(),
+    );
+  }
+
+  DemoPaymentArgs? _buildDemoPaymentArgs(PassengerInfoState state) {
+    final BookingFareSummary? fareSummary;
+    if (state.isConnecting && state.connectionDetails != null) {
+      fareSummary = BookingFareSummary.forConnecting(
+        connection: state.connectionDetails!,
+        passengerBreakdown: state.passengerBreakdown,
+      );
+    } else if (state.leg1Trip != null) {
+      fareSummary = BookingFareSummary.forDirect(
+        trip: state.leg1Trip!,
+        passengerBreakdown: state.passengerBreakdown,
+      );
+    } else {
+      fareSummary = null;
+    }
+    if (fareSummary == null) {
+      return null;
+    }
+    final args = DemoPaymentArgs(
+      isConnecting: state.isConnecting,
+      leg1TripId: state.leg1TripId,
+      leg2TripId: state.leg2TripId,
+      passengerBreakdown: state.passengerBreakdown,
+      leg1SelectedSeatIds: state.leg1SelectedSeatIds,
+      leg2SelectedSeatIds: state.leg2SelectedSeatIds,
+      passengers: state.validatedPassengers,
+      expectedTotalAmountMinor: fareSummary.totalPayableMinor,
+      isAuthenticatedCheckout: state.isAuthenticated,
+    );
+    return args.isValid ? args : null;
+  }
+
   Future<void> _openSavedPassengerPicker(
     BuildContext context,
     PassengerInfoState state,
@@ -278,29 +331,40 @@ class _PassengerInformationViewState extends State<_PassengerInformationView>
                 callback(state);
                 return;
               }
-              final reviewArgs = BookingReviewArgs(
-                isConnecting: state.isConnecting,
-                leg1TripId: state.leg1TripId,
-                leg2TripId: state.leg2TripId,
-                passengerBreakdown: state.passengerBreakdown,
-                leg1SelectedSeatIds: state.leg1SelectedSeatIds,
-                leg2SelectedSeatIds: state.leg2SelectedSeatIds,
-                passengers: state.validatedPassengers,
-                isAuthenticatedCheckout: state.isAuthenticated,
-              );
               final router = GoRouter.maybeOf(context);
-              if (router != null && reviewArgs.isValid) {
-                unawaited(_openBookingReview(context, router, reviewArgs));
-              } else {
-                ScaffoldMessenger.of(context)
-                  ..hideCurrentSnackBar()
-                  ..showSnackBar(
-                    SnackBar(
-                      key: const Key('passenger_info_validated_snackbar'),
-                      content: Text(l10n.passengerInfoValidatedNotice),
-                    ),
+              if (router != null) {
+                if (state.validatedDestination ==
+                    PassengerInfoNextDestination.review) {
+                  final reviewArgs = BookingReviewArgs(
+                    isConnecting: state.isConnecting,
+                    leg1TripId: state.leg1TripId,
+                    leg2TripId: state.leg2TripId,
+                    passengerBreakdown: state.passengerBreakdown,
+                    leg1SelectedSeatIds: state.leg1SelectedSeatIds,
+                    leg2SelectedSeatIds: state.leg2SelectedSeatIds,
+                    passengers: state.validatedPassengers,
+                    isAuthenticatedCheckout: state.isAuthenticated,
                   );
+                  if (reviewArgs.isValid) {
+                    unawaited(_openBookingReview(context, router, reviewArgs));
+                    return;
+                  }
+                } else {
+                  final paymentArgs = _buildDemoPaymentArgs(state);
+                  if (paymentArgs != null) {
+                    unawaited(_openDemoPayment(context, router, paymentArgs));
+                    return;
+                  }
+                }
               }
+              ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(
+                  SnackBar(
+                    key: const Key('passenger_info_validated_snackbar'),
+                    content: Text(l10n.passengerInfoValidatedNotice),
+                  ),
+                );
               return;
             }
             if (state.slotErrors.isNotEmpty) {
@@ -487,15 +551,58 @@ class _PassengerInformationViewState extends State<_PassengerInformationView>
                       child: Center(
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 680.0),
-                          child: AppPrimaryButton(
-                            key: const Key('passenger_info_continue_button'),
-                            label: l10n.continueLabel,
-                            isLoading: state.isSubmitting,
-                            onPressed: state.isSubmitting || !state.hasActiveHold
-                                ? null
-                                : () => context.read<PassengerInfoBloc>().add(
-                                    const PassengerInfoContinueRequested(),
-                                  ),
+                          child: LayoutBuilder(
+                            builder: (BuildContext context, BoxConstraints box) {
+                              final canSubmit =
+                                  !state.isSubmitting && state.hasActiveHold;
+                              final reviewButton = AppSecondaryButton(
+                                key: const Key(
+                                  'passenger_info_review_booking_button',
+                                ),
+                                label: l10n.reviewBookingButton,
+                                onPressed: canSubmit
+                                    ? () => context.read<PassengerInfoBloc>().add(
+                                        const PassengerInfoContinueRequested(
+                                          destination:
+                                              PassengerInfoNextDestination
+                                                  .review,
+                                        ),
+                                      )
+                                    : null,
+                              );
+                              final paymentButton = AppPrimaryButton(
+                                key: const Key('passenger_info_continue_button'),
+                                label: l10n.proceedToPaymentButton,
+                                isLoading: state.isSubmitting,
+                                onPressed: canSubmit
+                                    ? () => context.read<PassengerInfoBloc>().add(
+                                        const PassengerInfoContinueRequested(
+                                          destination:
+                                              PassengerInfoNextDestination
+                                                  .payment,
+                                        ),
+                                      )
+                                    : null,
+                              );
+                              if (box.maxWidth >= 420) {
+                                return Row(
+                                  children: <Widget>[
+                                    Expanded(child: reviewButton),
+                                    AppSpacing.horizontalMd,
+                                    Expanded(child: paymentButton),
+                                  ],
+                                );
+                              }
+                              return Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: <Widget>[
+                                  paymentButton,
+                                  AppSpacing.verticalSm,
+                                  reviewButton,
+                                ],
+                              );
+                            },
                           ),
                         ),
                       ),

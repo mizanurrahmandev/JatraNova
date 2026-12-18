@@ -21,6 +21,8 @@ import 'package:jatra_nova/core/widgets/login_required_dialog.dart';
 import 'package:jatra_nova/core/widgets/main_shell_page.dart';
 import 'package:jatra_nova/features/authentication/presentation/pages/login_page.dart';
 import 'package:jatra_nova/features/authentication/presentation/pages/register_page.dart';
+import 'package:jatra_nova/features/handover/presentation/pages/ticket_flex_hub_page.dart';
+import 'package:jatra_nova/features/handover/presentation/pages/ticket_flex_incoming_page.dart';
 import 'package:jatra_nova/features/home/presentation/pages/home_page.dart';
 import 'package:jatra_nova/features/saved_passengers/presentation/pages/saved_passengers_page.dart';
 import 'package:jatra_nova/features/settings/presentation/pages/profile_page.dart';
@@ -199,6 +201,44 @@ void main() {
           find.byKey(const Key('profile_login_button')),
         );
         await tester.tap(find.byKey(const Key('profile_login_button')));
+        await tester.pumpAndSettle();
+        expect(find.byType(LoginPage), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'guest sees locked Ticket Flex entry, opens LoginRequiredDialog, and cannot access protected Ticket Flex route',
+      (WidgetTester tester) async {
+        await pumpToProfile(tester);
+
+        expect(
+          find.byKey(const Key('profile_ticket_flex_hub_tile')),
+          findsNothing,
+        );
+        expect(
+          find.byKey(const Key('profile_ticket_flex_incoming_tile')),
+          findsNothing,
+        );
+        expect(
+          find.byKey(const Key('profile_demo_operator_tile')),
+          findsNothing,
+        );
+        expect(
+          find.byKey(const Key('profile_restricted_ticket_flex')),
+          findsOneWidget,
+        );
+
+        await tester.ensureVisible(
+          find.byKey(const Key('profile_restricted_ticket_flex')),
+        );
+        await tester.tap(find.byKey(const Key('profile_restricted_ticket_flex')));
+        await tester.pumpAndSettle();
+        expect(find.byType(LoginRequiredDialog), findsOneWidget);
+        expect(find.byType(TicketFlexHubPage), findsNothing);
+
+        await tester.tap(
+          find.byKey(const Key('login_required_dialog_login_button')),
+        );
         await tester.pumpAndSettle();
         expect(find.byType(LoginPage), findsOneWidget);
       },
@@ -388,6 +428,90 @@ void main() {
           find.byKey(const Key('saved_passengers_empty_view')),
           findsOneWidget,
         );
+      },
+    );
+
+    testWidgets(
+      'tapping Ticket Flex and Incoming Ticket Flex entries navigates to TicketFlexHubPage and TicketFlexIncomingPage for authenticated users',
+      (WidgetTester tester) async {
+        getIt<SessionBloc>().add(
+          const SessionStarted(userId: 'user_rahim', rememberMe: false),
+        );
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+
+        await pumpToProfile(tester);
+
+        expect(
+          find.byKey(const Key('profile_ticket_flex_hub_tile')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('profile_ticket_flex_incoming_tile')),
+          findsOneWidget,
+        );
+
+        await tester.ensureVisible(
+          find.byKey(const Key('profile_ticket_flex_hub_tile')),
+        );
+        await tester.tap(find.byKey(const Key('profile_ticket_flex_hub_tile')));
+        await tester.pump();
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 200)),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(TicketFlexHubPage), findsOneWidget);
+
+        await tester.tap(find.byKey(const Key('ticket_flex_hub_back_button')));
+        await tester.pumpAndSettle();
+        expect(find.byType(ProfilePage), findsOneWidget);
+
+        await tester.ensureVisible(
+          find.byKey(const Key('profile_ticket_flex_incoming_tile')),
+        );
+        await tester.tap(
+          find.byKey(const Key('profile_ticket_flex_incoming_tile')),
+        );
+        await tester.pump();
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 200)),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(TicketFlexIncomingPage), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'renders Ticket Flex entries in Bangla on Authenticated Profile without overflow',
+      (WidgetTester tester) async {
+        getIt<SessionBloc>().add(
+          const SessionStarted(userId: 'user_rahim', rememberMe: false),
+        );
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+
+        await pumpToProfile(tester, size: const Size(375, 812), dpr: 1.0);
+        await tester.ensureVisible(
+          find.byKey(const Key('profile_language_tile')),
+        );
+        await tester.tap(find.byKey(const Key('profile_language_tile')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('profile_language_bn')));
+        for (var i = 0; i < 2; i++) {
+          await tester.pump();
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 300)),
+          );
+        }
+        await tester.pumpAndSettle();
+
+        expect(find.text('টিকিট ফ্লেক্স'), findsOneWidget);
+        expect(find.text('আসা টিকিট ফ্লেক্স অনুরোধ'), findsOneWidget);
+        expect(tester.takeException(), isNull);
       },
     );
 

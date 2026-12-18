@@ -16,9 +16,11 @@ import 'package:jatra_nova/core/widgets/main_shell_page.dart';
 import 'package:jatra_nova/features/authentication/presentation/pages/login_page.dart';
 import 'package:jatra_nova/features/authentication/presentation/pages/register_page.dart';
 import 'package:jatra_nova/features/authentication/presentation/pages/welcome_page.dart';
+import 'package:jatra_nova/features/connecting_journey/presentation/pages/transit_page.dart';
 import 'package:jatra_nova/features/home/presentation/pages/home_page.dart';
 import 'package:jatra_nova/features/onboarding/presentation/pages/language_selection_page.dart';
 import 'package:jatra_nova/features/search/presentation/pages/search_buses_page.dart';
+import 'package:jatra_nova/features/search/presentation/pages/search_results_page.dart';
 import 'package:jatra_nova/features/settings/presentation/pages/profile_page.dart';
 import 'package:jatra_nova/features/tickets/presentation/pages/my_tickets_page.dart';
 import 'package:jatra_nova/l10n/app_localizations.dart';
@@ -957,38 +959,27 @@ void main() {
     );
 
     testWidgets(
-      'Home shortcut cards push above MainShellPage and Android Back returns to Home',
+      'HomePage omits Transit and Ticket Flex shortcut cards while Profile exposes Ticket Flex',
       (WidgetTester tester) async {
-        final fakeExitHandler = _FakeAppExitHandler();
-        if (getIt.isRegistered<IAppExitHandler>()) {
-          getIt.unregister<IAppExitHandler>();
-        }
-        getIt.registerSingleton<IAppExitHandler>(fakeExitHandler);
-
         await getIt<IPreferencesService>().setOnboardingCompleted(true);
         await bootPastSplash(tester);
 
-        final router = getIt<AppRoute>().router;
+        expect(
+          find.byKey(const Key('home_connecting_journey_card')),
+          findsNothing,
+        );
+        expect(
+          find.byKey(const Key('home_ticket_exchange_card')),
+          findsNothing,
+        );
 
-        for (final cardKey in const <Key>[
-          Key('home_connecting_journey_card'),
-          Key('home_ticket_exchange_card'),
-        ]) {
-          await tester.ensureVisible(find.byKey(cardKey));
-          await tester.tap(find.byKey(cardKey));
-          await tester.pumpAndSettle();
-          expect(find.byType(AppBottomNavBar), findsNothing);
-
-          await tester.binding.handlePopRoute();
-          await tester.pumpAndSettle();
-          expect(fakeExitHandler.exitCallCount, 0);
-          expect(find.byType(HomePage), findsOneWidget);
-          expect(find.byKey(const Key('app_bottom_nav')), findsOneWidget);
-          expect(
-            router.routeInformationProvider.value.uri.path,
-            RoutePath.guestHome,
-          );
-        }
+        await tester.tap(find.text('Profile'));
+        await tester.pumpAndSettle();
+        expect(find.byType(ProfilePage), findsOneWidget);
+        expect(
+          find.byKey(const Key('profile_restricted_ticket_flex')),
+          findsOneWidget,
+        );
       },
     );
 
@@ -1177,6 +1168,151 @@ void main() {
           find.byKey(const Key('profile_notifications_inbox_tile')),
           findsOneWidget,
         );
+      },
+    );
+
+    testWidgets(
+      'guest and authenticated users can open Transit Overview conditionally from zero-direct Search Results, launch Transit-filtered Search Results, and pop back cleanly',
+      (WidgetTester tester) async {
+        await getIt<IPreferencesService>().setOnboardingCompleted(true);
+        await bootPastSplash(tester);
+
+        final router = getIt<AppRoute>().router;
+
+        // 1. Guest flow from Guest Home -> Search Dhaka -> Bogura -> Find Transit Journey -> TransitPage -> SearchResultsPage -> Back -> Guest Home
+        await tester.tap(find.byKey(const Key('home_to_field')));
+        await tester.pump();
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 200)),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('city_tile_stop_bgr')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('home_search_button')));
+        await tester.pump();
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 300)),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const Key('search_results_find_transit_button')),
+          findsOneWidget,
+        );
+        await tester.tap(
+          find.byKey(const Key('search_results_find_transit_button')),
+        );
+        await tester.pump();
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 300)),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(TransitPage), findsOneWidget);
+        expect(find.byType(AppBottomNavBar), findsNothing);
+        expect(
+          router.routeInformationProvider.value.uri.path,
+          RoutePath.connectingJourney,
+        );
+
+        await tester.ensureVisible(
+          find.byKey(const Key('transit_search_button')),
+        );
+        await tester.tap(find.byKey(const Key('transit_search_button')));
+        await tester.pump();
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 300)),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(SearchResultsPage), findsOneWidget);
+        expect(
+          router.routeInformationProvider.value.uri.path,
+          RoutePath.searchResults,
+        );
+        expect(
+          find.byKey(
+            const Key('search_result_card_trip_dac_rnp_d0_trip_rnp_bgr_d0'),
+          ),
+          findsOneWidget,
+        );
+
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(find.byType(TransitPage), findsOneWidget);
+
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(find.byType(SearchResultsPage), findsOneWidget);
+
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(find.byType(HomePage), findsOneWidget);
+        expect(find.byKey(const Key('app_bottom_nav')), findsOneWidget);
+        expect(
+          router.routeInformationProvider.value.uri.path,
+          RoutePath.guestHome,
+        );
+
+        // 2. Authenticate Rahim and verify identical conditional Transit Overview + Search flow
+        router.go(RoutePath.login);
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const Key('login_email_field')),
+          'rahim@jatranova.demo',
+        );
+        await tester.enterText(
+          find.byKey(const Key('login_password_field')),
+          'Demo@1234',
+        );
+        await tester.ensureVisible(
+          find.byKey(const Key('login_submit_button')),
+        );
+        await tester.tap(find.byKey(const Key('login_submit_button')));
+        await tester.pump();
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 300)),
+        );
+        await tester.pump();
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 300)),
+        );
+        await tester.pump();
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 300)),
+        );
+        await tester.pumpAndSettle();
+        expect(router.routeInformationProvider.value.uri.path, RoutePath.home);
+
+        await tester.tap(find.byKey(const Key('home_to_field')));
+        await tester.pump();
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 200)),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('city_tile_stop_bgr')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('home_search_button')));
+        await tester.pump();
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 300)),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const Key('search_results_find_transit_button')),
+        );
+        await tester.pump();
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 300)),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(TransitPage), findsOneWidget);
+        expect(find.byType(AppBottomNavBar), findsNothing);
+
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(router.routeInformationProvider.value.uri.path, RoutePath.home);
       },
     );
   });

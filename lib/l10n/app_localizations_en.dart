@@ -293,10 +293,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get connectingJourney => 'Connecting\nJourney';
+  String get connectingJourney => 'Transit\nJourney';
 
   @override
-  String get connectingJourneyDesc => 'Same-operator hub transfer';
+  String get connectingJourneyDesc => 'Same-operator transfer point';
 
   @override
   String get ticketHandover => 'Ticket\nFlex';
@@ -351,7 +351,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profilePlaceholderTitle => 'Profile';
 
   @override
-  String get connectingJourneyPlaceholderTitle => 'Connecting Journey';
+  String get connectingJourneyPlaceholderTitle => 'Transit Journey';
 
   @override
   String get handoverPlaceholderTitle => 'Ticket Flex';
@@ -481,7 +481,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterDirect => 'Direct';
 
   @override
-  String get filterConnecting => 'Connecting';
+  String get filterConnecting => 'Transit';
 
   @override
   String seatsCountBadge(int count) {
@@ -512,6 +512,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Try changing your route, travel date, or filters.';
 
   @override
+  String get noDirectBusesTitle => 'No Direct Buses Available';
+
+  @override
+  String get noDirectBusesSubtitle =>
+      'There are no direct buses available for this route. You can check whether a Transit Journey is available instead.';
+
+  @override
+  String get findTransitJourneyCta => 'Find Transit Journey';
+
+  @override
   String get clearFilters => 'Clear Filters';
 
   @override
@@ -527,7 +537,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get connectingJourneyBadge => 'Connecting';
+  String get connectingJourneyBadge => 'Transit';
 
   @override
   String get busDetailsPendingNotice =>
@@ -763,7 +773,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get arrivalLabel => 'Arrival';
 
   @override
-  String get transferPointLabel => 'Transfer Hub';
+  String get transferPointLabel => 'Transfer Point';
 
   @override
   String get ticketStatusIssued => 'Issued';
@@ -1086,7 +1096,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get busDetailsTitle => 'Bus Details';
 
   @override
-  String get connectionDetailsTitle => 'Connection Details';
+  String get connectionDetailsTitle => 'Transit Details';
 
   @override
   String get selectSeatsButton => 'Select Seats';
@@ -1163,7 +1173,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get connectingNonExchangeableNotice =>
-      'Connecting Journey tickets cannot use Ticket Flex in this demo.';
+      'Transit Journey tickets cannot use Ticket Flex in this demo.';
 
   @override
   String legLabel(int order) {
@@ -1171,16 +1181,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get transferPointTitle => 'Transfer Hub & Rules';
+  String get transferPointTitle => 'Transfer Point & Rules';
 
   @override
   String transferHubLabel(String hub) {
-    return 'Transfer Hub: $hub';
+    return 'Transfer Point: $hub';
   }
 
   @override
   String layoverWaitLabel(String duration, int min, int max) {
-    return 'Waiting time: $duration (allowed $min–$max min)';
+    return 'Transit waiting time: $duration (allowed $min–$max min)';
   }
 
   @override
@@ -1457,7 +1467,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bookingReviewConnectingNotice =>
-      'One Master Booking covers both legs under the same operator with separate seats per leg.';
+      'One Master Booking covers both Transit legs under the same operator with separate seats per leg.';
 
   @override
   String get bookingReviewPaymentPendingNotice =>
@@ -1942,7 +1952,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String ticketDetailsTransferSummary(String hub) {
-    return 'Transfer Hub: $hub';
+    return 'Transfer Point: $hub';
   }
 
   @override
@@ -2062,7 +2072,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cancelTicketConnectingNotice =>
-      'This is a connecting journey ticket. Cancelling will cancel both legs of this passenger\'s Master E-Ticket together while other passengers remain unaffected.';
+      'This is a Transit Journey ticket. Cancelling will cancel both legs of this passenger\'s Master E-Ticket together while other passengers remain unaffected.';
 
   @override
   String get cancelTicketCutoffLabel => 'Leg 1 Departure Cutoff';
@@ -2489,7 +2499,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ticketFlexIneligibleConnecting =>
-      'Connecting journey tickets cannot use Ticket Flex in this demo.';
+      'Transit journeys are not eligible for Ticket Flex in this demo.';
 
   @override
   String get ticketFlexIneligibleNotIssued =>
@@ -2666,4 +2676,92 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get refreshActionLabel => 'Refresh';
+
+  @override
+  String get transitOverviewTitle => 'Transit';
+
+  @override
+  String get transitGuideBadge => 'Same-Operator Transit';
+
+  @override
+  String get transitGuideTitle => 'How Transit Journeys Work';
+
+  @override
+  String get transitNodeBus1 => 'Bus 1';
+
+  @override
+  String get transitNodeHub => 'Transfer Point';
+
+  @override
+  String get transitNodeBus2 => 'Bus 2';
+
+  @override
+  String get transitChipTwoBuses => '2 Buses';
+
+  @override
+  String get transitChipOneBooking => '1 Booking';
+
+  @override
+  String get transitChipOneCheckout => '1 Checkout';
+
+  @override
+  String get transitChipMasterTicketPerPassenger =>
+      '1 Master E-Ticket per passenger';
+
+  @override
+  String get transitRuleSameOperator =>
+      'Both legs operate under the same bus operator through a compatible transfer point.';
+
+  @override
+  String get transitRuleBufferWindow =>
+      'Transit waiting time must satisfy the active transfer rule of 30–240 minutes.';
+
+  @override
+  String get transitRuleMasterTicket =>
+      'One checkout covers both legs and issues one Master E-Ticket per seat-occupying passenger.';
+
+  @override
+  String get transitQuickSearchTitle => 'Explore Transit Routes';
+
+  @override
+  String get transitQuickSearchSubtitle =>
+      'Pick a corridor or try Dhaka → Bogura to view live demo Transit schedules.';
+
+  @override
+  String get transitFindBusesButton => 'Search Transit Journeys';
+
+  @override
+  String get transitAvailablePreviewTitle => 'Available Demo Transit Options';
+
+  @override
+  String get transitPreviewEmptyTitle =>
+      'No Transit Schedules for This Selection';
+
+  @override
+  String get transitPreviewEmptySubtitle =>
+      'Try another date or route such as Dhaka → Bogura to explore seeded Transit journeys.';
+
+  @override
+  String get transitTapToViewDetails => 'Tap card for details';
+
+  @override
+  String get nextLegSelectionButton => 'Next: Leg 2';
+
+  @override
+  String get detailsActionButton => 'Details';
+
+  @override
+  String get showTicketFlexInfoLabel => 'Show Ticket Flex information';
+
+  @override
+  String get reviewBookingButton => 'Review Booking';
+
+  @override
+  String get bookingSummaryTitle => 'Booking Summary';
+
+  @override
+  String get routeLabel => 'Route';
+
+  @override
+  String get operatorBusLabel => 'Operator & Bus';
 }

@@ -187,6 +187,16 @@ class SearchLocalDataSourceImpl implements ISearchLocalDataSource {
         AND t1.${TripsCols.originStopId} = ?
         AND t1.${TripsCols.departureAt} >= ?
         AND t1.${TripsCols.departureAt} < ?
+        AND cr.${ConnectionRulesCols.id} = (
+          SELECT cr2.${ConnectionRulesCols.id}
+          FROM ${DbTables.connectionRules} cr2
+          WHERE cr2.${ConnectionRulesCols.hubStopId} = t1.${TripsCols.destinationStopId}
+            AND cr2.${ConnectionRulesCols.isActive} = 1
+            AND (cr2.${ConnectionRulesCols.operatorId} IS NULL OR cr2.${ConnectionRulesCols.operatorId} = t1.${TripsCols.operatorId})
+          ORDER BY CASE WHEN cr2.${ConnectionRulesCols.operatorId} IS NOT NULL THEN 0 ELSE 1 END ASC,
+                   cr2.${ConnectionRulesCols.id} ASC
+          LIMIT 1
+        )
         AND (t2.${TripsCols.departureAt} - t1.${TripsCols.arrivalAt}) >= (cr.${ConnectionRulesCols.minBufferMinutes} * 60000)
         AND (t2.${TripsCols.departureAt} - t1.${TripsCols.arrivalAt}) <= (cr.${ConnectionRulesCols.maxBufferMinutes} * 60000)
         AND leg1_available_seats >= ?

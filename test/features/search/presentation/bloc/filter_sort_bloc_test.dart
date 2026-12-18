@@ -272,5 +272,36 @@ void main() {
         expect(bloc.state.options, const SearchFilterOptions());
       },
     );
+
+    test(
+      'preserves locked journeyMode on reset when showJourneyModeFilter is false',
+      () async {
+        final bloc = FilterSortBloc();
+        addTearDown(bloc.close);
+
+        bloc.add(
+          FilterSortStarted(
+            initialOptions: const SearchFilterOptions(
+              journeyMode: SearchJourneyMode.direct,
+              sortBy: SearchSortBy.lowestFare,
+              busTypes: <String>{'ac'},
+            ),
+            results: allItems,
+            showJourneyModeFilter: false,
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+
+        expect(bloc.state.showJourneyModeFilter, isFalse);
+
+        bloc.add(const FilterSortResetRequested());
+        await Future<void>.delayed(Duration.zero);
+
+        expect(
+          bloc.state.options,
+          const SearchFilterOptions(journeyMode: SearchJourneyMode.direct),
+        );
+      },
+    );
   });
 }

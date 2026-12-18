@@ -8,6 +8,7 @@ import 'package:jatra_nova/core/localization/locale_bloc.dart';
 import 'package:jatra_nova/core/localization/locale_state.dart';
 import 'package:jatra_nova/core/route/route_config.dart';
 import 'package:jatra_nova/core/theme/app_colors.dart';
+import 'package:jatra_nova/core/utils/ticket_mutation_signal.dart';
 import 'package:jatra_nova/core/widgets/app_primary_button.dart';
 import 'package:jatra_nova/core/widgets/error_view.dart';
 import 'package:jatra_nova/core/widgets/loading_view.dart';
@@ -191,6 +192,17 @@ class _DemoPaymentViewState extends State<_DemoPaymentView>
 
     return MultiBlocListener(
       listeners: <BlocListener<dynamic, dynamic>>[
+        BlocListener<DemoPaymentBloc, DemoPaymentState>(
+          listenWhen: (DemoPaymentState prev, DemoPaymentState curr) =>
+              prev.status != DemoPaymentViewStatus.confirmed &&
+              curr.status == DemoPaymentViewStatus.confirmed &&
+              curr.isAuthenticated,
+          listener: (BuildContext context, DemoPaymentState _) {
+            if (getIt.isRegistered<TicketMutationSignal>()) {
+              getIt<TicketMutationSignal>().notifyChanged();
+            }
+          },
+        ),
         if (watchedLocaleBloc != null)
           BlocListener<LocaleBloc, LocaleState>(
             listenWhen: (LocaleState prev, LocaleState curr) =>

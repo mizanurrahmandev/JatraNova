@@ -395,8 +395,8 @@ class _HomeViewState extends State<_HomeView> {
                         ),
                       ],
                     ),
-                    AppSpacing.verticalXl,
                     if (state.popularRoutes.isNotEmpty) ...<Widget>[
+                      AppSpacing.verticalXl,
                       Padding(
                         padding: EdgeInsets.symmetric(horizontal: 16.w),
                         child: Row(
@@ -481,47 +481,7 @@ class _HomeViewState extends State<_HomeView> {
                           ],
                         ),
                       ),
-                      AppSpacing.verticalLg,
                     ],
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16.w),
-                      child: Row(
-                        children: <Widget>[
-                          Expanded(
-                            child: _FeatureShortcutCard(
-                              cardKey: const Key(
-                                'home_connecting_journey_card',
-                              ),
-                              icon: Icons.link_rounded,
-                              iconColor: isDark
-                                  ? colorScheme.onPrimaryContainer
-                                  : AppColors.secondary,
-                              iconBg: isDark
-                                  ? AppColors.darkIconBgBlue
-                                  : AppColors.homeIconBgBlue,
-                              title: l10n.connectingJourney,
-                              subtitle: l10n.connectingJourneyDesc,
-                              onTap: () =>
-                                  context.push(RoutePath.connectingJourney),
-                            ),
-                          ),
-                          AppSpacing.horizontalMd,
-                          Expanded(
-                            child: _FeatureShortcutCard(
-                              cardKey: const Key('home_ticket_exchange_card'),
-                              icon: Icons.handshake_rounded,
-                              iconColor: AppColors.accent,
-                              iconBg: isDark
-                                  ? AppColors.darkIconBgTeal
-                                  : AppColors.homeIconBgTeal,
-                              title: l10n.ticketHandover,
-                              subtitle: l10n.ticketHandoverDesc,
-                              onTap: () => context.push(RoutePath.exchange),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
                     if (state.popularBuses.isNotEmpty) ...<Widget>[
                       AppSpacing.verticalXl,
                       Padding(
@@ -1213,91 +1173,6 @@ class _PopularBusCard extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _FeatureShortcutCard extends StatelessWidget {
-  const _FeatureShortcutCard({
-    required this.cardKey,
-    required this.icon,
-    required this.iconColor,
-    required this.iconBg,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
-
-  final Key cardKey;
-  final IconData icon;
-  final Color iconColor;
-  final Color iconBg;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Material(
-      color: colorScheme.surface,
-      borderRadius: BorderRadius.circular(14.r),
-      child: InkWell(
-        key: cardKey,
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14.r),
-        child: Container(
-          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14.r),
-            border: Border.all(color: colorScheme.outline),
-          ),
-          child: Row(
-            children: <Widget>[
-              Container(
-                width: 40.w,
-                height: 40.w,
-                decoration: BoxDecoration(
-                  color: iconBg,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(icon, color: iconColor, size: 21.sp),
-              ),
-              AppSpacing.horizontalSm,
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: colorScheme.onSurface,
-                        fontSize: 13.5.sp,
-                        fontWeight: FontWeight.w700,
-                        height: 1.18,
-                      ),
-                    ),
-                    SizedBox(height: 2.h),
-                    Text(
-                      subtitle,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: colorScheme.onSurfaceVariant,
-                        fontSize: 10.5.sp,
-                        height: 1.15,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

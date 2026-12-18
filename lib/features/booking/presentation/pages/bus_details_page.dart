@@ -124,6 +124,7 @@ class _BusDetailsView extends StatelessWidget {
                         TripPoliciesCard(
                           operatorEntity: trip.operator,
                           isConnecting: false,
+                          hideTicketFlexInfoBehindCheckbox: true,
                         ),
                       ],
                     ),

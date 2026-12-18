@@ -266,7 +266,7 @@ class ETicketPdfExporterImpl implements IETicketPdfExporter {
       lineHeight: 14.0,
     );
     metaY = drawWrappedText(
-      'Journey Type: ${ticket.isConnecting ? 'Same-Operator Connecting' : 'Direct'}',
+      'Journey Type: ${ticket.isConnecting ? 'Same-Operator Transit' : 'Direct'}',
       50,
       metaY,
       maxWidth: metaMaxWidth,
@@ -420,7 +420,7 @@ class ETicketPdfExporterImpl implements IETicketPdfExporter {
             ? ' (Wait: ${leg.bufferMinutes} min)'
             : '';
         cursorY = drawWrappedText(
-          'Transfer Hub: ${leg.transferPoint}$waitLabel',
+          'Transfer Point: ${leg.transferPoint}$waitLabel',
           50,
           cursorY,
           maxWidth: bodyMaxWidth,

@@ -290,10 +290,10 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get connectingJourney => 'সংযুক্ত\nযাত্রা';
+  String get connectingJourney => 'ট্রানজিট\nযাত্রা';
 
   @override
-  String get connectingJourneyDesc => 'একই অপারেটরে হাব ট্রান্সফার';
+  String get connectingJourneyDesc => 'একই অপারেটরে ট্রান্সফার পয়েন্ট';
 
   @override
   String get ticketHandover => 'টিকিট\nফ্লেক্স';
@@ -348,7 +348,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get profilePlaceholderTitle => 'প্রোফাইল';
 
   @override
-  String get connectingJourneyPlaceholderTitle => 'সংযুক্ত যাত্রা';
+  String get connectingJourneyPlaceholderTitle => 'ট্রানজিট যাত্রা';
 
   @override
   String get handoverPlaceholderTitle => 'টিকিট ফ্লেক্স';
@@ -449,7 +449,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get filterDirect => 'সরাসরি';
 
   @override
-  String get filterConnecting => 'সংযুক্ত';
+  String get filterConnecting => 'ট্রানজিট';
 
   @override
   String seatsCountBadge(int count) {
@@ -474,6 +474,16 @@ class AppLocalizationsBn extends AppLocalizations {
       'রুট, যাত্রার তারিখ বা ফিল্টার পরিবর্তন করে আবার চেষ্টা করুন।';
 
   @override
+  String get noDirectBusesTitle => 'কোনো সরাসরি বাস পাওয়া যায়নি';
+
+  @override
+  String get noDirectBusesSubtitle =>
+      'এই রুটে সরাসরি বাস পাওয়া যায়নি। বিকল্প হিসেবে ট্রানজিট যাত্রা খুঁজে দেখতে পারেন।';
+
+  @override
+  String get findTransitJourneyCta => 'ট্রানজিট যাত্রা খুঁজুন';
+
+  @override
   String get clearFilters => 'ফিল্টার মুছুন';
 
   @override
@@ -489,7 +499,7 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get connectingJourneyBadge => 'সংযুক্ত';
+  String get connectingJourneyBadge => 'ট্রানজিট';
 
   @override
   String get busDetailsPendingNotice =>
@@ -726,7 +736,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get arrivalLabel => 'পৌঁছানো';
 
   @override
-  String get transferPointLabel => 'ট্রান্সফার হাব';
+  String get transferPointLabel => 'ট্রান্সফার পয়েন্ট';
 
   @override
   String get ticketStatusIssued => 'ইস্যু করা হয়েছে';
@@ -1051,7 +1061,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get busDetailsTitle => 'বাসের বিবরণ';
 
   @override
-  String get connectionDetailsTitle => 'সংযুক্ত যাত্রার বিবরণ';
+  String get connectionDetailsTitle => 'ট্রানজিট বিবরণ';
 
   @override
   String get selectSeatsButton => 'আসন নির্বাচন করুন';
@@ -1122,7 +1132,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get connectingNonExchangeableNotice =>
-      'এই ডেমোতে সংযুক্ত যাত্রার টিকিটে টিকিট ফ্লেক্স ব্যবহার করা যায় না।';
+      'এই ডেমোতে ট্রানজিট যাত্রার টিকিটে টিকিট ফ্লেক্স ব্যবহার করা যায় না।';
 
   @override
   String legLabel(int order) {
@@ -1130,11 +1140,11 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get transferPointTitle => 'ট্রান্সফার হাব ও নিয়মাবলী';
+  String get transferPointTitle => 'ট্রান্সফার পয়েন্ট ও নিয়মাবলী';
 
   @override
   String transferHubLabel(String hub) {
-    return 'ট্রান্সফার হাব: $hub';
+    return 'ট্রান্সফার পয়েন্ট: $hub';
   }
 
   @override
@@ -1414,7 +1424,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get bookingReviewConnectingNotice =>
-      'একই অপারেটরের অধীনে উভয় ধাপের আসনসহ একটি মাস্টার বুকিং তৈরি হবে।';
+      'একই অপারেটরের অধীনে উভয় ট্রানজিট ধাপের আসনসহ একটি মাস্টার বুকিং তৈরি হবে।';
 
   @override
   String get bookingReviewPaymentPendingNotice =>
@@ -1897,7 +1907,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String ticketDetailsTransferSummary(String hub) {
-    return 'ট্রান্সফার হাব: $hub';
+    return 'ট্রান্সফার পয়েন্ট: $hub';
   }
 
   @override
@@ -2019,7 +2029,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get cancelTicketConnectingNotice =>
-      'এটি একটি সংযোগ যাত্রার টিকিট। বাতিল করলে এই যাত্রীর মাস্টার ই-টিকিটের উভয় ধাপ একসাথে বাতিল হবে, তবে অন্যান্য যাত্রীদের টিকিট সক্রিয় থাকবে।';
+      'এটি একটি ট্রানজিট যাত্রার টিকিট। বাতিল করলে এই যাত্রীর মাস্টার ই-টিকিটের উভয় ধাপ একসাথে বাতিল হবে, তবে অন্যান্য যাত্রীদের টিকিট সক্রিয় থাকবে।';
 
   @override
   String get cancelTicketCutoffLabel => 'প্রথম ধাপ যাত্রার সময়';
@@ -2452,7 +2462,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get ticketFlexIneligibleConnecting =>
-      'এই ডেমোতে সংযুক্ত যাত্রার টিকিটে টিকিট ফ্লেক্স ব্যবহার করা যায় না।';
+      'এই ডেমোতে ট্রানজিট যাত্রার টিকিটে টিকিট ফ্লেক্স ব্যবহার করা যায় না।';
 
   @override
   String get ticketFlexIneligibleNotIssued =>
@@ -2631,4 +2641,92 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get refreshActionLabel => 'রিফ্রেশ';
+
+  @override
+  String get transitOverviewTitle => 'ট্রানজিট';
+
+  @override
+  String get transitGuideBadge => 'একই অপারেটর ট্রানজিট';
+
+  @override
+  String get transitGuideTitle => 'ট্রানজিট যাত্রা কীভাবে কাজ করে';
+
+  @override
+  String get transitNodeBus1 => 'বাস ১';
+
+  @override
+  String get transitNodeHub => 'ট্রান্সফার পয়েন্ট';
+
+  @override
+  String get transitNodeBus2 => 'বাস ২';
+
+  @override
+  String get transitChipTwoBuses => '২টি বাস';
+
+  @override
+  String get transitChipOneBooking => '১টি বুকিং';
+
+  @override
+  String get transitChipOneCheckout => '১টি চেকআউট';
+
+  @override
+  String get transitChipMasterTicketPerPassenger =>
+      'প্রতি যাত্রীর জন্য ১টি মাস্টার ই-টিকিট';
+
+  @override
+  String get transitRuleSameOperator =>
+      'উভয় ধাপই একটি উপযোগী ট্রান্সফার পয়েন্টের মাধ্যমে একই বাস অপারেটরের অধীনে পরিচালিত হয়।';
+
+  @override
+  String get transitRuleBufferWindow =>
+      'অপেক্ষার সময় সক্রিয় ট্রান্সফার নিয়মের ৩০–২৪০ মিনিট পূরণ করতে হবে।';
+
+  @override
+  String get transitRuleMasterTicket =>
+      'একটি চেকআউটে দুই ধাপ অন্তর্ভুক্ত থাকে এবং আসনগ্রহণকারী প্রতি যাত্রীর জন্য একটি মাস্টার ই-টিকিট জারি হয়।';
+
+  @override
+  String get transitQuickSearchTitle => 'ট্রানজিট রুট খুঁজুন';
+
+  @override
+  String get transitQuickSearchSubtitle =>
+      'লাইভ ডেমো ট্রানজিট সময়সূচি দেখতে রুট নির্বাচন করুন বা ঢাকা → বগুড়া চেষ্টা করুন।';
+
+  @override
+  String get transitFindBusesButton => 'ট্রানজিট বাস খুঁজুন';
+
+  @override
+  String get transitAvailablePreviewTitle => 'উপলব্ধ ডেমো ট্রানজিট অপশন';
+
+  @override
+  String get transitPreviewEmptyTitle =>
+      'এই নির্বাচনের জন্য কোনো ট্রানজিট সময়সূচি নেই';
+
+  @override
+  String get transitPreviewEmptySubtitle =>
+      'ডেমো ট্রানজিট যাত্রা দেখতে ঢাকা → বগুড়া বা অন্য তারিখ বেছে নিন।';
+
+  @override
+  String get transitTapToViewDetails => 'বিস্তারিত দেখতে ট্যাপ করুন';
+
+  @override
+  String get nextLegSelectionButton => 'পরবর্তী: ধাপ ২';
+
+  @override
+  String get detailsActionButton => 'বিস্তারিত';
+
+  @override
+  String get showTicketFlexInfoLabel => 'টিকিট ফ্লেক্সের তথ্য দেখুন';
+
+  @override
+  String get reviewBookingButton => 'বুকিং পর্যালোচনা';
+
+  @override
+  String get bookingSummaryTitle => 'বুকিং সারসংক্ষেপ';
+
+  @override
+  String get routeLabel => 'রুট';
+
+  @override
+  String get operatorBusLabel => 'অপারেটর ও বাস';
 }

@@ -19,6 +19,7 @@ import 'package:jatra_nova/features/booking/presentation/pages/bus_details_page.
 import 'package:jatra_nova/features/booking/presentation/pages/connection_details_page.dart';
 import 'package:jatra_nova/features/booking/presentation/pages/passenger_information_page.dart';
 import 'package:jatra_nova/features/booking/presentation/pages/seat_selection_page.dart';
+import 'package:jatra_nova/features/connecting_journey/presentation/pages/transit_page.dart';
 import 'package:jatra_nova/features/handover/domain/entities/ticket_flex_route_args.dart';
 import 'package:jatra_nova/features/handover/presentation/pages/notifications_page.dart';
 import 'package:jatra_nova/features/handover/presentation/pages/ticket_flex_create_page.dart';
@@ -218,6 +219,13 @@ class AppRoute {
           parentNavigatorKey: _rootNavigatorKey,
           path: RoutePath.searchResults,
           builder: (BuildContext context, GoRouterState state) {
+            if (state.extra is SearchResultsArgs) {
+              final args = state.extra! as SearchResultsArgs;
+              return SearchResultsPage(
+                criteria: args.criteria,
+                initialFilter: args.initialFilter,
+              );
+            }
             if (state.extra is SearchCriteria) {
               return SearchResultsPage(
                 criteria: state.extra! as SearchCriteria,
@@ -446,10 +454,10 @@ class AppRoute {
         GoRoute(
           parentNavigatorKey: _rootNavigatorKey,
           path: RoutePath.connectingJourney,
-          builder: (BuildContext context, _) => _TemporaryDestinationPage(
-            title: AppLocalizations.of(
-              context,
-            )!.connectingJourneyPlaceholderTitle,
+          builder: (BuildContext context, GoRouterState state) => TransitPage(
+            initialCriteria: state.extra is SearchCriteria
+                ? state.extra! as SearchCriteria
+                : null,
           ),
         ),
         GoRoute(

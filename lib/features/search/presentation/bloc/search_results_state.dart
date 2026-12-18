@@ -12,8 +12,10 @@ class SearchResultsState extends Equatable {
     this.criteria,
     this.allResults = const <SearchResultItem>[],
     this.filteredResults = const <SearchResultItem>[],
-    this.journeyMode = SearchJourneyMode.all,
-    this.filterOptions = const SearchFilterOptions(),
+    this.journeyMode = SearchJourneyMode.direct,
+    this.filterOptions = const SearchFilterOptions(
+      journeyMode: SearchJourneyMode.direct,
+    ),
     this.failure,
   });
 
@@ -24,6 +26,26 @@ class SearchResultsState extends Equatable {
   final SearchJourneyMode journeyMode;
   final SearchFilterOptions filterOptions;
   final Failure? failure;
+
+  /// True only when a valid Direct search completed with zero direct journeys.
+  bool get canShowTransitDiscovery {
+    final activeCriteria = criteria;
+    if (status != SearchResultsStatus.loaded || failure != null) {
+      return false;
+    }
+    if (activeCriteria == null ||
+        activeCriteria.originStop.id.trim().isEmpty ||
+        activeCriteria.destinationStop.id.trim().isEmpty ||
+        activeCriteria.originStop.id == activeCriteria.destinationStop.id ||
+        !activeCriteria.passengers.isValid) {
+      return false;
+    }
+    if (journeyMode != SearchJourneyMode.direct) {
+      return false;
+    }
+    return allResults.where((SearchResultItem item) => !item.isConnecting).isEmpty &&
+        filteredResults.isEmpty;
+  }
 
   SearchResultsState copyWith({
     SearchResultsStatus? status,

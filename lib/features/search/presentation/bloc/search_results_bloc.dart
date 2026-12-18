@@ -1,7 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
+import 'package:jatra_nova/core/error/failure.dart';
 import 'package:jatra_nova/features/search/domain/entities/search_criteria.dart';
 import 'package:jatra_nova/features/search/domain/entities/search_filter_options.dart';
+import 'package:jatra_nova/features/search/domain/entities/search_result_item.dart';
 import 'package:jatra_nova/features/search/domain/usecases/i_search_buses_usecase.dart';
 import 'package:jatra_nova/features/search/presentation/bloc/search_results_event.dart';
 import 'package:jatra_nova/features/search/presentation/bloc/search_results_state.dart';
@@ -18,12 +20,22 @@ class SearchResultsBloc extends Bloc<SearchResultsEvent, SearchResultsState> {
   }
 
   final ISearchBusesUsecase _searchBusesUsecase;
+  int _loadGeneration = 0;
+
+  bool _isCriteriaStructurallyValid(SearchCriteria criteria) {
+    return criteria.originStop.id.trim().isNotEmpty &&
+        criteria.destinationStop.id.trim().isNotEmpty &&
+        criteria.originStop.id != criteria.destinationStop.id &&
+        criteria.passengers.isValid;
+  }
 
   Future<void> _onStarted(
     SearchResultsStarted event,
     Emitter<SearchResultsState> emit,
   ) async {
-    final filter = event.initialFilter ?? state.filterOptions;
+    final filter =
+        event.initialFilter ??
+        const SearchFilterOptions(journeyMode: SearchJourneyMode.direct);
     await _loadResults(
       criteria: event.criteria,
       languageCode: event.languageCode,
@@ -54,10 +66,33 @@ class SearchResultsBloc extends Bloc<SearchResultsEvent, SearchResultsState> {
     required SearchFilterOptions filterOptions,
     required Emitter<SearchResultsState> emit,
   }) async {
+    final generation = ++_loadGeneration;
+
+    if (!_isCriteriaStructurallyValid(criteria)) {
+      emit(
+        state.copyWith(
+          status: SearchResultsStatus.failure,
+          criteria: criteria,
+          allResults: const <SearchResultItem>[],
+          filteredResults: const <SearchResultItem>[],
+          journeyMode: filterOptions.journeyMode,
+          filterOptions: filterOptions,
+          failure: () => const Failure(
+            type: FailureType.validation,
+            code: 'invalid_search_criteria',
+          ),
+        ),
+      );
+      return;
+    }
+
     emit(
       state.copyWith(
         status: SearchResultsStatus.loading,
         criteria: criteria,
+        allResults: const <SearchResultItem>[],
+        filteredResults: const <SearchResultItem>[],
+        journeyMode: filterOptions.journeyMode,
         filterOptions: filterOptions,
         failure: () => null,
       ),
@@ -66,12 +101,18 @@ class SearchResultsBloc extends Bloc<SearchResultsEvent, SearchResultsState> {
     final result = await _searchBusesUsecase(
       criteria: criteria,
       languageCode: languageCode,
+      journeyMode: filterOptions.journeyMode,
     );
+    if (generation != _loadGeneration || isClosed) {
+      return;
+    }
 
     result.fold(
       (failure) => emit(
         state.copyWith(
           status: SearchResultsStatus.failure,
+          allResults: const <SearchResultItem>[],
+          filteredResults: const <SearchResultItem>[],
           failure: () => failure,
         ),
       ),
@@ -81,7 +122,7 @@ class SearchResultsBloc extends Bloc<SearchResultsEvent, SearchResultsState> {
           allResults: items,
           filteredResults: applySearchFiltersAndSort(
             items: items,
-            journeyMode: state.journeyMode,
+            journeyMode: filterOptions.journeyMode,
             options: filterOptions,
           ),
           failure: () => null,

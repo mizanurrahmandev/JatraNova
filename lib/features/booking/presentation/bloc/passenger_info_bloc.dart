@@ -1186,6 +1186,7 @@ class PassengerInfoBloc extends Bloc<PassengerInfoEvent, PassengerInfoState> {
       slotErrors: const <int, Failure>{},
       submissionFailure: () => null,
       validatedPassengers: report.normalizedPassengers,
+      validatedDestination: event.destination,
     );
 
     final saveFailure = await _persistDraftFromState(validatedState);

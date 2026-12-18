@@ -13,6 +13,7 @@ import 'package:jatra_nova/core/localization/locale_state.dart';
 import 'package:jatra_nova/core/route/route_config.dart';
 import 'package:jatra_nova/core/theme/app_theme.dart';
 import 'package:jatra_nova/features/authentication/domain/entities/user_entity.dart';
+import 'package:jatra_nova/features/booking/domain/entities/booking_draft_entity.dart';
 import 'package:jatra_nova/features/booking/domain/entities/booking_route_args.dart';
 import 'package:jatra_nova/features/booking/domain/entities/trip_details_entity.dart';
 import 'package:jatra_nova/features/booking/presentation/bloc/passenger_info_bloc.dart';
@@ -20,6 +21,7 @@ import 'package:jatra_nova/features/booking/presentation/bloc/passenger_info_eve
 import 'package:jatra_nova/features/booking/presentation/bloc/passenger_info_state.dart';
 import 'package:jatra_nova/features/booking/presentation/pages/passenger_information_page.dart';
 import 'package:jatra_nova/features/booking/presentation/widgets/passenger_info/passenger_slot_card.dart';
+import 'package:jatra_nova/features/payment/domain/entities/demo_payment_args.dart';
 import 'package:jatra_nova/features/saved_passengers/domain/entities/saved_passenger_entity.dart';
 import 'package:jatra_nova/features/search/domain/entities/passenger_breakdown.dart';
 import 'package:jatra_nova/l10n/app_localizations.dart';
@@ -880,8 +882,140 @@ void main() {
             find.byKey(const Key('passenger_info_continue_button')),
             findsOneWidget,
           );
+          expect(
+            find.byKey(const Key('passenger_info_review_booking_button')),
+            findsOneWidget,
+          );
           expect(find.text('যাত্রীর বিবরণ'), findsWidgets);
         }
+      },
+    );
+
+    testWidgets(
+      'routes directly to Demo Payment on primary CTA and optionally to Booking Review when Review Booking is tapped',
+      (WidgetTester tester) async {
+        final validatedToPayment = buildGuestLoadedState(
+          status: PassengerInfoStatus.validated,
+        ).copyWith(
+          validatedDestination: PassengerInfoNextDestination.payment,
+          validatedPassengers: const <BookingDraftPassengerEntity>[
+            BookingDraftPassengerEntity(
+              passengerGroupIndex: 1,
+              fullName: 'Arif Hasan',
+              mobile: '+8801711111111',
+            ),
+            BookingDraftPassengerEntity(
+              passengerGroupIndex: 2,
+              fullName: 'Sara Hasan',
+              mobile: '+8801811111111',
+            ),
+          ],
+        );
+        final validatedToReview = validatedToPayment.copyWith(
+          validatedDestination: PassengerInfoNextDestination.review,
+        );
+        final loaded = buildGuestLoadedState();
+        final controller = StreamController<PassengerInfoState>.broadcast();
+        addTearDown(controller.close);
+        when(() => passengerInfoBloc.state).thenReturn(loaded);
+        when(() => passengerInfoBloc.stream).thenAnswer((_) => controller.stream);
+
+        DemoPaymentArgs? pushedPaymentArgs;
+        BookingReviewArgs? pushedReviewArgs;
+
+        final router = GoRouter(
+          initialLocation: RoutePath.passengerInfo,
+          routes: <RouteBase>[
+            GoRoute(
+              path: RoutePath.passengerInfo,
+              builder: (_, _) => PassengerInformationPage(args: directArgs),
+            ),
+            GoRoute(
+              path: RoutePath.demoPayment,
+              builder: (_, GoRouterState state) {
+                pushedPaymentArgs = state.extra as DemoPaymentArgs?;
+                return const Scaffold(
+                  key: Key('stub_demo_payment'),
+                  body: SizedBox.shrink(),
+                );
+              },
+            ),
+            GoRoute(
+              path: RoutePath.bookingReview,
+              builder: (_, GoRouterState state) {
+                pushedReviewArgs = state.extra as BookingReviewArgs?;
+                return const Scaffold(
+                  key: Key('stub_booking_review'),
+                  body: SizedBox.shrink(),
+                );
+              },
+            ),
+          ],
+        );
+
+        await tester.pumpWidget(
+          ScreenUtilInit(
+            designSize: const Size(
+              AppConstants.designWidth,
+              AppConstants.designHeight,
+            ),
+            builder: (_, _) => BlocProvider<LocaleBloc>.value(
+              value: localeBloc,
+              child: MaterialApp.router(
+                routerConfig: router,
+                theme: AppTheme.light,
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Tap optional Review Booking button -> dispatches review destination & navigates to BookingReview
+        await tester.tap(
+          find.byKey(const Key('passenger_info_review_booking_button')),
+        );
+        await tester.pump();
+        verify(
+          () => passengerInfoBloc.add(
+            const PassengerInfoContinueRequested(
+              destination: PassengerInfoNextDestination.review,
+            ),
+          ),
+        ).called(1);
+
+        when(() => passengerInfoBloc.state).thenReturn(validatedToReview);
+        controller.add(validatedToReview);
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('stub_booking_review')), findsOneWidget);
+        expect(pushedReviewArgs?.passengers.length, 2);
+
+        // Return to Passenger Details, then tap Proceed to Payment -> navigates directly to DemoPayment
+        router.pop();
+        await tester.pumpAndSettle();
+        when(() => passengerInfoBloc.state).thenReturn(loaded);
+        controller.add(loaded);
+        await tester.pump();
+
+        await tester.tap(
+          find.byKey(const Key('passenger_info_continue_button')),
+        );
+        await tester.pump();
+        verify(
+          () => passengerInfoBloc.add(
+            const PassengerInfoContinueRequested(
+              destination: PassengerInfoNextDestination.payment,
+            ),
+          ),
+        ).called(1);
+
+        when(() => passengerInfoBloc.state).thenReturn(validatedToPayment);
+        controller.add(validatedToPayment);
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('stub_demo_payment')), findsOneWidget);
+        expect(pushedPaymentArgs?.expectedTotalAmountMinor, 180000);
+        expect(pushedPaymentArgs?.passengers.first.fullName, 'Arif Hasan');
       },
     );
   });

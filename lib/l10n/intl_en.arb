@@ -116,8 +116,8 @@
       }
     }
   },
-  "connectingJourney": "Connecting\nJourney",
-  "connectingJourneyDesc": "Same-operator hub transfer",
+  "connectingJourney": "Transit\nJourney",
+  "connectingJourneyDesc": "Same-operator transfer point",
   "ticketHandover": "Ticket\nFlex",
   "ticketHandoverDesc": "50% back to exchanger",
   "navHome": "Home",
@@ -135,7 +135,7 @@
   "searchResultsPlaceholderTitle": "Search Results",
   "myTicketsPlaceholderTitle": "My Tickets",
   "profilePlaceholderTitle": "Profile",
-  "connectingJourneyPlaceholderTitle": "Connecting Journey",
+  "connectingJourneyPlaceholderTitle": "Transit Journey",
   "handoverPlaceholderTitle": "Ticket Flex",
   "searchTagline": "Travel Smart\nwith JatraNova",
   "invalidPassengersError": "Select at least 1 adult, up to 4 seats, and infants cannot exceed adults.",
@@ -199,7 +199,7 @@
   },
   "filterAll": "All",
   "filterDirect": "Direct",
-  "filterConnecting": "Connecting",
+  "filterConnecting": "Transit",
   "seatsCountBadge": "{count, plural, =1{1 Seat} other{{count} Seats}}",
   "@seatsCountBadge": {
     "placeholders": {
@@ -229,6 +229,9 @@
   },
   "noBusesFoundTitle": "No buses found",
   "noBusesFoundSubtitle": "Try changing your route, travel date, or filters.",
+  "noDirectBusesTitle": "No Direct Buses Available",
+  "noDirectBusesSubtitle": "There are no direct buses available for this route. You can check whether a Transit Journey is available instead.",
+  "findTransitJourneyCta": "Find Transit Journey",
   "clearFilters": "Clear Filters",
   "filterSortPlaceholderTitle": "Filter & Sort",
   "searchResultsLoadError": "Could not load buses right now. Please try again.",
@@ -243,7 +246,7 @@
       }
     }
   },
-  "connectingJourneyBadge": "Connecting",
+  "connectingJourneyBadge": "Transit",
   "busDetailsPendingNotice": "Seat selection will be available in the next phase.",
   "filterAndSortTitle": "Filter & Sort",
   "resetLabel": "Reset",
@@ -324,7 +327,7 @@
   "dropOffPointLabel": "Drop-off",
   "departureLabel": "Departure",
   "arrivalLabel": "Arrival",
-  "transferPointLabel": "Transfer Hub",
+  "transferPointLabel": "Transfer Point",
   "ticketStatusIssued": "Issued",
   "ticketStatusUsed": "Used",
   "ticketStatusPartiallyUsed": "Partially Used",
@@ -447,7 +450,7 @@
     }
   },
   "busDetailsTitle": "Bus Details",
-  "connectionDetailsTitle": "Connection Details",
+  "connectionDetailsTitle": "Transit Details",
   "selectSeatsButton": "Select Seats",
   "operatorVerifiedBadge": "Verified",
   "boardingPointLabel": "Boarding Point",
@@ -491,7 +494,7 @@
     }
   },
   "exchangeNotSupportedNotice": "This operator does not allow Ticket Flex.",
-  "connectingNonExchangeableNotice": "Connecting Journey tickets cannot use Ticket Flex in this demo.",
+  "connectingNonExchangeableNotice": "Transit Journey tickets cannot use Ticket Flex in this demo.",
   "legLabel": "Leg {order}",
   "@legLabel": {
     "placeholders": {
@@ -500,8 +503,8 @@
       }
     }
   },
-  "transferPointTitle": "Transfer Hub & Rules",
-  "transferHubLabel": "Transfer Hub: {hub}",
+  "transferPointTitle": "Transfer Point & Rules",
+  "transferHubLabel": "Transfer Point: {hub}",
   "@transferHubLabel": {
     "placeholders": {
       "hub": {
@@ -509,7 +512,7 @@
       }
     }
   },
-  "layoverWaitLabel": "Waiting time: {duration} (allowed {min}–{max} min)",
+  "layoverWaitLabel": "Transit waiting time: {duration} (allowed {min}–{max} min)",
   "@layoverWaitLabel": {
     "placeholders": {
       "duration": {
@@ -680,7 +683,7 @@
     }
   },
   "directJourneyBadge": "Direct Journey",
-  "bookingReviewConnectingNotice": "One Master Booking covers both legs under the same operator with separate seats per leg.",
+  "bookingReviewConnectingNotice": "One Master Booking covers both Transit legs under the same operator with separate seats per leg.",
   "bookingReviewPaymentPendingNotice": "Booking reviewed. Demo Payment will be available in the next step.",
   "bookingReviewMissingTripDataError": "Required trip or seat details could not be loaded. Please try again.",
   "bookingReviewInvalidDraftError": "Booking review data is incomplete or out of sync. Please select your seats again.",
@@ -883,7 +886,7 @@
       }
     }
   },
-  "ticketDetailsTransferSummary": "Transfer Hub: {hub}",
+  "ticketDetailsTransferSummary": "Transfer Point: {hub}",
   "@ticketDetailsTransferSummary": {
     "placeholders": {
       "hub": {
@@ -945,7 +948,7 @@
   },
   "cancelTicketConfirmButton": "Confirm Cancel",
   "cancelTicketGoBackButton": "Go Back",
-  "cancelTicketConnectingNotice": "This is a connecting journey ticket. Cancelling will cancel both legs of this passenger's Master E-Ticket together while other passengers remain unaffected.",
+  "cancelTicketConnectingNotice": "This is a Transit Journey ticket. Cancelling will cancel both legs of this passenger's Master E-Ticket together while other passengers remain unaffected.",
   "cancelTicketCutoffLabel": "Leg 1 Departure Cutoff",
   "cancelTicketOriginalFareLabel": "Original Ticket Fare",
   "cancelTicketDemoDisclaimer": "Demo only: Refund amounts and statuses are stored locally on this device. No real bank or payment gateway refund is processed.",
@@ -1138,7 +1141,7 @@
   "ticketFlexAwaitingOperatorHint": "Waiting for Demo Operator review before acceptance is available.",
   "ticketFlexSignInSubtitle": "Sign in to create or manage Ticket Flex requests.",
   "ticketFlexIneligibleFallback": "This ticket is not eligible for Ticket Flex.",
-  "ticketFlexIneligibleConnecting": "Connecting journey tickets cannot use Ticket Flex in this demo.",
+  "ticketFlexIneligibleConnecting": "Transit journeys are not eligible for Ticket Flex in this demo.",
   "ticketFlexIneligibleNotIssued": "Only issued, untraveled tickets can use Ticket Flex.",
   "ticketFlexIneligibleBookingStatus": "Booking must be confirmed or active before starting Ticket Flex.",
   "ticketFlexIneligibleCancelled": "Cancelled tickets cannot use Ticket Flex.",
@@ -1220,5 +1223,32 @@
     }
   },
   "ticketDetailsViewFlexStatusButton": "Manage Ticket Flex Request",
-  "refreshActionLabel": "Refresh"
+  "refreshActionLabel": "Refresh",
+  "transitOverviewTitle": "Transit",
+  "transitGuideBadge": "Same-Operator Transit",
+  "transitGuideTitle": "How Transit Journeys Work",
+  "transitNodeBus1": "Bus 1",
+  "transitNodeHub": "Transfer Point",
+  "transitNodeBus2": "Bus 2",
+  "transitChipTwoBuses": "2 Buses",
+  "transitChipOneBooking": "1 Booking",
+  "transitChipOneCheckout": "1 Checkout",
+  "transitChipMasterTicketPerPassenger": "1 Master E-Ticket per passenger",
+  "transitRuleSameOperator": "Both legs operate under the same bus operator through a compatible transfer point.",
+  "transitRuleBufferWindow": "Transit waiting time must satisfy the active transfer rule of 30–240 minutes.",
+  "transitRuleMasterTicket": "One checkout covers both legs and issues one Master E-Ticket per seat-occupying passenger.",
+  "transitQuickSearchTitle": "Explore Transit Routes",
+  "transitQuickSearchSubtitle": "Pick a corridor or try Dhaka → Bogura to view live demo Transit schedules.",
+  "transitFindBusesButton": "Search Transit Journeys",
+  "transitAvailablePreviewTitle": "Available Demo Transit Options",
+  "transitPreviewEmptyTitle": "No Transit Schedules for This Selection",
+  "transitPreviewEmptySubtitle": "Try another date or route such as Dhaka → Bogura to explore seeded Transit journeys.",
+  "transitTapToViewDetails": "Tap card for details",
+  "nextLegSelectionButton": "Next: Leg 2",
+  "detailsActionButton": "Details",
+  "showTicketFlexInfoLabel": "Show Ticket Flex information",
+  "reviewBookingButton": "Review Booking",
+  "bookingSummaryTitle": "Booking Summary",
+  "routeLabel": "Route",
+  "operatorBusLabel": "Operator & Bus"
 }

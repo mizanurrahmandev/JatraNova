@@ -18,6 +18,7 @@ class FilterSortState extends Equatable {
     this.availableOperators = const <FilterOperatorOption>[],
     this.minFareBoundMinor = 0,
     this.maxFareBoundMinor = 0,
+    this.showJourneyModeFilter = true,
   });
 
   final SearchFilterOptions options;
@@ -25,6 +26,7 @@ class FilterSortState extends Equatable {
   final List<FilterOperatorOption> availableOperators;
   final int minFareBoundMinor;
   final int maxFareBoundMinor;
+  final bool showJourneyModeFilter;
 
   bool get hasFareRange =>
       maxFareBoundMinor > minFareBoundMinor && minFareBoundMinor >= 0;
@@ -38,6 +40,7 @@ class FilterSortState extends Equatable {
     List<FilterOperatorOption>? availableOperators,
     int? minFareBoundMinor,
     int? maxFareBoundMinor,
+    bool? showJourneyModeFilter,
   }) {
     return FilterSortState(
       options: options ?? this.options,
@@ -45,6 +48,8 @@ class FilterSortState extends Equatable {
       availableOperators: availableOperators ?? this.availableOperators,
       minFareBoundMinor: minFareBoundMinor ?? this.minFareBoundMinor,
       maxFareBoundMinor: maxFareBoundMinor ?? this.maxFareBoundMinor,
+      showJourneyModeFilter:
+          showJourneyModeFilter ?? this.showJourneyModeFilter,
     );
   }
 
@@ -55,5 +60,6 @@ class FilterSortState extends Equatable {
     availableOperators,
     minFareBoundMinor,
     maxFareBoundMinor,
+    showJourneyModeFilter,
   ];
 }

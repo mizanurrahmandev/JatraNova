@@ -1447,5 +1447,78 @@ void main() {
         ),
       );
     });
+
+    test('PassengerInfoContinueRequested preserves destination (payment default vs optional review) while keeping validation mandatory', () async {
+      final bloc = createBloc();
+      addTearDown(bloc.close);
+
+      const args = PassengerInfoArgs(
+        isConnecting: false,
+        leg1TripId: 'trip_1',
+        passengerBreakdown: PassengerBreakdown(adults: 1),
+        leg1SelectedSeatIds: <String>['s1'],
+      );
+      bloc.add(const PassengerInfoStarted(args));
+      await expectLater(
+        bloc.stream,
+        emitsThrough(
+          predicate<PassengerInfoState>(
+            (s) => s.status == PassengerInfoStatus.loaded,
+          ),
+        ),
+      );
+
+      // Missing mandatory guest fields blocks both payment and review destinations.
+      bloc.add(
+        const PassengerInfoContinueRequested(
+          destination: PassengerInfoNextDestination.review,
+        ),
+      );
+      await expectLater(
+        bloc.stream,
+        emitsThrough(
+          predicate<PassengerInfoState>(
+            (s) => !s.isSubmitting && s.slotErrors.isNotEmpty,
+          ),
+        ),
+      );
+      expect(bloc.state.status, PassengerInfoStatus.loaded);
+
+      // Fill mandatory fields -> review destination emitted cleanly.
+      bloc.add(
+        const PassengerInfoGuestFieldChanged(
+          passengerGroupIndex: 1,
+          fullName: 'Arif Hasan',
+          mobile: '01755555555',
+        ),
+      );
+      bloc.add(
+        const PassengerInfoContinueRequested(
+          destination: PassengerInfoNextDestination.review,
+        ),
+      );
+      await expectLater(
+        bloc.stream,
+        emitsThrough(
+          predicate<PassengerInfoState>(
+            (s) => s.status == PassengerInfoStatus.validated,
+          ),
+        ),
+      );
+      expect(bloc.state.validatedDestination, PassengerInfoNextDestination.review);
+
+      // Default continue destination is Demo Payment.
+      bloc.add(const PassengerInfoContinueRequested());
+      await expectLater(
+        bloc.stream,
+        emitsThrough(
+          predicate<PassengerInfoState>(
+            (s) =>
+                s.status == PassengerInfoStatus.validated &&
+                s.validatedDestination == PassengerInfoNextDestination.payment,
+          ),
+        ),
+      );
+    });
   });
 }
