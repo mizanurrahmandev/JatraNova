@@ -280,7 +280,7 @@ The main goals of JatraNova are to:
 Flutter Developer | Computer Technology Student
 
 - GitHub: https://github.com/mizanurrahmandev
-- Portfolio: https://mizanurrahman-dev.lovable.app
+- Portfolio: https://mizanurrahmandev.github.io/mizanur-rahman-portfolio/
 
 ---
 
