@@ -15,6 +15,7 @@ import 'package:jatra_nova/core/widgets/empty_view.dart';
 import 'package:jatra_nova/core/widgets/error_view.dart';
 import 'package:jatra_nova/core/widgets/loading_view.dart';
 import 'package:jatra_nova/features/handover/domain/entities/ticket_flex_route_args.dart';
+import 'package:jatra_nova/features/journey_tracking/domain/entities/journey_tracking_route_args.dart';
 import 'package:jatra_nova/features/tickets/domain/entities/e_ticket_entities.dart';
 import 'package:jatra_nova/features/tickets/domain/entities/guest_ticket_entities.dart';
 import 'package:jatra_nova/features/tickets/domain/entities/ticket_cancellation_entities.dart';
@@ -579,6 +580,21 @@ class _TicketDetailsViewState extends State<_TicketDetailsView> {
                       ),
                       onManageTicketFlex: () =>
                           _openManageTicketFlex(context, localeCode),
+                      canTrackJourney: state.isTrackingEligible,
+                      onTrackJourney: () {
+                        final isAuthenticated =
+                            _readSessionBloc(context)?.state.isAuthenticated ??
+                            false;
+                        GoRouter.maybeOf(context)?.push(
+                          RoutePath.journeyTracking,
+                          extra: JourneyTrackingArgs(
+                            ticketNumber: details.ticketNumber,
+                            guestMobile: isAuthenticated
+                                ? null
+                                : widget.args.guestMobile,
+                          ),
+                        );
+                      },
                     ),
                     AppSpacing.verticalMd,
                     Text(

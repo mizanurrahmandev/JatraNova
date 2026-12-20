@@ -9,6 +9,7 @@ import 'package:jatra_nova/core/theme/app_text_styles.dart';
 import 'package:jatra_nova/core/widgets/empty_view.dart';
 import 'package:jatra_nova/core/widgets/error_view.dart';
 import 'package:jatra_nova/core/widgets/loading_view.dart';
+import 'package:jatra_nova/features/journey_tracking/domain/entities/journey_tracking_route_args.dart';
 import 'package:jatra_nova/features/tickets/domain/entities/my_ticket_entities.dart';
 import 'package:jatra_nova/features/tickets/domain/entities/ticket_details_entities.dart';
 import 'package:jatra_nova/features/tickets/presentation/bloc/my_tickets_bloc.dart';
@@ -311,6 +312,17 @@ class _AuthenticatedContentArea extends StatelessWidget {
                 ticket: ticket,
                 localeCode: localeCode,
                 l10n: l10n,
+                canTrackJourney: state.trackableTicketNumbers.contains(
+                  ticket.ticketNumber,
+                ),
+                onTrackJourney: () {
+                  GoRouter.maybeOf(context)?.push(
+                    RoutePath.journeyTracking,
+                    extra: JourneyTrackingArgs(
+                      ticketNumber: ticket.ticketNumber,
+                    ),
+                  );
+                },
                 onViewTicket: () async {
                   final result = await GoRouter.maybeOf(context)?.push<Object?>(
                     RoutePath.ticketDetails,

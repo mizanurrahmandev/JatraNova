@@ -2729,4 +2729,265 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get operatorBusLabel => 'অপারেটর ও বাস';
+
+  @override
+  String get journeyTrackingTitle => 'যাত্রা ট্র্যাকিং';
+
+  @override
+  String get journeyProgressTitle => 'যাত্রার অগ্রগতি';
+
+  @override
+  String get currentStageLabel => 'বর্তমান ধাপ';
+
+  @override
+  String get currentLocationLabel => 'বর্তমান অবস্থান';
+
+  @override
+  String get nextStopLabel => 'পরবর্তী স্টপ';
+
+  @override
+  String get scheduledDepartureLabel => 'নির্ধারিত যাত্রা';
+
+  @override
+  String get scheduledArrivalLabel => 'নির্ধারিত পৌঁছানো';
+
+  @override
+  String get estimatedDepartureLabel => 'অনুমিত যাত্রা';
+
+  @override
+  String get estimatedArrivalLabel => 'সম্ভাব্য পৌঁছানো';
+
+  @override
+  String get simulatedDelayLabel => 'অনুমিত বিলম্ব';
+
+  @override
+  String simulatedDelayMinutesValue(String minutes) {
+    return '+$minutes মিনিট বিলম্ব';
+  }
+
+  @override
+  String get onScheduleLabel => 'সময়মতো';
+
+  @override
+  String get transferHubTitle => 'ট্রান্সফার হাব';
+
+  @override
+  String get transferWaitingLabel => 'ট্রান্সফার অপেক্ষা';
+
+  @override
+  String transferBufferRemaining(String minutes) {
+    return 'অবশিষ্ট ট্রান্সফার অপেক্ষা: $minutes মিনিট';
+  }
+
+  @override
+  String transferBufferImpactedNote(String hub) {
+    return 'ধাপ ১-এর বিলম্বে $hub ট্রান্সফার অপেক্ষার সময় কমেছে।';
+  }
+
+  @override
+  String get activeLegBadge => 'সক্রিয় ধাপ';
+
+  @override
+  String get legLockedUntilLeg1Note => 'নির্ধারিত — ধাপ ১ শেষ হলে সক্রিয় হবে';
+
+  @override
+  String get trackingStageScheduled => 'নির্ধারিত';
+
+  @override
+  String get trackingStageBoarding => 'বোর্ডিং';
+
+  @override
+  String get trackingStageDeparted => 'যাত্রা শুরু';
+
+  @override
+  String get trackingStageInTransit => 'পথে';
+
+  @override
+  String get trackingStageApproachingNextStop => 'ট্রান্সফার হাবের কাছাকাছি';
+
+  @override
+  String get trackingStageArrivedAtTransferPoint => 'ট্রান্সফার হাবে পৌঁছেছে';
+
+  @override
+  String get trackingStageTransferWaiting => 'ট্রান্সফার অপেক্ষা';
+
+  @override
+  String get trackingStageLeg2Boarding => 'ধাপ ২ বোর্ডিং';
+
+  @override
+  String get trackingStageLeg2Departed => 'ধাপ ২ যাত্রা শুরু';
+
+  @override
+  String get trackingStageLeg2InTransit => 'ধাপ ২ পথে';
+
+  @override
+  String get trackingStageApproachingDestination => 'গন্তব্যের কাছাকাছি';
+
+  @override
+  String get trackingStageCompleted => 'সম্পন্ন';
+
+  @override
+  String get trackingStageDelayed => 'বিলম্বিত';
+
+  @override
+  String get trackingStageUnavailable => 'উপলব্ধ নয়';
+
+  @override
+  String get trackingDemoControlsTitle => 'ডেমো নিয়ন্ত্রণ';
+
+  @override
+  String get trackingDemoDisclaimer =>
+      'অফলাইন স্কিম্যাটিক ডেমো অগ্রগতি — কোনো লাইভ জিপিএস নয়।';
+
+  @override
+  String get advanceDemoStageButton => 'পরবর্তী ধাপে যান';
+
+  @override
+  String get simulateDelay15mButton => '+১৫ মিনিট বিলম্ব অনুকরণ';
+
+  @override
+  String get resetDemoTrackingButton => 'ডেমো ট্র্যাকিং রিসেট';
+
+  @override
+  String get trackingReadOnlyBadge => 'শুধু দেখার মোড';
+
+  @override
+  String get trackingGuestReadOnlyNotice =>
+      'যাচাইকৃত গেস্ট মোড: যাত্রার অগ্রগতি শুধু দেখা যাবে। ডেমো নিয়ন্ত্রণ কেবল সাইন-ইন করা টিকিট মালিকের জন্য।';
+
+  @override
+  String get trackingResetConfirmTitle => 'ডেমো ট্র্যাকিং রিসেট করবেন?';
+
+  @override
+  String trackingResetConfirmDescription(String ticketNumber) {
+    return '$ticketNumber টিকিটের অনুমিত ধাপ ও বিলম্ব নির্ধারিত (০ মিনিট) অবস্থায় ফিরিয়ে আনবেন? আপনার বুকিং, পেমেন্ট ও টিকিট তথ্য অপরিবর্তিত থাকবে।';
+  }
+
+  @override
+  String get trackingAdvanceSuccessNotice =>
+      'ডেমো ট্র্যাকিং ধাপ এগিয়ে নেওয়া হয়েছে।';
+
+  @override
+  String get trackingDelaySuccessNotice =>
+      '+১৫ মিনিট বিলম্ব প্রয়োগ করা হয়েছে।';
+
+  @override
+  String get trackingResetSuccessNotice =>
+      'ডেমো ট্র্যাকিং নির্ধারিত অবস্থায় রিসেট হয়েছে।';
+
+  @override
+  String get trackingUnavailableTitle => 'ট্র্যাকিং উপলব্ধ নয়';
+
+  @override
+  String get trackingUnavailableSubtitle =>
+      'এই টিকিটের জন্য ডেমো ট্র্যাকিং এখন উপলব্ধ নয়।';
+
+  @override
+  String get trackingUnavailableCancelled =>
+      'বাতিলকৃত টিকিট ট্র্যাক করা যায় না।';
+
+  @override
+  String get trackingUnavailableRevoked =>
+      'টিকিট ফ্লেক্সে হস্তান্তরিত টিকিট আর ট্র্যাক করা যায় না।';
+
+  @override
+  String get trackingUnavailableExpiredOrUsed =>
+      'মেয়াদোত্তীর্ণ বা ব্যবহৃত টিকিট এখানে সক্রিয় ট্র্যাকিংয়ের যোগ্য নয়।';
+
+  @override
+  String get trackingUnauthorizedSubtitle =>
+      'ট্র্যাকিং দেখতে টিকিট মালিক হিসেবে সাইন ইন করুন অথবা গেস্ট টিকিট নম্বর ও মোবাইল নম্বর যাচাই করুন।';
+
+  @override
+  String get trackingGuestMutationForbidden =>
+      'ডেমো ট্র্যাকিং নিয়ন্ত্রণ কেবল সাইন-ইন করা টিকিট মালিকের জন্য প্রযোজ্য।';
+
+  @override
+  String get trackingStaleConflictError =>
+      'ট্র্যাকিং অবস্থা পরিবর্তিত হয়েছে। সর্বশেষ সময়সূচি রিফ্রেশ করা হয়েছে।';
+
+  @override
+  String get trackingSchematicMapTitle => 'স্কিম্যাটিক রুট অগ্রগতি';
+
+  @override
+  String get trackingSchematicCompleted => 'সম্পন্ন';
+
+  @override
+  String get trackingSchematicActive => 'সক্রিয়';
+
+  @override
+  String get trackingSchematicUpcoming => 'আসন্ন';
+
+  @override
+  String get trackJourneyButton => 'যাত্রা ট্র্যাক করুন';
+
+  @override
+  String get trackingNotifChannelName => 'যাত্রা ট্র্যাকিং সতর্কতা';
+
+  @override
+  String get trackingNotifChannelDescription =>
+      'যাত্রার ধাপ ও অনুমিত বিলম্বের অফলাইন ডেমো সতর্কতা।';
+
+  @override
+  String get trackingNotifDepartedDirectTitle => 'যাত্রা শুরু হয়েছে';
+
+  @override
+  String trackingNotifDepartedDirectBody(String origin, String destination) {
+    return '$origin থেকে $destination গামী আপনার যাত্রা শুরু হয়েছে।';
+  }
+
+  @override
+  String trackingNotifDepartedTransitTitle(String legNumber) {
+    return 'ধাপ $legNumber যাত্রা শুরু হয়েছে';
+  }
+
+  @override
+  String trackingNotifDepartedTransitBody(
+    String legNumber,
+    String origin,
+    String destination,
+  ) {
+    return 'আপনার ট্রানজিট যাত্রার ধাপ $legNumber ($origin থেকে $destination) শুরু হয়েছে।';
+  }
+
+  @override
+  String get trackingNotifTransferArrivalTitle => 'ট্রান্সফার হাবে পৌঁছেছে';
+
+  @override
+  String trackingNotifTransferArrivalBody(String transferHub) {
+    return 'আপনার ধাপ ১ বাস $transferHub ট্রান্সফার হাবে পৌঁছেছে।';
+  }
+
+  @override
+  String get trackingNotifLeg2BoardingTitle => 'ধাপ ২ বোর্ডিং শুরু হয়েছে';
+
+  @override
+  String trackingNotifLeg2BoardingBody(String origin, String destination) {
+    return 'ধাপ ২ ($origin থেকে $destination) এর বোর্ডিং শুরু হয়েছে।';
+  }
+
+  @override
+  String get trackingNotifCompletedTitle => 'যাত্রা সম্পন্ন হয়েছে';
+
+  @override
+  String trackingNotifCompletedBody(String destination) {
+    return '$destination গামী আপনার যাত্রা সম্পন্ন হয়েছে।';
+  }
+
+  @override
+  String get trackingNotifDelayTitle => 'অনুমিত বিলম্ব প্রয়োগ হয়েছে';
+
+  @override
+  String trackingNotifDelayDirectBody(
+    String minutes,
+    String origin,
+    String destination,
+  ) {
+    return 'আপনার যাত্রায় ($origin থেকে $destination) +$minutes মিনিট অনুমিত বিলম্ব প্রয়োগ করা হয়েছে।';
+  }
+
+  @override
+  String trackingNotifDelayTransitBody(String minutes, String legNumber) {
+    return 'আপনার ট্রানজিট যাত্রার ধাপ $legNumber-এ +$minutes মিনিট অনুমিত বিলম্ব প্রয়োগ করা হয়েছে।';
+  }
 }

@@ -6,6 +6,9 @@ import 'package:jatra_nova/core/constants/app_constants.dart';
 import 'package:jatra_nova/core/error/failure.dart';
 import 'package:jatra_nova/core/utils/session_bloc.dart';
 import 'package:jatra_nova/core/utils/session_state.dart';
+import 'package:jatra_nova/features/journey_tracking/domain/entities/journey_tracking_entities.dart';
+import 'package:jatra_nova/features/journey_tracking/domain/entities/tracking_stage.dart';
+import 'package:jatra_nova/features/journey_tracking/domain/usecases/i_check_tracking_eligibility_usecase.dart';
 import 'package:jatra_nova/features/payment/domain/entities/demo_payment_entities.dart';
 import 'package:jatra_nova/features/tickets/domain/entities/guest_ticket_entities.dart';
 import 'package:jatra_nova/features/tickets/domain/entities/ticket_details_entities.dart';
@@ -16,6 +19,23 @@ import 'package:jatra_nova/features/tickets/presentation/bloc/ticket_details_sta
 import 'package:mocktail/mocktail.dart';
 
 class _MockSessionBloc extends Mock implements SessionBloc {}
+
+class _FakeCheckTrackingEligibilityUsecase
+    implements ICheckTrackingEligibilityUsecase {
+  _FakeCheckTrackingEligibilityUsecase(this.handler);
+
+  final Future<Either<Failure, JourneyTrackingEligibilityResult>> Function({
+    required String ticketNumber,
+    String? guestMobile,
+  })
+  handler;
+
+  @override
+  Future<Either<Failure, JourneyTrackingEligibilityResult>> call({
+    required String ticketNumber,
+    String? guestMobile,
+  }) => handler(ticketNumber: ticketNumber, guestMobile: guestMobile);
+}
 
 class _FakeLoadTicketDetailsUsecase implements ILoadTicketDetailsUsecase {
   _FakeLoadTicketDetailsUsecase(this._sessionBloc, this.handler);
@@ -828,5 +848,115 @@ void main() {
       );
       expect(bloc.state.languageCode, AppConstants.defaultLanguageCode);
     });
+  });
+
+  group('TicketDetailsBloc - Tracking Eligibility Integration', () {
+    test(
+      'populates isTrackingEligible via ICheckTrackingEligibilityUsecase for eligible owner and verified guest, and hides for ineligible',
+      () async {
+        setSession(
+          const SessionState.authenticated(userId: 'user_a', isPersistent: false),
+          emitStream: false,
+        );
+        final detailsUsecase = _FakeLoadTicketDetailsUsecase(
+          sessionBloc,
+          ({
+            required sessionUserId,
+            required ticketNumber,
+            required guestMobile,
+            required languageCode,
+          }) async => Right<Failure, TicketDetailsLoadResult>(
+            TicketDetailsLoadResult.found(_makeDetails(ticketNumber: ticketNumber)),
+          ),
+        );
+        final trackingEligUsecase = _FakeCheckTrackingEligibilityUsecase(({
+          required ticketNumber,
+          guestMobile,
+        }) async {
+          if (ticketNumber == 'TKT-INELIG') {
+            return const Right<Failure, JourneyTrackingEligibilityResult>(
+              JourneyTrackingEligibilityResult.ineligible(
+                TrackingIneligibilityReason.ticketCancelled,
+              ),
+            );
+          }
+          return Right<Failure, JourneyTrackingEligibilityResult>(
+            JourneyTrackingEligibilityResult.eligible(
+              isGuestReadOnly: guestMobile != null,
+            ),
+          );
+        });
+
+        final bloc = TicketDetailsBloc(
+          detailsUsecase,
+          sessionBloc,
+          checkTrackingEligibilityUsecase: trackingEligUsecase,
+        );
+        addTearDown(bloc.close);
+
+        bloc.add(const TicketDetailsStarted(ticketNumber: 'TKT-ELIG'));
+        await Future<void>.delayed(Duration.zero);
+        expect(bloc.state.status, TicketDetailsStatus.loaded);
+        expect(bloc.state.isTrackingEligible, isTrue);
+
+        bloc.add(const TicketDetailsStarted(ticketNumber: 'TKT-INELIG'));
+        await Future<void>.delayed(Duration.zero);
+        expect(bloc.state.status, TicketDetailsStatus.loaded);
+        expect(bloc.state.isTrackingEligible, isFalse);
+
+        // Verified guest gets isTrackingEligible == true without exposing mobile.
+        setSession(const SessionState.guest());
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(
+          const TicketDetailsStarted(
+            ticketNumber: 'TKT-GUEST-TRK',
+            guestMobile: '+8801711223344',
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(bloc.state.status, TicketDetailsStatus.loaded);
+        expect(bloc.state.isTrackingEligible, isTrue);
+        expect(bloc.state.toString(), isNot(contains('01711223344')));
+      },
+    );
+
+    test(
+      'fails closed to unauthenticated if tracking eligibility returns unauthorized',
+      () async {
+        setSession(
+          const SessionState.authenticated(userId: 'user_a', isPersistent: false),
+          emitStream: false,
+        );
+        final detailsUsecase = _FakeLoadTicketDetailsUsecase(
+          sessionBloc,
+          ({
+            required sessionUserId,
+            required ticketNumber,
+            required guestMobile,
+            required languageCode,
+          }) async => Right<Failure, TicketDetailsLoadResult>(
+            TicketDetailsLoadResult.found(_makeDetails(ticketNumber: ticketNumber)),
+          ),
+        );
+        final trackingEligUsecase = _FakeCheckTrackingEligibilityUsecase(({
+          required ticketNumber,
+          guestMobile,
+        }) async => const Left<Failure, JourneyTrackingEligibilityResult>(
+          Failure(type: FailureType.unauthorized, code: 'auth_required'),
+        ));
+
+        final bloc = TicketDetailsBloc(
+          detailsUsecase,
+          sessionBloc,
+          checkTrackingEligibilityUsecase: trackingEligUsecase,
+        );
+        addTearDown(bloc.close);
+
+        bloc.add(const TicketDetailsStarted(ticketNumber: 'TKT-UNAUTH'));
+        await Future<void>.delayed(Duration.zero);
+        expect(bloc.state.status, TicketDetailsStatus.unauthenticated);
+        expect(bloc.state.details, isNull);
+      },
+    );
   });
 }

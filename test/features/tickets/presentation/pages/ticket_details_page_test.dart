@@ -15,6 +15,7 @@ import 'package:jatra_nova/core/route/route_config.dart';
 import 'package:jatra_nova/core/theme/app_theme.dart';
 import 'package:jatra_nova/core/utils/session_bloc.dart';
 import 'package:jatra_nova/core/utils/session_state.dart';
+import 'package:jatra_nova/features/journey_tracking/domain/entities/journey_tracking_route_args.dart';
 import 'package:jatra_nova/features/payment/domain/entities/demo_payment_entities.dart';
 import 'package:jatra_nova/features/tickets/domain/entities/e_ticket_entities.dart';
 import 'package:jatra_nova/features/tickets/domain/entities/guest_ticket_entities.dart';
@@ -273,6 +274,19 @@ void main() {
           builder: (_, _) {
             onLoginPushed?.call();
             return const Scaffold(body: Center(child: Text('Login Route')));
+          },
+        ),
+        GoRoute(
+          path: RoutePath.journeyTracking,
+          builder: (_, GoRouterState state) {
+            final extra = state.extra as JourneyTrackingArgs?;
+            return Scaffold(
+              body: Center(
+                child: Text(
+                  'Tracking Route: ${extra?.ticketNumber} | hasGuest=${extra?.guestMobile != null}',
+                ),
+              ),
+            );
           },
         ),
       ],
@@ -983,6 +997,84 @@ void main() {
         expect(
           find.byKey(const Key('ticket_details_cancel_ticket_button')),
           findsNothing,
+        );
+      },
+    );
+  });
+
+  group('TicketDetailsPage Journey Tracking Entry', () {
+    testWidgets(
+      'shows Track Journey when isTrackingEligible is true and navigates with auth or verified guest args, and hides when false',
+      (WidgetTester tester) async {
+        setViewport(tester, const Size(412, 915));
+        final eligible = _buildDetails(ticketNumber: 'TKT-TRK-OK');
+
+        // 1. Ineligible state -> hidden
+        await tester.pumpWidget(
+          buildRoutedApp(
+            detailsState: TicketDetailsState(
+              status: TicketDetailsStatus.loaded,
+              ticketNumber: eligible.ticketNumber,
+              details: eligible,
+              isTrackingEligible: false,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const Key('ticket_details_track_journey_button')),
+          findsNothing,
+        );
+
+        // 2. Eligible authenticated owner -> shown and omits guestMobile
+        await tester.pumpWidget(
+          buildRoutedApp(
+            detailsState: TicketDetailsState(
+              status: TicketDetailsStatus.loaded,
+              ticketNumber: eligible.ticketNumber,
+              details: eligible,
+              isTrackingEligible: true,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final trackButton = find.byKey(
+          const Key('ticket_details_track_journey_button'),
+        );
+        expect(trackButton, findsOneWidget);
+        await tester.ensureVisible(trackButton);
+        await tester.tap(trackButton);
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text('Tracking Route: TKT-TRK-OK | hasGuest=false'),
+          findsOneWidget,
+        );
+
+        // 3. Eligible verified guest -> shown and forwards guestMobile cleanly
+        when(() => sessionBloc.state).thenReturn(const SessionState.guest());
+        await tester.pumpWidget(
+          buildRoutedApp(
+            args: const TicketDetailsArgs(
+              ticketNumber: 'TKT-TRK-GST',
+              guestMobile: '+8801712345678',
+            ),
+            detailsState: TicketDetailsState(
+              status: TicketDetailsStatus.loaded,
+              ticketNumber: 'TKT-TRK-GST',
+              details: _buildDetails(ticketNumber: 'TKT-TRK-GST'),
+              isTrackingEligible: true,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(trackButton);
+        await tester.tap(trackButton);
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text('Tracking Route: TKT-TRK-GST | hasGuest=true'),
+          findsOneWidget,
         );
       },
     );

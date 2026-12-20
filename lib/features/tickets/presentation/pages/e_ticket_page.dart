@@ -12,6 +12,7 @@ import 'package:jatra_nova/core/widgets/app_primary_button.dart';
 import 'package:jatra_nova/core/widgets/empty_view.dart';
 import 'package:jatra_nova/core/widgets/error_view.dart';
 import 'package:jatra_nova/core/widgets/loading_view.dart';
+import 'package:jatra_nova/core/widgets/screen_protection_scope.dart';
 import 'package:jatra_nova/features/tickets/domain/entities/e_ticket_entities.dart';
 import 'package:jatra_nova/features/tickets/presentation/bloc/e_ticket_bloc.dart';
 import 'package:jatra_nova/features/tickets/presentation/bloc/e_ticket_event.dart';
@@ -37,11 +38,13 @@ class ETicketPage extends StatelessWidget {
     final languageCode =
         _readLocaleBloc(context)?.state.locale.languageCode ??
         Localizations.localeOf(context).languageCode;
-    return BlocProvider<ETicketBloc>(
-      create: (_) =>
-          getIt<ETicketBloc>()
-            ..add(ETicketStarted(args, languageCode: languageCode)),
-      child: _ETicketView(args: args),
+    return ScreenProtectionScope(
+      child: BlocProvider<ETicketBloc>(
+        create: (_) =>
+            getIt<ETicketBloc>()
+              ..add(ETicketStarted(args, languageCode: languageCode)),
+        child: _ETicketView(args: args),
+      ),
     );
   }
 }

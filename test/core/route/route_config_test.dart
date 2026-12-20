@@ -959,7 +959,7 @@ void main() {
     );
 
     testWidgets(
-      'HomePage omits Transit and Ticket Flex shortcut cards while Profile exposes Ticket Flex',
+      'HomePage omits Transit and Ticket Flex shortcut cards, Guest Profile hides Account Features and Support & Info, and Authenticated Profile exposes Ticket Flex',
       (WidgetTester tester) async {
         await getIt<IPreferencesService>().setOnboardingCompleted(true);
         await bootPastSplash(tester);
@@ -977,7 +977,41 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(ProfilePage), findsOneWidget);
         expect(
+          find.byKey(const Key('profile_account_features_section')),
+          findsNothing,
+        );
+        expect(
+          find.byKey(const Key('profile_support_info_section')),
+          findsNothing,
+        );
+        expect(
           find.byKey(const Key('profile_restricted_ticket_flex')),
+          findsNothing,
+        );
+
+        getIt<SessionBloc>().add(
+          const SessionStarted(userId: 'user_rahim', rememberMe: false),
+        );
+        for (var i = 0; i < 40; i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 50)),
+          );
+          await tester.pump();
+          if (find
+              .byKey(const Key('profile_ticket_flex_hub_tile'))
+              .evaluate()
+              .isNotEmpty) {
+            break;
+          }
+        }
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const Key('profile_ticket_flex_hub_tile')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('profile_support_info_section')),
           findsOneWidget,
         );
       },

@@ -2764,4 +2764,264 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get operatorBusLabel => 'Operator & Bus';
+
+  @override
+  String get journeyTrackingTitle => 'Journey Tracking';
+
+  @override
+  String get journeyProgressTitle => 'Journey Progress';
+
+  @override
+  String get currentStageLabel => 'Current Stage';
+
+  @override
+  String get currentLocationLabel => 'Current Point';
+
+  @override
+  String get nextStopLabel => 'Next Stop';
+
+  @override
+  String get scheduledDepartureLabel => 'Scheduled Departure';
+
+  @override
+  String get scheduledArrivalLabel => 'Scheduled Arrival';
+
+  @override
+  String get estimatedDepartureLabel => 'Simulated Departure';
+
+  @override
+  String get estimatedArrivalLabel => 'Estimated Arrival';
+
+  @override
+  String get simulatedDelayLabel => 'Simulated Delay';
+
+  @override
+  String simulatedDelayMinutesValue(String minutes) {
+    return '+$minutes min delay';
+  }
+
+  @override
+  String get onScheduleLabel => 'On Schedule';
+
+  @override
+  String get transferHubTitle => 'Transfer Hub';
+
+  @override
+  String get transferWaitingLabel => 'Transfer Waiting';
+
+  @override
+  String transferBufferRemaining(String minutes) {
+    return 'Remaining transfer wait: $minutes min';
+  }
+
+  @override
+  String transferBufferImpactedNote(String hub) {
+    return 'Leg 1 delay reduced the transfer wait window at $hub.';
+  }
+
+  @override
+  String get activeLegBadge => 'Active Leg';
+
+  @override
+  String get legLockedUntilLeg1Note =>
+      'Scheduled — unlocks after Leg 1 is completed';
+
+  @override
+  String get trackingStageScheduled => 'Scheduled';
+
+  @override
+  String get trackingStageBoarding => 'Boarding';
+
+  @override
+  String get trackingStageDeparted => 'Departed';
+
+  @override
+  String get trackingStageInTransit => 'In Transit';
+
+  @override
+  String get trackingStageApproachingNextStop => 'Approaching Transfer Hub';
+
+  @override
+  String get trackingStageArrivedAtTransferPoint => 'Arrived at Transfer Hub';
+
+  @override
+  String get trackingStageTransferWaiting => 'Transfer Waiting';
+
+  @override
+  String get trackingStageLeg2Boarding => 'Leg 2 Boarding';
+
+  @override
+  String get trackingStageLeg2Departed => 'Leg 2 Departed';
+
+  @override
+  String get trackingStageLeg2InTransit => 'Leg 2 In Transit';
+
+  @override
+  String get trackingStageApproachingDestination => 'Approaching Destination';
+
+  @override
+  String get trackingStageCompleted => 'Completed';
+
+  @override
+  String get trackingStageDelayed => 'Delayed';
+
+  @override
+  String get trackingStageUnavailable => 'Unavailable';
+
+  @override
+  String get trackingDemoControlsTitle => 'Demo Simulation Controls';
+
+  @override
+  String get trackingDemoDisclaimer =>
+      'Offline schematic demo progress — not live GPS telemetry.';
+
+  @override
+  String get advanceDemoStageButton => 'Advance Demo Stage';
+
+  @override
+  String get simulateDelay15mButton => 'Simulate +15 min Delay';
+
+  @override
+  String get resetDemoTrackingButton => 'Reset Demo Tracking';
+
+  @override
+  String get trackingReadOnlyBadge => 'Read-Only Tracking';
+
+  @override
+  String get trackingGuestReadOnlyNotice =>
+      'Verified guest view: tracking progress is visible in read-only mode. Demo controls are available only to the signed-in ticket owner.';
+
+  @override
+  String get trackingResetConfirmTitle => 'Reset Demo Tracking?';
+
+  @override
+  String trackingResetConfirmDescription(String ticketNumber) {
+    return 'Reset simulated stage and delay back to Scheduled (0 min) for ticket $ticketNumber? Your booking, payment, and ticket records remain unchanged.';
+  }
+
+  @override
+  String get trackingAdvanceSuccessNotice => 'Demo tracking stage advanced.';
+
+  @override
+  String get trackingDelaySuccessNotice =>
+      'Simulated +15 minutes delay applied.';
+
+  @override
+  String get trackingResetSuccessNotice => 'Demo tracking reset to Scheduled.';
+
+  @override
+  String get trackingUnavailableTitle => 'Tracking Unavailable';
+
+  @override
+  String get trackingUnavailableSubtitle =>
+      'Live demo tracking is not available for this ticket right now.';
+
+  @override
+  String get trackingUnavailableCancelled =>
+      'Cancelled tickets cannot be tracked.';
+
+  @override
+  String get trackingUnavailableRevoked =>
+      'Tickets transferred via Ticket Flex are no longer active for tracking.';
+
+  @override
+  String get trackingUnavailableExpiredOrUsed =>
+      'Expired or used tickets are not eligible for active tracking.';
+
+  @override
+  String get trackingUnauthorizedSubtitle =>
+      'Sign in as the ticket owner or verify your guest ticket number and mobile number to view tracking.';
+
+  @override
+  String get trackingGuestMutationForbidden =>
+      'Demo tracking controls are only available to signed-in ticket owners.';
+
+  @override
+  String get trackingStaleConflictError =>
+      'Tracking state changed. Refreshed with the latest schedule progress.';
+
+  @override
+  String get trackingSchematicMapTitle => 'Schematic Route Progress';
+
+  @override
+  String get trackingSchematicCompleted => 'Completed';
+
+  @override
+  String get trackingSchematicActive => 'Active';
+
+  @override
+  String get trackingSchematicUpcoming => 'Upcoming';
+
+  @override
+  String get trackJourneyButton => 'Track Journey';
+
+  @override
+  String get trackingNotifChannelName => 'Journey Tracking Alerts';
+
+  @override
+  String get trackingNotifChannelDescription =>
+      'Offline demo alerts for journey stages and simulated delays.';
+
+  @override
+  String get trackingNotifDepartedDirectTitle => 'Journey Departed';
+
+  @override
+  String trackingNotifDepartedDirectBody(String origin, String destination) {
+    return 'Your journey from $origin to $destination has departed.';
+  }
+
+  @override
+  String trackingNotifDepartedTransitTitle(String legNumber) {
+    return 'Leg $legNumber Departed';
+  }
+
+  @override
+  String trackingNotifDepartedTransitBody(
+    String legNumber,
+    String origin,
+    String destination,
+  ) {
+    return 'Leg $legNumber ($origin to $destination) of your Transit journey has departed.';
+  }
+
+  @override
+  String get trackingNotifTransferArrivalTitle => 'Arrived at Transfer Hub';
+
+  @override
+  String trackingNotifTransferArrivalBody(String transferHub) {
+    return 'Your Leg 1 bus has arrived at $transferHub.';
+  }
+
+  @override
+  String get trackingNotifLeg2BoardingTitle => 'Leg 2 Boarding Started';
+
+  @override
+  String trackingNotifLeg2BoardingBody(String origin, String destination) {
+    return 'Boarding for Leg 2 ($origin to $destination) has started.';
+  }
+
+  @override
+  String get trackingNotifCompletedTitle => 'Journey Completed';
+
+  @override
+  String trackingNotifCompletedBody(String destination) {
+    return 'Your journey to $destination has been completed.';
+  }
+
+  @override
+  String get trackingNotifDelayTitle => 'Simulated Delay Applied';
+
+  @override
+  String trackingNotifDelayDirectBody(
+    String minutes,
+    String origin,
+    String destination,
+  ) {
+    return 'A simulated +$minutes min delay has been applied to your journey ($origin to $destination).';
+  }
+
+  @override
+  String trackingNotifDelayTransitBody(String minutes, String legNumber) {
+    return 'A simulated +$minutes min delay has been applied to Leg $legNumber of your Transit journey.';
+  }
 }

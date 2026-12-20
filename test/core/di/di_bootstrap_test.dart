@@ -1,12 +1,18 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jatra_nova/core/database/app_database.dart';
 import 'package:jatra_nova/core/di/injection.dart';
 import 'package:jatra_nova/core/localization/locale_bloc.dart';
 import 'package:jatra_nova/core/route/route_config.dart';
+import 'package:jatra_nova/core/utils/journey_notification_gateway.dart';
 import 'package:jatra_nova/core/utils/preferences_service.dart';
+import 'package:jatra_nova/core/utils/screen_protection_service.dart';
 import 'package:jatra_nova/core/utils/session_bloc.dart';
 import 'package:jatra_nova/core/utils/ticket_mutation_signal.dart';
+import 'package:jatra_nova/features/journey_tracking/data/services/journey_tracking_notification_dedup_store.dart';
+import 'package:jatra_nova/features/journey_tracking/domain/services/i_journey_tracking_notification_coordinator.dart';
+import 'package:jatra_nova/features/journey_tracking/domain/services/i_journey_tracking_notification_tap_handler.dart';
 import 'package:jatra_nova/features/authentication/data/datasources/auth_local_datasource.dart';
 import 'package:jatra_nova/features/authentication/domain/repositories/i_auth_repository.dart';
 import 'package:jatra_nova/features/authentication/domain/services/i_password_hasher.dart';
@@ -68,6 +74,7 @@ import 'package:jatra_nova/features/journey_tracking/domain/usecases/i_check_tra
 import 'package:jatra_nova/features/journey_tracking/domain/usecases/i_load_journey_tracking_usecase.dart';
 import 'package:jatra_nova/features/journey_tracking/domain/usecases/i_reset_demo_tracking_usecase.dart';
 import 'package:jatra_nova/features/journey_tracking/domain/usecases/i_simulate_tracking_delay_usecase.dart';
+import 'package:jatra_nova/features/journey_tracking/presentation/bloc/journey_tracking_bloc.dart';
 import 'package:jatra_nova/features/saved_passengers/data/datasources/saved_passenger_local_datasource.dart';
 import 'package:jatra_nova/features/saved_passengers/domain/repositories/i_saved_passenger_repository.dart';
 import 'package:jatra_nova/features/saved_passengers/domain/usecases/i_add_saved_passenger_usecase.dart';
@@ -289,6 +296,12 @@ void main() {
       expect(getIt.isRegistered<IAdvanceDemoTrackingStageUsecase>(), isTrue);
       expect(getIt.isRegistered<ISimulateTrackingDelayUsecase>(), isTrue);
       expect(getIt.isRegistered<IResetDemoTrackingUsecase>(), isTrue);
+      expect(getIt.isRegistered<JourneyTrackingBloc>(), isTrue);
+      expect(getIt<JourneyTrackingBloc>(), isA<JourneyTrackingBloc>());
+      expect(
+        identical(getIt<JourneyTrackingBloc>(), getIt<JourneyTrackingBloc>()),
+        isFalse,
+      );
       expect(getIt.isRegistered<TicketMutationSignal>(), isTrue);
       expect(getIt.isRegistered<TicketFlexSenderBloc>(), isTrue);
       expect(getIt<TicketFlexSenderBloc>(), isA<TicketFlexSenderBloc>());
@@ -317,6 +330,18 @@ void main() {
         identical(getIt<NotificationsBloc>(), getIt<NotificationsBloc>()),
         isFalse,
       );
+      expect(getIt.isRegistered<IJourneyNotificationGateway>(), isTrue);
+      expect(getIt.isRegistered<IJourneyTrackingNotificationDedupStore>(), isTrue);
+      expect(
+        getIt.isRegistered<IJourneyTrackingNotificationCoordinator>(),
+        isTrue,
+      );
+      expect(
+        getIt.isRegistered<IJourneyTrackingNotificationTapHandler>(),
+        isTrue,
+      );
+      expect(getIt.isRegistered<IScreenProtectionService>(), isTrue);
+      expect(getIt.isRegistered<RouteObserver<PageRoute<dynamic>>>(), isTrue);
       expect(getIt.isRegistered<AppRoute>(), isTrue);
     },
   );

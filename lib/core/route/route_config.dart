@@ -26,6 +26,8 @@ import 'package:jatra_nova/features/handover/presentation/pages/ticket_flex_crea
 import 'package:jatra_nova/features/handover/presentation/pages/ticket_flex_hub_page.dart';
 import 'package:jatra_nova/features/handover/presentation/pages/ticket_flex_incoming_page.dart';
 import 'package:jatra_nova/features/home/presentation/pages/home_page.dart';
+import 'package:jatra_nova/features/journey_tracking/domain/entities/journey_tracking_route_args.dart';
+import 'package:jatra_nova/features/journey_tracking/presentation/pages/journey_tracking_page.dart';
 import 'package:jatra_nova/features/onboarding/presentation/pages/language_selection_page.dart';
 import 'package:jatra_nova/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:jatra_nova/features/onboarding/presentation/pages/splash_page.dart';
@@ -65,13 +67,27 @@ import 'package:jatra_nova/l10n/app_localizations.dart';
 /// flows render above the shell on [_rootNavigatorKey].
 @singleton
 class AppRoute {
-  AppRoute(this._sessionBloc)
-    : _refreshListenable = _BlocRefreshListenable(_sessionBloc.stream) {
+  AppRoute(
+    this._sessionBloc, [
+    RouteObserver<PageRoute<dynamic>>? pageRouteObserver,
+  ]) : _refreshListenable = _BlocRefreshListenable(_sessionBloc.stream),
+       _pageRouteObserver = pageRouteObserver {
     GoRouter.optionURLReflectsImperativeAPIs = true;
+    _scopedRouteObserver = _ScopedRouteArgsObserver(
+      trackedRoutes: <String, VoidCallback>{
+        RoutePath.ticketDetails: _ticketDetailsArgsHolder.clear,
+        RoutePath.journeyTracking: _journeyTrackingArgsHolder.clear,
+      },
+      onRouteRemoved: _scheduleScopedArgsCleanup,
+    );
     router = GoRouter(
       navigatorKey: _rootNavigatorKey,
       initialLocation: RoutePath.splash,
       refreshListenable: _refreshListenable,
+      observers: <NavigatorObserver>[
+        _scopedRouteObserver,
+        if (_pageRouteObserver != null) _pageRouteObserver,
+      ],
       redirect: (BuildContext context, GoRouterState state) {
         final sessionState = _sessionBloc.state;
         final location = state.matchedLocation;
@@ -336,13 +352,28 @@ class AppRoute {
         GoRoute(
           parentNavigatorKey: _rootNavigatorKey,
           path: RoutePath.ticketDetails,
-          builder: (BuildContext context, GoRouterState state) {
+          pageBuilder: (BuildContext context, GoRouterState state) {
             final l10n = AppLocalizations.of(context)!;
-            final extra = state.extra;
-            if (extra is TicketDetailsArgs && extra.isValid) {
-              return TicketDetailsPage(args: extra);
+            final resolvedArgs = _resolveScopedArgs<TicketDetailsArgs>(
+              holder: _ticketDetailsArgsHolder,
+              routePath: RoutePath.ticketDetails,
+              state: state,
+              isValid: (TicketDetailsArgs args) => args.isValid,
+              sanitizeForAuth: (TicketDetailsArgs args) =>
+                  TicketDetailsArgs(ticketNumber: args.ticketNumber),
+            );
+            if (resolvedArgs != null) {
+              return MaterialPage<void>(
+                key: state.pageKey,
+                name: RoutePath.ticketDetails,
+                child: TicketDetailsPage(args: resolvedArgs),
+              );
             }
-            return _InvalidRouteArgsPage(title: l10n.ticketDetailsTitle);
+            return MaterialPage<void>(
+              key: state.pageKey,
+              name: _invalidTicketDetailsRouteName,
+              child: _InvalidRouteArgsPage(title: l10n.ticketDetailsTitle),
+            );
           },
         ),
         GoRoute(
@@ -367,6 +398,33 @@ class AppRoute {
               return RefundStatusPage(args: extra);
             }
             return _InvalidRouteArgsPage(title: l10n.refundStatusTitle);
+          },
+        ),
+        GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
+          path: RoutePath.journeyTracking,
+          pageBuilder: (BuildContext context, GoRouterState state) {
+            final l10n = AppLocalizations.of(context)!;
+            final resolvedArgs = _resolveScopedArgs<JourneyTrackingArgs>(
+              holder: _journeyTrackingArgsHolder,
+              routePath: RoutePath.journeyTracking,
+              state: state,
+              isValid: (JourneyTrackingArgs args) => args.isValid,
+              sanitizeForAuth: (JourneyTrackingArgs args) =>
+                  JourneyTrackingArgs(ticketNumber: args.ticketNumber),
+            );
+            if (resolvedArgs != null) {
+              return MaterialPage<void>(
+                key: state.pageKey,
+                name: RoutePath.journeyTracking,
+                child: JourneyTrackingPage(args: resolvedArgs),
+              );
+            }
+            return MaterialPage<void>(
+              key: state.pageKey,
+              name: _invalidJourneyTrackingRouteName,
+              child: _InvalidRouteArgsPage(title: l10n.journeyTrackingTitle),
+            );
           },
         ),
         GoRoute(
@@ -505,12 +563,60 @@ class AppRoute {
     );
   }
 
+  static const String _invalidJourneyTrackingRouteName =
+      '${RoutePath.journeyTracking}/invalid-args';
+  static const String _invalidTicketDetailsRouteName =
+      '${RoutePath.ticketDetails}/invalid-args';
+
   final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(
     debugLabel: 'root',
   );
   final SessionBloc _sessionBloc;
+  final RouteObserver<PageRoute<dynamic>>? _pageRouteObserver;
   final _BlocRefreshListenable _refreshListenable;
+  final _ScopedRouteArgsHolder<TicketDetailsArgs> _ticketDetailsArgsHolder =
+      _ScopedRouteArgsHolder<TicketDetailsArgs>();
+  final _ScopedRouteArgsHolder<JourneyTrackingArgs> _journeyTrackingArgsHolder =
+      _ScopedRouteArgsHolder<JourneyTrackingArgs>();
+  late final _ScopedRouteArgsObserver _scopedRouteObserver;
   late final GoRouter router;
+  bool _isDisposed = false;
+
+  T? _resolveScopedArgs<T>({
+    required _ScopedRouteArgsHolder<T> holder,
+    required String routePath,
+    required GoRouterState state,
+    required bool Function(T args) isValid,
+    required T Function(T args) sanitizeForAuth,
+  }) {
+    final matches = router.routerDelegate.currentConfiguration.matches;
+    final matchCount = matches
+        .where((RouteMatchBase match) => match.matchedLocation == routePath)
+        .length;
+    return holder.resolve(
+      extra: state.extra,
+      isAuthenticated: _sessionBloc.state.isAuthenticated,
+      isStackedDuplicatePushWithoutExtra:
+          state.extra == null && matchCount > 1,
+      isValid: isValid,
+      sanitizeForAuth: sanitizeForAuth,
+    );
+  }
+
+  void _scheduleScopedArgsCleanup(String routeName) {
+    scheduleMicrotask(() {
+      if (_isDisposed) {
+        return;
+      }
+      if (!_scopedRouteObserver.hasActiveRoutesFor(routeName)) {
+        if (routeName == RoutePath.ticketDetails) {
+          _ticketDetailsArgsHolder.clear();
+        } else if (routeName == RoutePath.journeyTracking) {
+          _journeyTrackingArgsHolder.clear();
+        }
+      }
+    });
+  }
 
   static const Set<String> _protectedRoutes = <String>{
     RoutePath.home,
@@ -533,8 +639,124 @@ class AppRoute {
 
   @disposeMethod
   void dispose() {
+    _isDisposed = true;
+    _ticketDetailsArgsHolder.clear();
+    _journeyTrackingArgsHolder.clear();
+    _scopedRouteObserver.clear();
     _refreshListenable.dispose();
     router.dispose();
+  }
+}
+
+class _ScopedRouteArgsHolder<T> {
+  T? _activeArgs;
+  bool _isRouteActive = false;
+
+  T? resolve({
+    required Object? extra,
+    required bool isAuthenticated,
+    required bool isStackedDuplicatePushWithoutExtra,
+    required bool Function(T args) isValid,
+    required T Function(T args) sanitizeForAuth,
+  }) {
+    if (extra != null) {
+      if (extra is T && isValid(extra as T)) {
+        final typed = extra as T;
+        final sanitized = isAuthenticated ? sanitizeForAuth(typed) : typed;
+        _activeArgs = sanitized;
+        _isRouteActive = true;
+        return sanitized;
+      }
+      clear();
+      return null;
+    }
+
+    if (isStackedDuplicatePushWithoutExtra) {
+      return null;
+    }
+
+    if (_isRouteActive && _activeArgs != null && isValid(_activeArgs as T)) {
+      final current = _activeArgs as T;
+      final sanitized = isAuthenticated ? sanitizeForAuth(current) : current;
+      _activeArgs = sanitized;
+      return sanitized;
+    }
+    return null;
+  }
+
+  void clear() {
+    _activeArgs = null;
+    _isRouteActive = false;
+  }
+}
+
+class _ScopedRouteArgsObserver extends NavigatorObserver {
+  _ScopedRouteArgsObserver({
+    required this.trackedRoutes,
+    required this.onRouteRemoved,
+  });
+
+  final Map<String, VoidCallback> trackedRoutes;
+  final ValueChanged<String> onRouteRemoved;
+  final Map<String, Set<Route<dynamic>>> _activeRoutesByName =
+      <String, Set<Route<dynamic>>>{};
+
+  bool hasActiveRoutesFor(String routeName) =>
+      _activeRoutesByName[routeName]?.isNotEmpty ?? false;
+
+  void clear() {
+    _activeRoutesByName.clear();
+  }
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    final name = route.settings.name;
+    if (name != null && trackedRoutes.containsKey(name)) {
+      _activeRoutesByName.putIfAbsent(name, () => <Route<dynamic>>{}).add(route);
+    }
+  }
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    final name = route.settings.name;
+    if (name == null || !trackedRoutes.containsKey(name)) {
+      return;
+    }
+    final active = _activeRoutesByName[name];
+    if (active != null && active.remove(route) && active.isEmpty) {
+      trackedRoutes[name]!();
+    }
+  }
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    final name = route.settings.name;
+    if (name == null || !trackedRoutes.containsKey(name)) {
+      return;
+    }
+    final active = _activeRoutesByName[name];
+    if (active != null && active.remove(route) && active.isEmpty) {
+      onRouteRemoved(name);
+    }
+  }
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+    final oldName = oldRoute?.settings.name;
+    if (oldName != null && trackedRoutes.containsKey(oldName)) {
+      _activeRoutesByName[oldName]?.remove(oldRoute);
+    }
+    final newName = newRoute?.settings.name;
+    if (newName != null && trackedRoutes.containsKey(newName)) {
+      _activeRoutesByName
+          .putIfAbsent(newName, () => <Route<dynamic>>{})
+          .add(newRoute!);
+    }
+    for (final entry in trackedRoutes.entries) {
+      if (!hasActiveRoutesFor(entry.key)) {
+        entry.value();
+      }
+    }
   }
 }
 
@@ -686,6 +908,7 @@ abstract final class RoutePath {
   static const String ticketDetails = '/ticket-details';
   static const String cancelTicket = '/cancel-ticket';
   static const String refundStatus = '/refund-status';
+  static const String journeyTracking = '/journey-tracking';
   static const String myTickets = '/my-tickets';
   static const String profile = '/profile';
   static const String editProfile = '/profile/edit';

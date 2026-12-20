@@ -7,6 +7,8 @@ import 'package:jatra_nova/core/utils/session_bloc.dart';
 import 'package:jatra_nova/core/utils/session_state.dart';
 import 'package:jatra_nova/features/handover/domain/entities/ticket_flex_entities.dart';
 import 'package:jatra_nova/features/handover/domain/usecases/i_load_ticket_flex_eligibility_usecase.dart';
+import 'package:jatra_nova/features/journey_tracking/domain/entities/journey_tracking_entities.dart';
+import 'package:jatra_nova/features/journey_tracking/domain/usecases/i_check_tracking_eligibility_usecase.dart';
 import 'package:jatra_nova/features/tickets/domain/entities/guest_ticket_entities.dart';
 import 'package:jatra_nova/features/tickets/domain/entities/ticket_details_entities.dart';
 import 'package:jatra_nova/features/tickets/domain/usecases/i_load_ticket_details_usecase.dart';
@@ -77,7 +79,9 @@ class TicketDetailsBloc extends Bloc<TicketDetailsEvent, TicketDetailsState> {
     this._loadTicketDetailsUsecase,
     this._sessionBloc, {
     ILoadTicketFlexEligibilityUsecase? loadTicketFlexEligibilityUsecase,
+    ICheckTrackingEligibilityUsecase? checkTrackingEligibilityUsecase,
   }) : _loadTicketFlexEligibilityUsecase = loadTicketFlexEligibilityUsecase,
+       _checkTrackingEligibilityUsecase = checkTrackingEligibilityUsecase,
        super(const TicketDetailsState.initial()) {
     on<TicketDetailsStarted>(
       _onStarted,
@@ -116,6 +120,7 @@ class TicketDetailsBloc extends Bloc<TicketDetailsEvent, TicketDetailsState> {
   final ILoadTicketDetailsUsecase _loadTicketDetailsUsecase;
   final SessionBloc _sessionBloc;
   final ILoadTicketFlexEligibilityUsecase? _loadTicketFlexEligibilityUsecase;
+  final ICheckTrackingEligibilityUsecase? _checkTrackingEligibilityUsecase;
 
   StreamSubscription<SessionState>? _sessionSubscription;
   int _loadGeneration = 0;
@@ -454,6 +459,40 @@ class TicketDetailsBloc extends Bloc<TicketDetailsEvent, TicketDetailsState> {
                 return;
               }
             }
+            var isTrackingEligible = false;
+            if (_checkTrackingEligibilityUsecase != null) {
+              final trackingEligResult = await _checkTrackingEligibilityUsecase(
+                ticketNumber: entity.ticketNumber,
+                guestMobile:
+                    expectedAuthUserId == null ? _activeGuestMobile : null,
+              );
+              if (generation != _loadGeneration ||
+                  isClosed ||
+                  _normalizedAuthenticatedUserId(_sessionBloc.state) !=
+                      expectedAuthUserId) {
+                return;
+              }
+              var unauthorizedTracking = false;
+              trackingEligResult.fold(
+                (Failure f) {
+                  if (f.type == FailureType.unauthorized) {
+                    unauthorizedTracking = true;
+                  }
+                },
+                (JourneyTrackingEligibilityResult elig) {
+                  isTrackingEligible = elig.isEligible;
+                },
+              );
+              if (unauthorizedTracking) {
+                _activeGuestMobile = null;
+                emit(
+                  TicketDetailsState.unauthenticated(
+                    languageCode: languageCode,
+                  ),
+                );
+                return;
+              }
+            }
             emit(
               TicketDetailsState(
                 status: TicketDetailsStatus.loaded,
@@ -461,6 +500,7 @@ class TicketDetailsBloc extends Bloc<TicketDetailsEvent, TicketDetailsState> {
                 languageCode: languageCode,
                 details: entity,
                 ticketFlexEligibility: flexEligibility,
+                isTrackingEligible: isTrackingEligible,
               ),
             );
           case TicketDetailsLoadStatus.notFound:

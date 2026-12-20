@@ -5,6 +5,8 @@ import 'package:injectable/injectable.dart';
 import 'package:jatra_nova/core/error/failure.dart';
 import 'package:jatra_nova/core/utils/session_bloc.dart';
 import 'package:jatra_nova/core/utils/session_state.dart';
+import 'package:jatra_nova/features/journey_tracking/domain/entities/journey_tracking_entities.dart';
+import 'package:jatra_nova/features/journey_tracking/domain/usecases/i_check_tracking_eligibility_usecase.dart';
 import 'package:jatra_nova/features/tickets/domain/entities/guest_ticket_entities.dart';
 import 'package:jatra_nova/features/tickets/domain/usecases/i_lookup_guest_ticket_usecase.dart';
 import 'package:jatra_nova/features/tickets/presentation/bloc/tickets_event.dart';
@@ -18,8 +20,12 @@ import 'package:jatra_nova/features/tickets/presentation/bloc/tickets_state.dart
 /// shell `IndexedStack` remains mounted.
 @injectable
 class TicketsBloc extends Bloc<TicketsEvent, TicketsState> {
-  TicketsBloc(this._lookupGuestTicketUsecase, this._sessionBloc)
-    : super(const TicketsState.initial()) {
+  TicketsBloc(
+    this._lookupGuestTicketUsecase,
+    this._sessionBloc, {
+    ICheckTrackingEligibilityUsecase? checkTrackingEligibilityUsecase,
+  }) : _checkTrackingEligibilityUsecase = checkTrackingEligibilityUsecase,
+       super(const TicketsState.initial()) {
     on<GuestTicketLookupSubmitted>(_onLookupSubmitted);
     on<GuestTicketLocaleRefreshed>(_onLocaleRefreshed);
     on<GuestTicketLookupReset>(_onLookupReset);
@@ -44,6 +50,7 @@ class TicketsBloc extends Bloc<TicketsEvent, TicketsState> {
 
   final ILookupGuestTicketUsecase _lookupGuestTicketUsecase;
   final SessionBloc _sessionBloc;
+  final ICheckTrackingEligibilityUsecase? _checkTrackingEligibilityUsecase;
 
   StreamSubscription<SessionState>? _sessionSubscription;
   int _lookupGeneration = 0;
@@ -53,6 +60,29 @@ class TicketsBloc extends Bloc<TicketsEvent, TicketsState> {
   String? _lastTicketNumber;
   String? _lastMobileNumber;
   String? _lastLanguageCode;
+
+  Future<bool?> _resolveGuestTrackingEligibility({
+    required String ticketNumber,
+    required String guestMobile,
+    required int generation,
+  }) async {
+    if (_checkTrackingEligibilityUsecase == null) {
+      return false;
+    }
+    final result = await _checkTrackingEligibilityUsecase(
+      ticketNumber: ticketNumber,
+      guestMobile: guestMobile,
+    );
+    if (generation != _lookupGeneration ||
+        isClosed ||
+        _sessionBloc.state.isAuthenticated) {
+      return null;
+    }
+    return result.fold(
+      (_) => false,
+      (JourneyTrackingEligibilityResult elig) => elig.isEligible,
+    );
+  }
 
   void _clearCachedLookup() {
     _lastTicketNumber = null;
@@ -89,8 +119,8 @@ class TicketsBloc extends Bloc<TicketsEvent, TicketsState> {
       return;
     }
 
-    result.fold(
-      (Failure failure) {
+    await result.fold<Future<void>>(
+      (Failure failure) async {
         if (failure.type == FailureType.validation) {
           switch (failure.code) {
             case 'ticket_number_required':
@@ -118,7 +148,7 @@ class TicketsBloc extends Bloc<TicketsEvent, TicketsState> {
         }
         emit(const TicketsState.failure());
       },
-      (GuestTicketLookupResult lookupResult) {
+      (GuestTicketLookupResult lookupResult) async {
         switch (lookupResult.status) {
           case GuestTicketLookupStatus.found:
             final ticket = lookupResult.ticket;
@@ -126,10 +156,24 @@ class TicketsBloc extends Bloc<TicketsEvent, TicketsState> {
               emit(const TicketsState.failure());
               return;
             }
+            final isTrackingEligible =
+                await _resolveGuestTrackingEligibility(
+                  ticketNumber: ticket.ticketNumber,
+                  guestMobile: event.mobileNumber,
+                  generation: generation,
+                );
+            if (isTrackingEligible == null) {
+              return;
+            }
             _lastTicketNumber = event.ticketNumber;
             _lastMobileNumber = event.mobileNumber;
             _lastLanguageCode = event.languageCode;
-            emit(TicketsState.found(ticket));
+            emit(
+              TicketsState.found(
+                ticket,
+                isTrackingEligible: isTrackingEligible,
+              ),
+            );
           case GuestTicketLookupStatus.revokedExchanged:
             _clearCachedLookup();
             emit(const TicketsState.revokedExchanged());
@@ -175,26 +219,41 @@ class TicketsBloc extends Bloc<TicketsEvent, TicketsState> {
       return;
     }
 
-    result.fold((_) => emit(const TicketsState.failure()), (
-      GuestTicketLookupResult lookupResult,
-    ) {
-      switch (lookupResult.status) {
-        case GuestTicketLookupStatus.found:
-          final ticket = lookupResult.ticket;
-          if (ticket == null) {
-            emit(const TicketsState.failure());
-            return;
-          }
-          _lastLanguageCode = event.languageCode;
-          emit(TicketsState.found(ticket));
-        case GuestTicketLookupStatus.revokedExchanged:
-          _clearCachedLookup();
-          emit(const TicketsState.revokedExchanged());
-        case GuestTicketLookupStatus.notFound:
-          _clearCachedLookup();
-          emit(const TicketsState.notFound());
-      }
-    });
+    await result.fold<Future<void>>(
+      (_) async => emit(const TicketsState.failure()),
+      (GuestTicketLookupResult lookupResult) async {
+        switch (lookupResult.status) {
+          case GuestTicketLookupStatus.found:
+            final ticket = lookupResult.ticket;
+            if (ticket == null) {
+              emit(const TicketsState.failure());
+              return;
+            }
+            final isTrackingEligible =
+                await _resolveGuestTrackingEligibility(
+                  ticketNumber: ticket.ticketNumber,
+                  guestMobile: _lastMobileNumber!,
+                  generation: generation,
+                );
+            if (isTrackingEligible == null) {
+              return;
+            }
+            _lastLanguageCode = event.languageCode;
+            emit(
+              TicketsState.found(
+                ticket,
+                isTrackingEligible: isTrackingEligible,
+              ),
+            );
+          case GuestTicketLookupStatus.revokedExchanged:
+            _clearCachedLookup();
+            emit(const TicketsState.revokedExchanged());
+          case GuestTicketLookupStatus.notFound:
+            _clearCachedLookup();
+            emit(const TicketsState.notFound());
+        }
+      },
+    );
   }
 
   void _onLookupReset(

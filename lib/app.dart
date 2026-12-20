@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -11,6 +13,7 @@ import 'package:jatra_nova/core/theme/app_theme.dart';
 import 'package:jatra_nova/core/theme/theme_bloc.dart';
 import 'package:jatra_nova/core/theme/theme_state.dart';
 import 'package:jatra_nova/core/utils/session_bloc.dart';
+import 'package:jatra_nova/features/journey_tracking/domain/services/i_journey_tracking_notification_tap_handler.dart';
 import 'package:jatra_nova/features/search/presentation/bloc/search_bloc.dart';
 import 'package:jatra_nova/features/search/presentation/bloc/search_event.dart';
 import 'package:jatra_nova/features/search/presentation/bloc/search_state.dart';
@@ -39,7 +42,8 @@ class JatraNovaApp extends StatelessWidget {
             );
           }
         },
-        child: ScreenUtilInit(
+        child: _NotificationTapListener(
+          child: ScreenUtilInit(
           designSize: const Size(
             AppConstants.designWidth,
             AppConstants.designHeight,
@@ -79,7 +83,31 @@ class JatraNovaApp extends StatelessWidget {
             );
           },
         ),
+        ),
       ),
     );
   }
+}
+
+class _NotificationTapListener extends StatefulWidget {
+  const _NotificationTapListener({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_NotificationTapListener> createState() =>
+      _NotificationTapListenerState();
+}
+
+class _NotificationTapListenerState extends State<_NotificationTapListener> {
+  @override
+  void initState() {
+    super.initState();
+    if (getIt.isRegistered<IJourneyTrackingNotificationTapHandler>()) {
+      unawaited(getIt<IJourneyTrackingNotificationTapHandler>().initialize());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

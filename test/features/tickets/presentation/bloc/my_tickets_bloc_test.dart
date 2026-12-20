@@ -6,6 +6,9 @@ import 'package:jatra_nova/core/constants/app_constants.dart';
 import 'package:jatra_nova/core/error/failure.dart';
 import 'package:jatra_nova/core/utils/session_bloc.dart';
 import 'package:jatra_nova/core/utils/session_state.dart';
+import 'package:jatra_nova/features/journey_tracking/domain/entities/journey_tracking_entities.dart';
+import 'package:jatra_nova/features/journey_tracking/domain/entities/tracking_stage.dart';
+import 'package:jatra_nova/features/journey_tracking/domain/usecases/i_check_tracking_eligibility_usecase.dart';
 import 'package:jatra_nova/features/tickets/domain/entities/guest_ticket_entities.dart';
 import 'package:jatra_nova/features/tickets/domain/entities/my_ticket_entities.dart';
 import 'package:jatra_nova/features/tickets/domain/usecases/i_load_my_tickets_usecase.dart';
@@ -22,6 +25,23 @@ class _MockSessionBloc extends Mock implements SessionBloc {}
 
 class _MockLookupGuestTicketUsecase extends Mock
     implements ILookupGuestTicketUsecase {}
+
+class _FakeCheckTrackingEligibilityUsecase
+    implements ICheckTrackingEligibilityUsecase {
+  _FakeCheckTrackingEligibilityUsecase(this.handler);
+
+  final Future<Either<Failure, JourneyTrackingEligibilityResult>> Function({
+    required String ticketNumber,
+    String? guestMobile,
+  })
+  handler;
+
+  @override
+  Future<Either<Failure, JourneyTrackingEligibilityResult>> call({
+    required String ticketNumber,
+    String? guestMobile,
+  }) => handler(ticketNumber: ticketNumber, guestMobile: guestMobile);
+}
 
 class _FakeLoadMyTicketsUsecase implements ILoadMyTicketsUsecase {
   _FakeLoadMyTicketsUsecase(this._sessionBloc, this.handler);
@@ -880,5 +900,154 @@ void main() {
         AppConstants.defaultLanguageCode,
       );
     });
+  });
+
+  group('MyTicketsBloc & TicketsBloc - Tracking Eligibility Integration', () {
+    test(
+      'MyTicketsBloc populates trackableTicketNumbers per ticket and clears on logout',
+      () async {
+        setSession(
+          const SessionState.authenticated(userId: 'user_a', isPersistent: false),
+          emitStream: false,
+        );
+        final loadUsecase = _FakeLoadMyTicketsUsecase(
+          sessionBloc,
+          ({required sessionUserId, required filter, required languageCode}) async =>
+              Right<Failure, MyTicketsLoadResult>(
+                MyTicketsLoadResult(
+                  filter: filter,
+                  tickets: <MyTicketSummaryEntity>[
+                    _makeTicket(ticketNumber: 'TKT-ELIG-1'),
+                    _makeTicket(
+                      ticketNumber: 'TKT-CXL-2',
+                      category: MyTicketCategory.history,
+                      ticketStatus: TicketStatus.cancelled,
+                    ),
+                  ],
+                  totalOwnedCount: 2,
+                ),
+              ),
+        );
+        final trackingEligUsecase = _FakeCheckTrackingEligibilityUsecase(({
+          required ticketNumber,
+          guestMobile,
+        }) async {
+          if (ticketNumber == 'TKT-ELIG-1') {
+            return const Right<Failure, JourneyTrackingEligibilityResult>(
+              JourneyTrackingEligibilityResult.eligible(isGuestReadOnly: false),
+            );
+          }
+          return const Right<Failure, JourneyTrackingEligibilityResult>(
+            JourneyTrackingEligibilityResult.ineligible(
+              TrackingIneligibilityReason.ticketCancelled,
+            ),
+          );
+        });
+
+        final bloc = MyTicketsBloc(
+          loadUsecase,
+          sessionBloc,
+          checkTrackingEligibilityUsecase: trackingEligUsecase,
+        );
+        addTearDown(bloc.close);
+
+        bloc.add(const MyTicketsStarted());
+        await Future<void>.delayed(Duration.zero);
+
+        expect(bloc.state.status, MyTicketsStatus.loaded);
+        expect(
+          bloc.state.trackableTicketNumbers,
+          const <String>{'TKT-ELIG-1'},
+        );
+
+        setSession(const SessionState.guest());
+        await Future<void>.delayed(Duration.zero);
+        expect(bloc.state.status, MyTicketsStatus.unauthenticated);
+        expect(bloc.state.trackableTicketNumbers, isEmpty);
+      },
+    );
+
+    test(
+      'TicketsBloc resolves guest isTrackingEligible on lookup and locale refresh',
+      () async {
+        setSession(const SessionState.guest(), emitStream: false);
+        final mockLookup = _MockLookupGuestTicketUsecase();
+        final trackingEligUsecase = _FakeCheckTrackingEligibilityUsecase(({
+          required ticketNumber,
+          guestMobile,
+        }) async {
+          return Right<Failure, JourneyTrackingEligibilityResult>(
+            JourneyTrackingEligibilityResult.eligible(
+              isGuestReadOnly: guestMobile != null,
+            ),
+          );
+        });
+
+        final now = DateTime.utc(2026, 12, 16, 12, 0);
+        final guestTicket = GuestTicketEntity(
+          ticketNumber: 'TKT-GST-1',
+          bookingNumber: 'JN-GST-1',
+          bookingType: BookingType.direct,
+          bookingStatus: BookingStatus.confirmed,
+          ticketStatus: TicketStatus.issued,
+          holderName: 'Guest User',
+          holderMobile: '+8801711000001',
+          originalTicketPriceMinor: 85000,
+          issuedAt: now,
+          hasActiveQrToken: true,
+          legs: <GuestTicketLegEntity>[
+            GuestTicketLegEntity(
+              legOrder: 1,
+              busName: 'Demo Express',
+              busType: 'non_ac',
+              operatorName: 'Demo Line',
+              originName: 'Dhaka',
+              destinationName: 'Rajshahi',
+              boardingPoint: 'Gabtoli',
+              dropOffPoint: 'Shiroil',
+              departureAt: now.add(const Duration(hours: 4)),
+              arrivalAt: now.add(const Duration(hours: 9)),
+              seatNumber: 'A1',
+              boardingStatus: TicketLegBoardingStatus.pending,
+            ),
+          ],
+        );
+
+        when(
+          () => mockLookup(
+            ticketNumber: 'TKT-GST-1',
+            mobileNumber: '01711000001',
+            languageCode: any(named: 'languageCode'),
+          ),
+        ).thenAnswer(
+          (_) async => Right<Failure, GuestTicketLookupResult>(
+            GuestTicketLookupResult.found(guestTicket),
+          ),
+        );
+
+        final bloc = TicketsBloc(
+          mockLookup,
+          sessionBloc,
+          checkTrackingEligibilityUsecase: trackingEligUsecase,
+        );
+        addTearDown(bloc.close);
+
+        bloc.add(
+          const GuestTicketLookupSubmitted(
+            ticketNumber: 'TKT-GST-1',
+            mobileNumber: '01711000001',
+            languageCode: 'en',
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(bloc.state.status, TicketsLookupStatus.found);
+        expect(bloc.state.isTrackingEligible, isTrue);
+
+        bloc.add(const GuestTicketLocaleRefreshed('bn'));
+        await Future<void>.delayed(Duration.zero);
+        expect(bloc.state.status, TicketsLookupStatus.found);
+        expect(bloc.state.isTrackingEligible, isTrue);
+      },
+    );
   });
 }

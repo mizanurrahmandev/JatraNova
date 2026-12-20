@@ -26,6 +26,7 @@ class TicketDetailsState extends Equatable {
     this.languageCode = AppConstants.defaultLanguageCode,
     this.details,
     this.ticketFlexEligibility,
+    this.isTrackingEligible = false,
     this.failureType,
     this.failureCode,
   });
@@ -44,6 +45,7 @@ class TicketDetailsState extends Equatable {
   final String languageCode;
   final TicketDetailsEntity? details;
   final TicketFlexEligibilityEntity? ticketFlexEligibility;
+  final bool isTrackingEligible;
   final FailureType? failureType;
   final String? failureCode;
 
@@ -57,6 +59,7 @@ class TicketDetailsState extends Equatable {
     languageCode,
     details,
     ticketFlexEligibility,
+    isTrackingEligible,
     failureType,
     failureCode,
   ];

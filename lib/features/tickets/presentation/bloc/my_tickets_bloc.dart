@@ -5,6 +5,8 @@ import 'package:injectable/injectable.dart';
 import 'package:jatra_nova/core/error/failure.dart';
 import 'package:jatra_nova/core/utils/session_bloc.dart';
 import 'package:jatra_nova/core/utils/session_state.dart';
+import 'package:jatra_nova/features/journey_tracking/domain/entities/journey_tracking_entities.dart';
+import 'package:jatra_nova/features/journey_tracking/domain/usecases/i_check_tracking_eligibility_usecase.dart';
 import 'package:jatra_nova/features/tickets/domain/entities/my_ticket_entities.dart';
 import 'package:jatra_nova/features/tickets/domain/usecases/i_load_my_tickets_usecase.dart';
 import 'package:jatra_nova/features/tickets/presentation/bloc/my_tickets_event.dart';
@@ -69,8 +71,12 @@ Stream<E> _concurrentMyTicketsEvents<E>(
 /// verification.
 @injectable
 class MyTicketsBloc extends Bloc<MyTicketsEvent, MyTicketsState> {
-  MyTicketsBloc(this._loadMyTicketsUsecase, this._sessionBloc)
-    : super(const MyTicketsState.initial()) {
+  MyTicketsBloc(
+    this._loadMyTicketsUsecase,
+    this._sessionBloc, {
+    ICheckTrackingEligibilityUsecase? checkTrackingEligibilityUsecase,
+  }) : _checkTrackingEligibilityUsecase = checkTrackingEligibilityUsecase,
+       super(const MyTicketsState.initial()) {
     on<MyTicketsStarted>(_onStarted, transformer: _concurrentMyTicketsEvents);
     on<MyTicketsFilterChanged>(
       _onFilterChanged,
@@ -108,6 +114,7 @@ class MyTicketsBloc extends Bloc<MyTicketsEvent, MyTicketsState> {
 
   final ILoadMyTicketsUsecase _loadMyTicketsUsecase;
   final SessionBloc _sessionBloc;
+  final ICheckTrackingEligibilityUsecase? _checkTrackingEligibilityUsecase;
 
   StreamSubscription<SessionState>? _sessionSubscription;
   int _loadGeneration = 0;
@@ -307,8 +314,8 @@ class MyTicketsBloc extends Bloc<MyTicketsEvent, MyTicketsState> {
       _inFlightRequestKey = null;
     }
 
-    result.fold(
-      (Failure failure) {
+    await result.fold<Future<void>>(
+      (Failure failure) async {
         if (failure.type == FailureType.unauthorized) {
           emit(
             MyTicketsState.unauthenticated(
@@ -330,10 +337,52 @@ class MyTicketsBloc extends Bloc<MyTicketsEvent, MyTicketsState> {
           ),
         );
       },
-      (MyTicketsLoadResult loadResult) {
+      (MyTicketsLoadResult loadResult) async {
         final safeTickets = List<MyTicketSummaryEntity>.unmodifiable(
           loadResult.tickets,
         );
+        final trackableTickets = <String>{};
+        if (safeTickets.isNotEmpty &&
+            _checkTrackingEligibilityUsecase != null) {
+          final eligibilityResults = await Future.wait(
+            safeTickets.map(
+              (MyTicketSummaryEntity ticket) => _checkTrackingEligibilityUsecase(
+                ticketNumber: ticket.ticketNumber,
+              ),
+            ),
+          );
+          if (generation != _loadGeneration || isClosed) {
+            return;
+          }
+          if (_normalizedAuthenticatedUserId(_sessionBloc.state) !=
+              expectedUserId) {
+            return;
+          }
+          var unauthorized = false;
+          for (var i = 0; i < safeTickets.length; i++) {
+            eligibilityResults[i].fold(
+              (Failure f) {
+                if (f.type == FailureType.unauthorized) {
+                  unauthorized = true;
+                }
+              },
+              (JourneyTrackingEligibilityResult elig) {
+                if (elig.isEligible) {
+                  trackableTickets.add(safeTickets[i].ticketNumber);
+                }
+              },
+            );
+          }
+          if (unauthorized) {
+            emit(
+              MyTicketsState.unauthenticated(
+                selectedFilter: filter,
+                languageCode: languageCode,
+              ),
+            );
+            return;
+          }
+        }
         emit(
           MyTicketsState(
             status: safeTickets.isEmpty
@@ -342,6 +391,7 @@ class MyTicketsBloc extends Bloc<MyTicketsEvent, MyTicketsState> {
             selectedFilter: loadResult.filter,
             languageCode: languageCode,
             tickets: safeTickets,
+            trackableTicketNumbers: Set<String>.unmodifiable(trackableTickets),
             totalOwnedCount: loadResult.totalOwnedCount,
           ),
         );

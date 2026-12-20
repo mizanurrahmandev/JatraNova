@@ -4846,6 +4846,446 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Operator & Bus'**
   String get operatorBusLabel;
+
+  /// No description provided for @journeyTrackingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Journey Tracking'**
+  String get journeyTrackingTitle;
+
+  /// No description provided for @journeyProgressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Journey Progress'**
+  String get journeyProgressTitle;
+
+  /// No description provided for @currentStageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Current Stage'**
+  String get currentStageLabel;
+
+  /// No description provided for @currentLocationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Current Point'**
+  String get currentLocationLabel;
+
+  /// No description provided for @nextStopLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Next Stop'**
+  String get nextStopLabel;
+
+  /// No description provided for @scheduledDepartureLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled Departure'**
+  String get scheduledDepartureLabel;
+
+  /// No description provided for @scheduledArrivalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled Arrival'**
+  String get scheduledArrivalLabel;
+
+  /// No description provided for @estimatedDepartureLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated Departure'**
+  String get estimatedDepartureLabel;
+
+  /// No description provided for @estimatedArrivalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated Arrival'**
+  String get estimatedArrivalLabel;
+
+  /// No description provided for @simulatedDelayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated Delay'**
+  String get simulatedDelayLabel;
+
+  /// No description provided for @simulatedDelayMinutesValue.
+  ///
+  /// In en, this message translates to:
+  /// **'+{minutes} min delay'**
+  String simulatedDelayMinutesValue(String minutes);
+
+  /// No description provided for @onScheduleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'On Schedule'**
+  String get onScheduleLabel;
+
+  /// No description provided for @transferHubTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer Hub'**
+  String get transferHubTitle;
+
+  /// No description provided for @transferWaitingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer Waiting'**
+  String get transferWaitingLabel;
+
+  /// No description provided for @transferBufferRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining transfer wait: {minutes} min'**
+  String transferBufferRemaining(String minutes);
+
+  /// No description provided for @transferBufferImpactedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Leg 1 delay reduced the transfer wait window at {hub}.'**
+  String transferBufferImpactedNote(String hub);
+
+  /// No description provided for @activeLegBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Active Leg'**
+  String get activeLegBadge;
+
+  /// No description provided for @legLockedUntilLeg1Note.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled — unlocks after Leg 1 is completed'**
+  String get legLockedUntilLeg1Note;
+
+  /// No description provided for @trackingStageScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled'**
+  String get trackingStageScheduled;
+
+  /// No description provided for @trackingStageBoarding.
+  ///
+  /// In en, this message translates to:
+  /// **'Boarding'**
+  String get trackingStageBoarding;
+
+  /// No description provided for @trackingStageDeparted.
+  ///
+  /// In en, this message translates to:
+  /// **'Departed'**
+  String get trackingStageDeparted;
+
+  /// No description provided for @trackingStageInTransit.
+  ///
+  /// In en, this message translates to:
+  /// **'In Transit'**
+  String get trackingStageInTransit;
+
+  /// No description provided for @trackingStageApproachingNextStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Approaching Transfer Hub'**
+  String get trackingStageApproachingNextStop;
+
+  /// No description provided for @trackingStageArrivedAtTransferPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived at Transfer Hub'**
+  String get trackingStageArrivedAtTransferPoint;
+
+  /// No description provided for @trackingStageTransferWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer Waiting'**
+  String get trackingStageTransferWaiting;
+
+  /// No description provided for @trackingStageLeg2Boarding.
+  ///
+  /// In en, this message translates to:
+  /// **'Leg 2 Boarding'**
+  String get trackingStageLeg2Boarding;
+
+  /// No description provided for @trackingStageLeg2Departed.
+  ///
+  /// In en, this message translates to:
+  /// **'Leg 2 Departed'**
+  String get trackingStageLeg2Departed;
+
+  /// No description provided for @trackingStageLeg2InTransit.
+  ///
+  /// In en, this message translates to:
+  /// **'Leg 2 In Transit'**
+  String get trackingStageLeg2InTransit;
+
+  /// No description provided for @trackingStageApproachingDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'Approaching Destination'**
+  String get trackingStageApproachingDestination;
+
+  /// No description provided for @trackingStageCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get trackingStageCompleted;
+
+  /// No description provided for @trackingStageDelayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Delayed'**
+  String get trackingStageDelayed;
+
+  /// No description provided for @trackingStageUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get trackingStageUnavailable;
+
+  /// No description provided for @trackingDemoControlsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo Simulation Controls'**
+  String get trackingDemoControlsTitle;
+
+  /// No description provided for @trackingDemoDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline schematic demo progress — not live GPS telemetry.'**
+  String get trackingDemoDisclaimer;
+
+  /// No description provided for @advanceDemoStageButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Advance Demo Stage'**
+  String get advanceDemoStageButton;
+
+  /// No description provided for @simulateDelay15mButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulate +15 min Delay'**
+  String get simulateDelay15mButton;
+
+  /// No description provided for @resetDemoTrackingButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Demo Tracking'**
+  String get resetDemoTrackingButton;
+
+  /// No description provided for @trackingReadOnlyBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-Only Tracking'**
+  String get trackingReadOnlyBadge;
+
+  /// No description provided for @trackingGuestReadOnlyNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified guest view: tracking progress is visible in read-only mode. Demo controls are available only to the signed-in ticket owner.'**
+  String get trackingGuestReadOnlyNotice;
+
+  /// No description provided for @trackingResetConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Demo Tracking?'**
+  String get trackingResetConfirmTitle;
+
+  /// No description provided for @trackingResetConfirmDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset simulated stage and delay back to Scheduled (0 min) for ticket {ticketNumber}? Your booking, payment, and ticket records remain unchanged.'**
+  String trackingResetConfirmDescription(String ticketNumber);
+
+  /// No description provided for @trackingAdvanceSuccessNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo tracking stage advanced.'**
+  String get trackingAdvanceSuccessNotice;
+
+  /// No description provided for @trackingDelaySuccessNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated +15 minutes delay applied.'**
+  String get trackingDelaySuccessNotice;
+
+  /// No description provided for @trackingResetSuccessNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo tracking reset to Scheduled.'**
+  String get trackingResetSuccessNotice;
+
+  /// No description provided for @trackingUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracking Unavailable'**
+  String get trackingUnavailableTitle;
+
+  /// No description provided for @trackingUnavailableSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live demo tracking is not available for this ticket right now.'**
+  String get trackingUnavailableSubtitle;
+
+  /// No description provided for @trackingUnavailableCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled tickets cannot be tracked.'**
+  String get trackingUnavailableCancelled;
+
+  /// No description provided for @trackingUnavailableRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Tickets transferred via Ticket Flex are no longer active for tracking.'**
+  String get trackingUnavailableRevoked;
+
+  /// No description provided for @trackingUnavailableExpiredOrUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired or used tickets are not eligible for active tracking.'**
+  String get trackingUnavailableExpiredOrUsed;
+
+  /// No description provided for @trackingUnauthorizedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in as the ticket owner or verify your guest ticket number and mobile number to view tracking.'**
+  String get trackingUnauthorizedSubtitle;
+
+  /// No description provided for @trackingGuestMutationForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo tracking controls are only available to signed-in ticket owners.'**
+  String get trackingGuestMutationForbidden;
+
+  /// No description provided for @trackingStaleConflictError.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracking state changed. Refreshed with the latest schedule progress.'**
+  String get trackingStaleConflictError;
+
+  /// No description provided for @trackingSchematicMapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Schematic Route Progress'**
+  String get trackingSchematicMapTitle;
+
+  /// No description provided for @trackingSchematicCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get trackingSchematicCompleted;
+
+  /// No description provided for @trackingSchematicActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get trackingSchematicActive;
+
+  /// No description provided for @trackingSchematicUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get trackingSchematicUpcoming;
+
+  /// No description provided for @trackJourneyButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Track Journey'**
+  String get trackJourneyButton;
+
+  /// No description provided for @trackingNotifChannelName.
+  ///
+  /// In en, this message translates to:
+  /// **'Journey Tracking Alerts'**
+  String get trackingNotifChannelName;
+
+  /// No description provided for @trackingNotifChannelDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline demo alerts for journey stages and simulated delays.'**
+  String get trackingNotifChannelDescription;
+
+  /// No description provided for @trackingNotifDepartedDirectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Journey Departed'**
+  String get trackingNotifDepartedDirectTitle;
+
+  /// No description provided for @trackingNotifDepartedDirectBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your journey from {origin} to {destination} has departed.'**
+  String trackingNotifDepartedDirectBody(String origin, String destination);
+
+  /// No description provided for @trackingNotifDepartedTransitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leg {legNumber} Departed'**
+  String trackingNotifDepartedTransitTitle(String legNumber);
+
+  /// No description provided for @trackingNotifDepartedTransitBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Leg {legNumber} ({origin} to {destination}) of your Transit journey has departed.'**
+  String trackingNotifDepartedTransitBody(
+    String legNumber,
+    String origin,
+    String destination,
+  );
+
+  /// No description provided for @trackingNotifTransferArrivalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived at Transfer Hub'**
+  String get trackingNotifTransferArrivalTitle;
+
+  /// No description provided for @trackingNotifTransferArrivalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Leg 1 bus has arrived at {transferHub}.'**
+  String trackingNotifTransferArrivalBody(String transferHub);
+
+  /// No description provided for @trackingNotifLeg2BoardingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leg 2 Boarding Started'**
+  String get trackingNotifLeg2BoardingTitle;
+
+  /// No description provided for @trackingNotifLeg2BoardingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Boarding for Leg 2 ({origin} to {destination}) has started.'**
+  String trackingNotifLeg2BoardingBody(String origin, String destination);
+
+  /// No description provided for @trackingNotifCompletedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Journey Completed'**
+  String get trackingNotifCompletedTitle;
+
+  /// No description provided for @trackingNotifCompletedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your journey to {destination} has been completed.'**
+  String trackingNotifCompletedBody(String destination);
+
+  /// No description provided for @trackingNotifDelayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated Delay Applied'**
+  String get trackingNotifDelayTitle;
+
+  /// No description provided for @trackingNotifDelayDirectBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A simulated +{minutes} min delay has been applied to your journey ({origin} to {destination}).'**
+  String trackingNotifDelayDirectBody(
+    String minutes,
+    String origin,
+    String destination,
+  );
+
+  /// No description provided for @trackingNotifDelayTransitBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A simulated +{minutes} min delay has been applied to Leg {legNumber} of your Transit journey.'**
+  String trackingNotifDelayTransitBody(String minutes, String legNumber);
 }
 
 class _AppLocalizationsDelegate

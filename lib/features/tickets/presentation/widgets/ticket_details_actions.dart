@@ -23,6 +23,8 @@ class TicketDetailsActions extends StatelessWidget {
     this.onStartTicketFlex,
     this.showManageTicketFlex = false,
     this.onManageTicketFlex,
+    this.canTrackJourney = false,
+    this.onTrackJourney,
   });
 
   final TicketDetailsEntity details;
@@ -38,6 +40,8 @@ class TicketDetailsActions extends StatelessWidget {
   final VoidCallback? onStartTicketFlex;
   final bool showManageTicketFlex;
   final VoidCallback? onManageTicketFlex;
+  final bool canTrackJourney;
+  final VoidCallback? onTrackJourney;
 
   @override
   Widget build(BuildContext context) {
@@ -113,6 +117,19 @@ class TicketDetailsActions extends StatelessWidget {
               label: l10n.viewETicketButton,
               leadingIcon: Icons.qr_code_2_rounded,
               onPressed: onOpenETicket,
+            ),
+          ),
+        ],
+        if (canTrackJourney && onTrackJourney != null) ...<Widget>[
+          AppSpacing.verticalSm,
+          Semantics(
+            button: true,
+            label: l10n.trackJourneyButton,
+            child: AppSecondaryButton(
+              key: const Key('ticket_details_track_journey_button'),
+              label: l10n.trackJourneyButton,
+              leadingIcon: Icons.alt_route_rounded,
+              onPressed: onTrackJourney,
             ),
           ),
         ],

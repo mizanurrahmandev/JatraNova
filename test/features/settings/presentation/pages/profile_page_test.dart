@@ -110,7 +110,7 @@ void main() {
 
   group('ProfilePage - Guest Profile', () {
     testWidgets(
-      'renders guest header, Login/Register buttons, App Preferences, locked features, and Support & Info inside MainShellPage without embedded bottom nav or AppBar back arrow',
+      'renders guest header, App Preferences, Login/Register card, and hides Account Features and Support & Info without extra vertical spacing',
       (WidgetTester tester) async {
         await pumpToProfile(tester);
 
@@ -128,24 +128,30 @@ void main() {
         expect(find.byKey(const Key('profile_theme_tile')), findsOneWidget);
         expect(find.byKey(const Key('profile_language_tile')), findsOneWidget);
         expect(
-          find.byKey(const Key('profile_account_features_section')),
+          find.byKey(const Key('profile_guest_account_access_card')),
           findsOneWidget,
         );
-        expect(find.text('Login Required'), findsNWidgets(8));
+        expect(
+          find.byKey(const Key('profile_account_features_section')),
+          findsNothing,
+        );
+        expect(find.text('Account Features'), findsNothing);
+        expect(find.text('Login Required'), findsNothing);
         expect(
           find.byKey(const Key('profile_support_info_section')),
-          findsOneWidget,
+          findsNothing,
         );
+        expect(find.text('Support & Information'), findsNothing);
         expect(
           find.byKey(const Key('profile_help_support_tile')),
-          findsOneWidget,
+          findsNothing,
         );
-        expect(find.byKey(const Key('profile_about_tile')), findsOneWidget);
+        expect(find.byKey(const Key('profile_about_tile')), findsNothing);
         expect(
           find.byKey(const Key('profile_privacy_policy_tile')),
-          findsOneWidget,
+          findsNothing,
         );
-        expect(find.byKey(const Key('profile_terms_tile')), findsOneWidget);
+        expect(find.byKey(const Key('profile_terms_tile')), findsNothing);
         expect(find.byKey(const Key('profile_logout_button')), findsNothing);
         expect(find.byType(MainShellPage), findsOneWidget);
         expect(find.byKey(const Key('app_bottom_nav')), findsOneWidget);
@@ -159,32 +165,29 @@ void main() {
         expect(find.byKey(const Key('profile_bottom_nav')), findsNothing);
         expect(find.byKey(const Key('profile_back_button')), findsNothing);
         expect(find.byIcon(Icons.arrow_back), findsNothing);
+
+        final accessCardBottom = tester
+            .getBottomLeft(
+              find.byKey(const Key('profile_guest_account_access_card')),
+            )
+            .dy;
+        final footerTop = tester
+            .getTopLeft(find.byKey(const Key('profile_footer_skyline')))
+            .dy;
+        expect(footerTop - accessCardBottom, lessThanOrEqualTo(32.0));
       },
     );
 
     testWidgets(
-      'tapping Login/Register navigates to auth flows and locked account features show LoginRequiredDialog',
+      'tapping Login/Register navigates to auth flows cleanly on Guest Profile',
       (WidgetTester tester) async {
         await pumpToProfile(tester);
 
-        await tester.ensureVisible(
+        expect(
           find.byKey(const Key('profile_restricted_saved_passengers')),
+          findsNothing,
         );
-        await tester.tap(
-          find.byKey(const Key('profile_restricted_saved_passengers')),
-        );
-        await tester.pumpAndSettle();
-        expect(find.byType(LoginRequiredDialog), findsOneWidget);
-
-        await tester.tap(
-          find.byKey(const Key('login_required_dialog_login_button')),
-        );
-        await tester.pumpAndSettle();
-        expect(find.byType(LoginPage), findsOneWidget);
-
-        await tester.binding.handlePopRoute();
-        await tester.pumpAndSettle();
-        expect(find.byType(ProfilePage), findsOneWidget);
+        expect(find.byType(LoginRequiredDialog), findsNothing);
 
         await tester.ensureVisible(
           find.byKey(const Key('profile_register_button')),
@@ -207,7 +210,7 @@ void main() {
     );
 
     testWidgets(
-      'guest sees locked Ticket Flex entry, opens LoginRequiredDialog, and cannot access protected Ticket Flex route',
+      'guest profile hides Ticket Flex entries while protected Ticket Flex routes remain blocked',
       (WidgetTester tester) async {
         await pumpToProfile(tester);
 
@@ -225,22 +228,29 @@ void main() {
         );
         expect(
           find.byKey(const Key('profile_restricted_ticket_flex')),
-          findsOneWidget,
+          findsNothing,
+        );
+        expect(
+          find.byKey(const Key('profile_account_features_section')),
+          findsNothing,
+        );
+        expect(
+          find.byKey(const Key('profile_support_info_section')),
+          findsNothing,
         );
 
-        await tester.ensureVisible(
-          find.byKey(const Key('profile_restricted_ticket_flex')),
-        );
-        await tester.tap(find.byKey(const Key('profile_restricted_ticket_flex')));
-        await tester.pumpAndSettle();
-        expect(find.byType(LoginRequiredDialog), findsOneWidget);
-        expect(find.byType(TicketFlexHubPage), findsNothing);
-
-        await tester.tap(
-          find.byKey(const Key('login_required_dialog_login_button')),
-        );
-        await tester.pumpAndSettle();
-        expect(find.byType(LoginPage), findsOneWidget);
+        final router = getIt<AppRoute>().router;
+        for (final protectedRoute in const <String>[
+          RoutePath.exchange,
+          RoutePath.ticketFlexIncoming,
+          RoutePath.demoOperator,
+          RoutePath.savedPassengers,
+        ]) {
+          router.go(protectedRoute);
+          await tester.pumpAndSettle();
+          expect(find.byType(LoginPage), findsOneWidget);
+          expect(find.byType(TicketFlexHubPage), findsNothing);
+        }
       },
     );
 
@@ -308,7 +318,10 @@ void main() {
 
         expect(find.text('অতিথি ব্যবহারকারী'), findsOneWidget);
         expect(find.text('অ্যাপ পছন্দসমূহ'), findsOneWidget);
-        expect(find.text('লগইন প্রয়োজন'), findsNWidgets(8));
+        expect(find.text('অ্যাকাউন্ট অ্যাক্সেস'), findsOneWidget);
+        expect(find.text('লগইন প্রয়োজন'), findsNothing);
+        expect(find.text('অ্যাকাউন্ট সুবিধাসমূহ'), findsNothing);
+        expect(find.text('সহায়তা ও তথ্য'), findsNothing);
         expect(getIt<IPreferencesService>().selectedLanguage, 'bn');
         expect(tester.takeException(), isNull);
 
@@ -670,12 +683,20 @@ void main() {
         final loginBtnY = tester
             .getTopLeft(find.byKey(const Key('profile_login_button')))
             .dy;
-        final supportY = tester
-            .getTopLeft(find.byKey(const Key('profile_support_info_section')))
+        final footerY = tester
+            .getTopLeft(find.byKey(const Key('profile_footer_skyline')))
             .dy;
         expect(guestHeroY, lessThan(appPrefsY));
         expect(appPrefsY, lessThan(loginBtnY));
-        expect(loginBtnY, lessThan(supportY));
+        expect(loginBtnY, lessThan(footerY));
+        expect(
+          find.byKey(const Key('profile_account_features_section')),
+          findsNothing,
+        );
+        expect(
+          find.byKey(const Key('profile_support_info_section')),
+          findsNothing,
+        );
 
         // 2. Verify Guest Profile across viewports and themes
         for (final viewport in const <({Size size, double dpr})>[
@@ -727,6 +748,14 @@ void main() {
         );
         expect(find.text('Demo Account'), findsOneWidget);
         expect(find.text('Verified Account'), findsNothing);
+        expect(
+          find.byKey(const Key('profile_authenticated_account_section')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('profile_support_info_section')),
+          findsOneWidget,
+        );
         expect(find.byKey(const Key('profile_footer_skyline')), findsOneWidget);
 
         for (final viewport in const <({Size size, double dpr})>[

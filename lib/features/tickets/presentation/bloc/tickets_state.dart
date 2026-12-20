@@ -21,6 +21,7 @@ class TicketsState extends Equatable {
     this.ticketNumberError,
     this.mobileError,
     this.ticket,
+    this.isTrackingEligible = false,
   });
 
   const TicketsState.initial() : this._(status: TicketsLookupStatus.initial);
@@ -36,8 +37,14 @@ class TicketsState extends Equatable {
          mobileError: mobileError,
        );
 
-  const TicketsState.found(GuestTicketEntity ticket)
-    : this._(status: TicketsLookupStatus.found, ticket: ticket);
+  const TicketsState.found(
+    GuestTicketEntity ticket, {
+    bool isTrackingEligible = false,
+  }) : this._(
+         status: TicketsLookupStatus.found,
+         ticket: ticket,
+         isTrackingEligible: isTrackingEligible,
+       );
 
   const TicketsState.notFound() : this._(status: TicketsLookupStatus.notFound);
 
@@ -50,6 +57,7 @@ class TicketsState extends Equatable {
   final TicketNumberValidationError? ticketNumberError;
   final TicketMobileValidationError? mobileError;
   final GuestTicketEntity? ticket;
+  final bool isTrackingEligible;
 
   bool get isLoading => status == TicketsLookupStatus.loading;
 
@@ -59,5 +67,6 @@ class TicketsState extends Equatable {
     ticketNumberError,
     mobileError,
     ticket,
+    isTrackingEligible,
   ];
 }

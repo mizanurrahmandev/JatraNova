@@ -1250,5 +1250,182 @@
   "reviewBookingButton": "Review Booking",
   "bookingSummaryTitle": "Booking Summary",
   "routeLabel": "Route",
-  "operatorBusLabel": "Operator & Bus"
+  "operatorBusLabel": "Operator & Bus",
+  "journeyTrackingTitle": "Journey Tracking",
+  "journeyProgressTitle": "Journey Progress",
+  "currentStageLabel": "Current Stage",
+  "currentLocationLabel": "Current Point",
+  "nextStopLabel": "Next Stop",
+  "scheduledDepartureLabel": "Scheduled Departure",
+  "scheduledArrivalLabel": "Scheduled Arrival",
+  "estimatedDepartureLabel": "Simulated Departure",
+  "estimatedArrivalLabel": "Estimated Arrival",
+  "simulatedDelayLabel": "Simulated Delay",
+  "simulatedDelayMinutesValue": "+{minutes} min delay",
+  "@simulatedDelayMinutesValue": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "onScheduleLabel": "On Schedule",
+  "transferHubTitle": "Transfer Hub",
+  "transferWaitingLabel": "Transfer Waiting",
+  "transferBufferRemaining": "Remaining transfer wait: {minutes} min",
+  "@transferBufferRemaining": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "transferBufferImpactedNote": "Leg 1 delay reduced the transfer wait window at {hub}.",
+  "@transferBufferImpactedNote": {
+    "placeholders": {
+      "hub": {
+        "type": "String"
+      }
+    }
+  },
+  "activeLegBadge": "Active Leg",
+  "legLockedUntilLeg1Note": "Scheduled — unlocks after Leg 1 is completed",
+  "trackingStageScheduled": "Scheduled",
+  "trackingStageBoarding": "Boarding",
+  "trackingStageDeparted": "Departed",
+  "trackingStageInTransit": "In Transit",
+  "trackingStageApproachingNextStop": "Approaching Transfer Hub",
+  "trackingStageArrivedAtTransferPoint": "Arrived at Transfer Hub",
+  "trackingStageTransferWaiting": "Transfer Waiting",
+  "trackingStageLeg2Boarding": "Leg 2 Boarding",
+  "trackingStageLeg2Departed": "Leg 2 Departed",
+  "trackingStageLeg2InTransit": "Leg 2 In Transit",
+  "trackingStageApproachingDestination": "Approaching Destination",
+  "trackingStageCompleted": "Completed",
+  "trackingStageDelayed": "Delayed",
+  "trackingStageUnavailable": "Unavailable",
+  "trackingDemoControlsTitle": "Demo Simulation Controls",
+  "trackingDemoDisclaimer": "Offline schematic demo progress — not live GPS telemetry.",
+  "advanceDemoStageButton": "Advance Demo Stage",
+  "simulateDelay15mButton": "Simulate +15 min Delay",
+  "resetDemoTrackingButton": "Reset Demo Tracking",
+  "trackingReadOnlyBadge": "Read-Only Tracking",
+  "trackingGuestReadOnlyNotice": "Verified guest view: tracking progress is visible in read-only mode. Demo controls are available only to the signed-in ticket owner.",
+  "trackingResetConfirmTitle": "Reset Demo Tracking?",
+  "trackingResetConfirmDescription": "Reset simulated stage and delay back to Scheduled (0 min) for ticket {ticketNumber}? Your booking, payment, and ticket records remain unchanged.",
+  "@trackingResetConfirmDescription": {
+    "placeholders": {
+      "ticketNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingAdvanceSuccessNotice": "Demo tracking stage advanced.",
+  "trackingDelaySuccessNotice": "Simulated +15 minutes delay applied.",
+  "trackingResetSuccessNotice": "Demo tracking reset to Scheduled.",
+  "trackingUnavailableTitle": "Tracking Unavailable",
+  "trackingUnavailableSubtitle": "Live demo tracking is not available for this ticket right now.",
+  "trackingUnavailableCancelled": "Cancelled tickets cannot be tracked.",
+  "trackingUnavailableRevoked": "Tickets transferred via Ticket Flex are no longer active for tracking.",
+  "trackingUnavailableExpiredOrUsed": "Expired or used tickets are not eligible for active tracking.",
+  "trackingUnauthorizedSubtitle": "Sign in as the ticket owner or verify your guest ticket number and mobile number to view tracking.",
+  "trackingGuestMutationForbidden": "Demo tracking controls are only available to signed-in ticket owners.",
+  "trackingStaleConflictError": "Tracking state changed. Refreshed with the latest schedule progress.",
+  "trackingSchematicMapTitle": "Schematic Route Progress",
+  "trackingSchematicCompleted": "Completed",
+  "trackingSchematicActive": "Active",
+  "trackingSchematicUpcoming": "Upcoming",
+  "trackJourneyButton": "Track Journey",
+  "trackingNotifChannelName": "Journey Tracking Alerts",
+  "trackingNotifChannelDescription": "Offline demo alerts for journey stages and simulated delays.",
+  "trackingNotifDepartedDirectTitle": "Journey Departed",
+  "trackingNotifDepartedDirectBody": "Your journey from {origin} to {destination} has departed.",
+  "@trackingNotifDepartedDirectBody": {
+    "placeholders": {
+      "origin": {
+        "type": "String"
+      },
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingNotifDepartedTransitTitle": "Leg {legNumber} Departed",
+  "@trackingNotifDepartedTransitTitle": {
+    "placeholders": {
+      "legNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingNotifDepartedTransitBody": "Leg {legNumber} ({origin} to {destination}) of your Transit journey has departed.",
+  "@trackingNotifDepartedTransitBody": {
+    "placeholders": {
+      "legNumber": {
+        "type": "String"
+      },
+      "origin": {
+        "type": "String"
+      },
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingNotifTransferArrivalTitle": "Arrived at Transfer Hub",
+  "trackingNotifTransferArrivalBody": "Your Leg 1 bus has arrived at {transferHub}.",
+  "@trackingNotifTransferArrivalBody": {
+    "placeholders": {
+      "transferHub": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingNotifLeg2BoardingTitle": "Leg 2 Boarding Started",
+  "trackingNotifLeg2BoardingBody": "Boarding for Leg 2 ({origin} to {destination}) has started.",
+  "@trackingNotifLeg2BoardingBody": {
+    "placeholders": {
+      "origin": {
+        "type": "String"
+      },
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingNotifCompletedTitle": "Journey Completed",
+  "trackingNotifCompletedBody": "Your journey to {destination} has been completed.",
+  "@trackingNotifCompletedBody": {
+    "placeholders": {
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingNotifDelayTitle": "Simulated Delay Applied",
+  "trackingNotifDelayDirectBody": "A simulated +{minutes} min delay has been applied to your journey ({origin} to {destination}).",
+  "@trackingNotifDelayDirectBody": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      },
+      "origin": {
+        "type": "String"
+      },
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingNotifDelayTransitBody": "A simulated +{minutes} min delay has been applied to Leg {legNumber} of your Transit journey.",
+  "@trackingNotifDelayTransitBody": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      },
+      "legNumber": {
+        "type": "String"
+      }
+    }
+  }
 }

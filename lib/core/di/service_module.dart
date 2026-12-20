@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:injectable/injectable.dart';
@@ -20,6 +21,10 @@ abstract class ServiceModule {
 
   @lazySingleton
   AssetBundle get assetBundle => rootBundle;
+
+  @lazySingleton
+  RouteObserver<PageRoute<dynamic>> get pageRouteObserver =>
+      RouteObserver<PageRoute<dynamic>>();
 
   /// Lazily constructs [FlutterSecureStorage] without triggering platform-channel
   /// I/O during app startup. Android sets `resetOnError: false` so Keystore read

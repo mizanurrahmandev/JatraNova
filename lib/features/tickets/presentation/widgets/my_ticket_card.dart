@@ -8,6 +8,7 @@ import 'package:jatra_nova/core/theme/app_colors.dart';
 import 'package:jatra_nova/core/theme/app_text_styles.dart';
 import 'package:jatra_nova/core/widgets/app_card.dart';
 import 'package:jatra_nova/core/widgets/app_primary_button.dart';
+import 'package:jatra_nova/core/widgets/app_secondary_button.dart';
 import 'package:jatra_nova/core/widgets/app_status_badge.dart';
 import 'package:jatra_nova/features/tickets/domain/entities/guest_ticket_entities.dart';
 import 'package:jatra_nova/features/tickets/domain/entities/my_ticket_entities.dart';
@@ -25,12 +26,16 @@ class MyTicketCard extends StatelessWidget {
     required this.localeCode,
     required this.l10n,
     required this.onViewTicket,
+    this.canTrackJourney = false,
+    this.onTrackJourney,
   });
 
   final MyTicketSummaryEntity ticket;
   final String localeCode;
   final AppLocalizations l10n;
   final VoidCallback onViewTicket;
+  final bool canTrackJourney;
+  final VoidCallback? onTrackJourney;
 
   String _pickBusPhotoAsset() {
     final photos = AppAssets.popularBusPhotos;
@@ -253,6 +258,21 @@ class MyTicketCard extends StatelessWidget {
                   trailingIcon: Icons.arrow_forward_rounded,
                   onPressed: onViewTicket,
                 ),
+                if (canTrackJourney && onTrackJourney != null) ...<Widget>[
+                  AppSpacing.verticalSm,
+                  Semantics(
+                    button: true,
+                    label: l10n.trackJourneyButton,
+                    child: AppSecondaryButton(
+                      key: Key(
+                        'my_tickets_track_journey_${ticket.ticketNumber}',
+                      ),
+                      label: l10n.trackJourneyButton,
+                      leadingIcon: Icons.alt_route_rounded,
+                      onPressed: onTrackJourney,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

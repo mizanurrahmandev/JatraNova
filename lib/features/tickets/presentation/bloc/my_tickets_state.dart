@@ -23,6 +23,7 @@ class MyTicketsState extends Equatable {
     this.selectedFilter = MyTicketsFilter.upcoming,
     this.languageCode = AppConstants.defaultLanguageCode,
     this.tickets = const <MyTicketSummaryEntity>[],
+    this.trackableTicketNumbers = const <String>{},
     this.totalOwnedCount = 0,
     this.failureType,
     this.failureCode,
@@ -43,6 +44,7 @@ class MyTicketsState extends Equatable {
   final MyTicketsFilter selectedFilter;
   final String languageCode;
   final List<MyTicketSummaryEntity> tickets;
+  final Set<String> trackableTicketNumbers;
   final int totalOwnedCount;
   final FailureType? failureType;
   final String? failureCode;
@@ -56,6 +58,7 @@ class MyTicketsState extends Equatable {
     MyTicketsFilter? selectedFilter,
     String? languageCode,
     List<MyTicketSummaryEntity>? tickets,
+    Set<String>? trackableTicketNumbers,
     int? totalOwnedCount,
     FailureType? Function()? failureType,
     String? Function()? failureCode,
@@ -65,6 +68,8 @@ class MyTicketsState extends Equatable {
       selectedFilter: selectedFilter ?? this.selectedFilter,
       languageCode: languageCode ?? this.languageCode,
       tickets: tickets ?? this.tickets,
+      trackableTicketNumbers:
+          trackableTicketNumbers ?? this.trackableTicketNumbers,
       totalOwnedCount: totalOwnedCount ?? this.totalOwnedCount,
       failureType: failureType != null ? failureType() : this.failureType,
       failureCode: failureCode != null ? failureCode() : this.failureCode,
@@ -77,6 +82,7 @@ class MyTicketsState extends Equatable {
     selectedFilter,
     languageCode,
     tickets,
+    trackableTicketNumbers,
     totalOwnedCount,
     failureType,
     failureCode,

@@ -10,6 +10,7 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
+import 'package:flutter/material.dart' as _i409;
 import 'package:flutter/services.dart' as _i281;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart' as _i558;
 import 'package:get_it/get_it.dart' as _i174;
@@ -20,7 +21,10 @@ import 'package:jatra_nova/core/localization/locale_bloc.dart' as _i953;
 import 'package:jatra_nova/core/route/route_config.dart' as _i696;
 import 'package:jatra_nova/core/theme/theme_bloc.dart' as _i16;
 import 'package:jatra_nova/core/utils/app_exit_handler.dart' as _i23;
+import 'package:jatra_nova/core/utils/journey_notification_gateway.dart'
+    as _i949;
 import 'package:jatra_nova/core/utils/preferences_service.dart' as _i833;
+import 'package:jatra_nova/core/utils/screen_protection_service.dart' as _i686;
 import 'package:jatra_nova/core/utils/session_bloc.dart' as _i1056;
 import 'package:jatra_nova/core/utils/ticket_mutation_signal.dart' as _i435;
 import 'package:jatra_nova/features/authentication/data/datasources/auth_local_datasource.dart'
@@ -225,8 +229,16 @@ import 'package:jatra_nova/features/journey_tracking/data/datasources/journey_tr
     as _i255;
 import 'package:jatra_nova/features/journey_tracking/data/repositories/journey_tracking_repository_impl.dart'
     as _i601;
+import 'package:jatra_nova/features/journey_tracking/data/services/journey_tracking_notification_coordinator_impl.dart'
+    as _i548;
+import 'package:jatra_nova/features/journey_tracking/data/services/journey_tracking_notification_dedup_store.dart'
+    as _i97;
 import 'package:jatra_nova/features/journey_tracking/domain/repositories/i_journey_tracking_repository.dart'
     as _i1012;
+import 'package:jatra_nova/features/journey_tracking/domain/services/i_journey_tracking_notification_coordinator.dart'
+    as _i876;
+import 'package:jatra_nova/features/journey_tracking/domain/services/i_journey_tracking_notification_tap_handler.dart'
+    as _i269;
 import 'package:jatra_nova/features/journey_tracking/domain/usecases/advance_demo_tracking_stage_usecase_impl.dart'
     as _i1051;
 import 'package:jatra_nova/features/journey_tracking/domain/usecases/check_tracking_eligibility_usecase_impl.dart'
@@ -247,6 +259,10 @@ import 'package:jatra_nova/features/journey_tracking/domain/usecases/reset_demo_
     as _i353;
 import 'package:jatra_nova/features/journey_tracking/domain/usecases/simulate_tracking_delay_usecase_impl.dart'
     as _i170;
+import 'package:jatra_nova/features/journey_tracking/presentation/bloc/journey_tracking_bloc.dart'
+    as _i874;
+import 'package:jatra_nova/features/journey_tracking/presentation/services/journey_tracking_notification_tap_handler_impl.dart'
+    as _i510;
 import 'package:jatra_nova/features/onboarding/presentation/bloc/onboarding_bloc.dart'
     as _i95;
 import 'package:jatra_nova/features/onboarding/presentation/bloc/splash_bloc.dart'
@@ -433,7 +449,10 @@ extension GetItInjectableX on _i174.GetIt {
       () => serviceModule.appDatabase,
       dispose: (i) => i.close(),
     );
-    gh.lazySingleton<_i281.AssetBundle>(() => serviceModule.assetBundle);
+    gh.lazySingleton<_i409.AssetBundle>(() => serviceModule.assetBundle);
+    gh.lazySingleton<_i409.RouteObserver<_i409.PageRoute<dynamic>>>(
+      () => serviceModule.pageRouteObserver,
+    );
     gh.lazySingleton<_i558.FlutterSecureStorage>(
       () => serviceModule.flutterSecureStorage,
     );
@@ -446,9 +465,18 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i485.IPasswordHasher>(
       () => _i3.SaltedSha256PasswordHasher(),
     );
+    gh.lazySingleton<_i949.IJourneyNotificationGateway>(
+      () => _i949.AndroidJourneyNotificationGatewayImpl(),
+      dispose: (i) => i.dispose(),
+    );
     gh.lazySingleton<_i23.IAppExitHandler>(() => _i23.AppExitHandlerImpl());
     gh.lazySingleton<_i32.IGuestSessionStore>(
       () => _i210.GuestSessionStoreImpl(gh<_i460.SharedPreferences>()),
+    );
+    gh.lazySingleton<_i97.IJourneyTrackingNotificationDedupStore>(
+      () => _i97.PrefsJourneyTrackingNotificationDedupStoreImpl(
+        gh<_i460.SharedPreferences>(),
+      ),
     );
     gh.lazySingleton<_i477.IQrTokenCipher>(
       () => _i1036.AesGcmQrTokenCipherImpl(),
@@ -475,6 +503,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i164.IBookingDraftLocalDataSource>(
       () =>
           _i164.BookingDraftLocalDataSourceImpl(gh<_i460.SharedPreferences>()),
+    );
+    gh.lazySingleton<_i686.IScreenProtectionService>(
+      () => _i686.ScreenProtectionServiceImpl(),
     );
     gh.lazySingleton<_i477.ISecureKeyValueStore>(
       () => _i477.FlutterSecureKeyValueStoreImpl(
@@ -629,6 +660,23 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i701.IQrTokenService>(),
       ),
     );
+    gh.lazySingleton<_i152.ISimulateTrackingDelayUsecase>(
+      () => _i170.SimulateTrackingDelayUsecaseImpl(
+        gh<_i1012.IJourneyTrackingRepository>(),
+        gh<_i1056.SessionBloc>(),
+        gh<_i618.IBookingClock>(),
+        gh<_i876.IJourneyTrackingNotificationCoordinator>(),
+      ),
+    );
+    gh.lazySingleton<_i876.IJourneyTrackingNotificationCoordinator>(
+      () => _i548.JourneyTrackingNotificationCoordinatorImpl(
+        gh<_i949.IJourneyNotificationGateway>(),
+        gh<_i97.IJourneyTrackingNotificationDedupStore>(),
+        gh<_i833.IPreferencesService>(),
+        gh<_i1056.SessionBloc>(),
+      ),
+      dispose: (i) => i.dispose(),
+    );
     gh.lazySingleton<_i501.SearchBloc>(
       () => _i501.SearchBloc(
         gh<_i891.IGetSearchStopsUsecase>(),
@@ -653,10 +701,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i1056.SessionBloc>(),
       ),
     );
-    gh.singleton<_i696.AppRoute>(
-      () => _i696.AppRoute(gh<_i1056.SessionBloc>()),
-      dispose: (i) => i.dispose(),
-    );
     gh.factory<_i942.EditProfileBloc>(
       () => _i942.EditProfileBloc(
         gh<_i324.IGetUserByIdUsecase>(),
@@ -676,6 +720,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i1056.SessionBloc>(),
         gh<_i618.IBookingClock>(),
       ),
+    );
+    gh.singleton<_i696.AppRoute>(
+      () => _i696.AppRoute(
+        gh<_i1056.SessionBloc>(),
+        gh<_i409.RouteObserver<_i409.PageRoute<dynamic>>>(),
+      ),
+      dispose: (i) => i.dispose(),
     );
     gh.lazySingleton<_i57.IMarkAllNotificationsReadUsecase>(
       () => _i1010.MarkAllNotificationsReadUsecaseImpl(
@@ -718,13 +769,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i14.RegisterBloc>(
       () => _i14.RegisterBloc(gh<_i972.IRegisterUsecase>()),
     );
-    gh.lazySingleton<_i152.ISimulateTrackingDelayUsecase>(
-      () => _i170.SimulateTrackingDelayUsecaseImpl(
-        gh<_i1012.IJourneyTrackingRepository>(),
-        gh<_i1056.SessionBloc>(),
-        gh<_i618.IBookingClock>(),
-      ),
-    );
     gh.factory<_i457.ILoadTransitOverviewUsecase>(
       () => _i207.LoadTransitOverviewUsecaseImpl(
         gh<_i891.IGetSearchStopsUsecase>(),
@@ -745,13 +789,6 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i362.LoadNotificationsUsecaseImpl(
         gh<_i116.INotificationsRepository>(),
         gh<_i1056.SessionBloc>(),
-      ),
-    );
-    gh.lazySingleton<_i1004.IResetDemoTrackingUsecase>(
-      () => _i353.ResetDemoTrackingUsecaseImpl(
-        gh<_i1012.IJourneyTrackingRepository>(),
-        gh<_i1056.SessionBloc>(),
-        gh<_i618.IBookingClock>(),
       ),
     );
     gh.factory<_i4.TransitOverviewBloc>(
@@ -789,13 +826,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i632.ConnectionDetailsBloc>(
       () =>
           _i632.ConnectionDetailsBloc(gh<_i553.IGetConnectionDetailsUsecase>()),
-    );
-    gh.lazySingleton<_i1006.IAdvanceDemoTrackingStageUsecase>(
-      () => _i1051.AdvanceDemoTrackingStageUsecaseImpl(
-        gh<_i1012.IJourneyTrackingRepository>(),
-        gh<_i1056.SessionBloc>(),
-        gh<_i618.IBookingClock>(),
-      ),
     );
     gh.lazySingleton<_i513.IDecideDemoOperatorRequestUsecase>(
       () => _i609.DecideDemoOperatorRequestUsecaseImpl(
@@ -844,6 +874,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i1056.SessionBloc>(),
       ),
     );
+    gh.lazySingleton<_i1004.IResetDemoTrackingUsecase>(
+      () => _i353.ResetDemoTrackingUsecaseImpl(
+        gh<_i1012.IJourneyTrackingRepository>(),
+        gh<_i1056.SessionBloc>(),
+        gh<_i618.IBookingClock>(),
+        gh<_i876.IJourneyTrackingNotificationCoordinator>(),
+      ),
+    );
     gh.lazySingleton<_i14.ILoadCancellationPreviewUsecase>(
       () => _i157.LoadCancellationPreviewUsecaseImpl(
         gh<_i261.ITicketsRepository>(),
@@ -868,6 +906,14 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i316.VerifySeatHoldsUsecaseImpl(
         gh<_i138.IBookingRepository>(),
         gh<_i535.IBookingHoldOwnerProvider>(),
+      ),
+    );
+    gh.lazySingleton<_i1006.IAdvanceDemoTrackingStageUsecase>(
+      () => _i1051.AdvanceDemoTrackingStageUsecaseImpl(
+        gh<_i1012.IJourneyTrackingRepository>(),
+        gh<_i1056.SessionBloc>(),
+        gh<_i618.IBookingClock>(),
+        gh<_i876.IJourneyTrackingNotificationCoordinator>(),
       ),
     );
     gh.factory<_i439.IGetTripSeatMapUsecase>(
@@ -918,18 +964,18 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i535.IBookingHoldOwnerProvider>(),
       ),
     );
+    gh.lazySingleton<_i269.IJourneyTrackingNotificationTapHandler>(
+      () => _i510.JourneyTrackingNotificationTapHandlerImpl(
+        gh<_i949.IJourneyNotificationGateway>(),
+        gh<_i1056.SessionBloc>(),
+        gh<_i696.AppRoute>(),
+      ),
+      dispose: (i) => i.dispose(),
+    );
     gh.lazySingleton<_i272.ILoadReceiverTicketFlexRequestsUsecase>(
       () => _i106.LoadReceiverTicketFlexRequestsUsecaseImpl(
         gh<_i320.IHandoverRepository>(),
         gh<_i1056.SessionBloc>(),
-      ),
-    );
-    gh.factory<_i722.TicketDetailsBloc>(
-      () => _i722.TicketDetailsBloc(
-        gh<_i793.ILoadTicketDetailsUsecase>(),
-        gh<_i1056.SessionBloc>(),
-        loadTicketFlexEligibilityUsecase:
-            gh<_i189.ILoadTicketFlexEligibilityUsecase>(),
       ),
     );
     gh.factory<_i487.BookingHistoryBloc>(
@@ -1034,6 +1080,23 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i618.IBookingClock>(),
       ),
     );
+    gh.factory<_i827.MyTicketsBloc>(
+      () => _i827.MyTicketsBloc(
+        gh<_i486.ILoadMyTicketsUsecase>(),
+        gh<_i1056.SessionBloc>(),
+        checkTrackingEligibilityUsecase:
+            gh<_i235.ICheckTrackingEligibilityUsecase>(),
+      ),
+    );
+    gh.factory<_i874.JourneyTrackingBloc>(
+      () => _i874.JourneyTrackingBloc(
+        gh<_i903.ILoadJourneyTrackingUsecase>(),
+        gh<_i1006.IAdvanceDemoTrackingStageUsecase>(),
+        gh<_i152.ISimulateTrackingDelayUsecase>(),
+        gh<_i1004.IResetDemoTrackingUsecase>(),
+        gh<_i1056.SessionBloc>(),
+      ),
+    );
     gh.factory<_i656.SavedPassengersBloc>(
       () => _i656.SavedPassengersBloc(
         gh<_i36.IGetSavedPassengersUsecase>(),
@@ -1041,12 +1104,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i582.IAddSavedPassengerUsecase>(),
         gh<_i88.IUpdateSavedPassengerUsecase>(),
         gh<_i716.IDeleteSavedPassengerUsecase>(),
-      ),
-    );
-    gh.factory<_i827.MyTicketsBloc>(
-      () => _i827.MyTicketsBloc(
-        gh<_i486.ILoadMyTicketsUsecase>(),
-        gh<_i1056.SessionBloc>(),
       ),
     );
     gh.factory<_i896.BookingReviewBloc>(
@@ -1062,6 +1119,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i618.IBookingClock>(),
       ),
     );
+    gh.factory<_i774.TicketsBloc>(
+      () => _i774.TicketsBloc(
+        gh<_i257.ILookupGuestTicketUsecase>(),
+        gh<_i1056.SessionBloc>(),
+        checkTrackingEligibilityUsecase:
+            gh<_i235.ICheckTrackingEligibilityUsecase>(),
+      ),
+    );
     gh.factory<_i926.SeatSelectionBloc>(
       () => _i926.SeatSelectionBloc(
         gh<_i451.IGetTripDetailsUsecase>(),
@@ -1072,6 +1137,16 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i870.IReleaseSeatHoldsUsecase>(),
         gh<_i730.IBusLayoutCatalog>(),
         gh<_i618.IBookingClock>(),
+      ),
+    );
+    gh.factory<_i722.TicketDetailsBloc>(
+      () => _i722.TicketDetailsBloc(
+        gh<_i793.ILoadTicketDetailsUsecase>(),
+        gh<_i1056.SessionBloc>(),
+        loadTicketFlexEligibilityUsecase:
+            gh<_i189.ILoadTicketFlexEligibilityUsecase>(),
+        checkTrackingEligibilityUsecase:
+            gh<_i235.ICheckTrackingEligibilityUsecase>(),
       ),
     );
     gh.factory<_i772.TicketFlexSenderBloc>(
@@ -1090,12 +1165,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i185.IVerifySeatHoldsUsecase>(),
         gh<_i70.IHandleBookingAuthToGuestTransitionUsecase>(),
         gh<_i618.IBookingClock>(),
-      ),
-    );
-    gh.factory<_i774.TicketsBloc>(
-      () => _i774.TicketsBloc(
-        gh<_i257.ILookupGuestTicketUsecase>(),
-        gh<_i1056.SessionBloc>(),
       ),
     );
     gh.factory<_i470.PassengerInfoBloc>(

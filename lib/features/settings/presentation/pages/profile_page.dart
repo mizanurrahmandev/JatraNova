@@ -20,7 +20,6 @@ import 'package:jatra_nova/core/widgets/app_status_badge.dart';
 import 'package:jatra_nova/core/widgets/confirmation_dialog.dart';
 import 'package:jatra_nova/core/widgets/error_view.dart';
 import 'package:jatra_nova/core/widgets/loading_view.dart';
-import 'package:jatra_nova/core/widgets/login_required_dialog.dart';
 import 'package:jatra_nova/core/widgets/profile_menu_card.dart';
 import 'package:jatra_nova/core/widgets/profile_section_header.dart';
 import 'package:jatra_nova/features/authentication/domain/entities/user_entity.dart';
@@ -181,10 +180,6 @@ class _ProfileView extends StatelessWidget {
                       const _AppPreferencesSection(),
                       AppSpacing.verticalLg,
                       _GuestAccountAccessCard(l10n: l10n),
-                      AppSpacing.verticalLg,
-                      _GuestAccountOnlyFeaturesSection(l10n: l10n),
-                      AppSpacing.verticalLg,
-                      const _SupportInfoSection(),
                     ],
                     AppSpacing.verticalXl,
                     _ProfileBrandFooter(tagline: l10n.appTagline),
@@ -296,6 +291,7 @@ class _GuestAccountAccessCard extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     return ProfileMenuCard(
+      key: const Key('profile_guest_account_access_card'),
       padding: EdgeInsets.all(AppSpacing.lg.w),
       children: <Widget>[
         ProfileSectionHeader(
@@ -598,79 +594,6 @@ class _AppPreferencesSection extends StatelessWidget {
           trailingValue: _languageLabel(l10n, currentLocale),
           onTap: () => showLanguageSelectorSheet(context),
         ),
-      ],
-    );
-  }
-}
-
-class _GuestAccountOnlyFeaturesSection extends StatelessWidget {
-  const _GuestAccountOnlyFeaturesSection({required this.l10n});
-
-  final AppLocalizations l10n;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final items = <({Key key, IconData icon, String title})>[
-      (
-        key: const Key('profile_restricted_personal_info'),
-        icon: Icons.badge_outlined,
-        title: l10n.personalInformationTitle,
-      ),
-      (
-        key: const Key('profile_restricted_saved_passengers'),
-        icon: Icons.group_outlined,
-        title: l10n.savedPassengersTitle,
-      ),
-      (
-        key: const Key('profile_restricted_my_bookings'),
-        icon: Icons.calendar_today_outlined,
-        title: l10n.myBookingsTitle,
-      ),
-      (
-        key: const Key('profile_restricted_ticket_flex'),
-        icon: Icons.swap_horiz_rounded,
-        title: l10n.ticketFlexTitle,
-      ),
-      (
-        key: const Key('profile_restricted_notifications_inbox'),
-        icon: Icons.notifications_active_outlined,
-        title: l10n.notificationsTitle,
-      ),
-      (
-        key: const Key('profile_restricted_demo_operator'),
-        icon: Icons.admin_panel_settings_outlined,
-        title: l10n.demoOperatorTitle,
-      ),
-      (
-        key: const Key('profile_restricted_notifications'),
-        icon: Icons.notifications_outlined,
-        title: l10n.notificationPreferencesTitle,
-      ),
-      (
-        key: const Key('profile_restricted_account_management'),
-        icon: Icons.manage_accounts_outlined,
-        title: l10n.accountManagementTitle,
-      ),
-    ];
-
-    return ProfileMenuCard(
-      key: const Key('profile_account_features_section'),
-      header: ProfileSectionHeader(
-        title: l10n.accountOnlyFeaturesTitle,
-        leadingIcon: Icons.lock_outline_rounded,
-      ),
-      children: <Widget>[
-        for (final item in items)
-          ProfileMenuTile(
-            key: item.key,
-            leadingIcon: item.icon,
-            title: item.title,
-            badgeText: l10n.loginRequiredBadge,
-            badgeColor: colorScheme.primary,
-            showChevron: false,
-            onTap: () => LoginRequiredDialog.show(context, title: item.title),
-          ),
       ],
     );
   }

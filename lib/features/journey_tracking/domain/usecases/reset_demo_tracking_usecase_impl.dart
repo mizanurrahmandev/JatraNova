@@ -1,10 +1,12 @@
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 import 'package:jatra_nova/core/error/failure.dart';
+import 'package:jatra_nova/core/utils/bloc_session_helpers.dart';
 import 'package:jatra_nova/core/utils/session_bloc.dart';
 import 'package:jatra_nova/features/booking/domain/services/i_booking_clock.dart';
 import 'package:jatra_nova/features/journey_tracking/domain/entities/journey_tracking_entities.dart';
 import 'package:jatra_nova/features/journey_tracking/domain/repositories/i_journey_tracking_repository.dart';
+import 'package:jatra_nova/features/journey_tracking/domain/services/i_journey_tracking_notification_coordinator.dart';
 import 'package:jatra_nova/features/journey_tracking/domain/usecases/i_reset_demo_tracking_usecase.dart';
 import 'package:jatra_nova/features/journey_tracking/domain/usecases/journey_tracking_auth_guard.dart';
 import 'package:jatra_nova/features/tickets/domain/usecases/authenticated_ticket_usecase_guard.dart';
@@ -14,12 +16,14 @@ class ResetDemoTrackingUsecaseImpl implements IResetDemoTrackingUsecase {
   ResetDemoTrackingUsecaseImpl(
     this._repository,
     this._sessionBloc,
-    this._clock,
-  );
+    this._clock, [
+    this._notificationCoordinator,
+  ]);
 
   final IJourneyTrackingRepository _repository;
   final SessionBloc _sessionBloc;
   final IBookingClock _clock;
+  final IJourneyTrackingNotificationCoordinator? _notificationCoordinator;
 
   @override
   Future<Either<Failure, JourneyTrackingEntity>> call({
@@ -32,13 +36,32 @@ class ResetDemoTrackingUsecaseImpl implements IResetDemoTrackingUsecase {
     );
     return guard.fold(
       (Failure failure) async => Left<Failure, JourneyTrackingEntity>(failure),
-      (AuthenticatedTicketCommandContext ctx) =>
-          _repository.resetDemoTracking(
-            authenticatedUserId: ctx.authenticatedUserId,
-            ticketNumber: ctx.ticketNumber,
-            languageCode: normalizeJourneyTrackingLanguageCode(languageCode),
-            nowUtcMs: _clock.nowUtcMs(),
-          ),
+      (AuthenticatedTicketCommandContext ctx) async {
+        final result = await _repository.resetDemoTracking(
+          authenticatedUserId: ctx.authenticatedUserId,
+          ticketNumber: ctx.ticketNumber,
+          languageCode: normalizeJourneyTrackingLanguageCode(languageCode),
+          nowUtcMs: _clock.nowUtcMs(),
+        );
+        await result.fold((_) async {}, (JourneyTrackingEntity mutated) async {
+          final coordinator = _notificationCoordinator;
+          final liveUserId = normalizeAuthenticatedSessionUserId(
+            _sessionBloc.state,
+          );
+          if (coordinator == null || liveUserId != ctx.authenticatedUserId) {
+            return;
+          }
+          try {
+            await coordinator.clearDeliveredEventsForBooking(
+              expectedOwnerUserId: ctx.authenticatedUserId,
+              bookingNumber: mutated.bookingNumber,
+            );
+          } catch (_) {
+            // Cleanup failures must never fail committed demo resets.
+          }
+        });
+        return result;
+      },
     );
   }
 }

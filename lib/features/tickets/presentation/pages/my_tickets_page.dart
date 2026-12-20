@@ -18,6 +18,7 @@ import 'package:jatra_nova/core/widgets/app_card.dart';
 import 'package:jatra_nova/core/widgets/app_primary_button.dart';
 import 'package:jatra_nova/core/widgets/app_secondary_button.dart';
 import 'package:jatra_nova/core/widgets/app_status_badge.dart';
+import 'package:jatra_nova/features/journey_tracking/domain/entities/journey_tracking_route_args.dart';
 import 'package:jatra_nova/features/tickets/domain/entities/e_ticket_entities.dart';
 import 'package:jatra_nova/features/tickets/domain/entities/guest_ticket_entities.dart';
 import 'package:jatra_nova/features/tickets/domain/entities/ticket_details_entities.dart';
@@ -408,6 +409,7 @@ class _GuestLookupResultArea extends StatelessWidget {
         }
         return _GuestTicketSummaryCard(
           ticket: ticket,
+          isTrackingEligible: state.isTrackingEligible,
           l10n: l10n,
           theme: theme,
           localeCode: localeCode,
@@ -457,12 +459,14 @@ class _NoticeCard extends StatelessWidget {
 class _GuestTicketSummaryCard extends StatelessWidget {
   const _GuestTicketSummaryCard({
     required this.ticket,
+    required this.isTrackingEligible,
     required this.l10n,
     required this.theme,
     required this.localeCode,
   });
 
   final GuestTicketEntity ticket;
+  final bool isTrackingEligible;
   final AppLocalizations l10n;
   final ThemeData theme;
   final String localeCode;
@@ -657,6 +661,23 @@ class _GuestTicketSummaryCard extends StatelessWidget {
                 );
               },
             ),
+            if (isTrackingEligible) ...<Widget>[
+              AppSpacing.verticalSm,
+              AppSecondaryButton(
+                key: const Key('my_tickets_guest_track_journey_button'),
+                label: l10n.trackJourneyButton,
+                leadingIcon: Icons.alt_route_rounded,
+                onPressed: () {
+                  GoRouter.maybeOf(context)?.push(
+                    RoutePath.journeyTracking,
+                    extra: JourneyTrackingArgs(
+                      ticketNumber: ticket.ticketNumber,
+                      guestMobile: ticket.holderMobile,
+                    ),
+                  );
+                },
+              ),
+            ],
           ],
         ],
       ),
